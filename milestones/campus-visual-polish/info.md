@@ -38,4 +38,9 @@ fails. Rain or snow adds one drawing batch, hidden with reduced motion.
 All 60 tests and the build passed. Independent review accepted the combined
 release. Touch layout was checked with Chrome emulation.
 
-Status: ready to push and verify at the public address.
+Status: published in GitHub main at `4c5019a`. Vercel marked the production
+deployment Ready. Public Chrome loaded the map, started play, received live
+cloudy weather, and used the fountain map arrival without browser errors.
+
+[Live simulator](https://nyu-simulator.vercel.app/) ·
+[Release commit](https://github.com/yuyanghu06/nyu-simulator/commit/4c5019a2895534febd9aa2a6147ba7ad7c386773)

@@ -238,7 +238,7 @@
 - [x] Build the original NYU scene improvements.
 - [x] Verify appearance, walking, map travel, camera movement and the build.
 - [x] Review the initial visual changes and resolve any findings.
-- [ ] Push to GitHub main and check the public game.
+- [x] Push to GitHub main and check the public game.
 - [x] Confirm the live weather source, use limits, and attribution.
 - [x] Implement and verify live campus weather while keeping New York time.
 - [x] Compare the finished fountain and weather scenes and review the combined release.

@@ -19,7 +19,11 @@ The first visual pass passed independent browser review. The combined build
 and all 60 tests pass. Local production Chrome loaded live cloudy weather
 and used the fountain map arrival. The independent tester checked all five
 weather states, a blocked request, and reduced motion. Review accepted the
-combined release. The public GitHub and Vercel checks follow the push.
+combined release.
+
+Published on GitHub main in 4c5019a. Vercel marked the production deployment
+Ready. A public Chrome session started play, loaded live cloudy weather, and
+traveled to the Washington Square Fountain without browser errors.
 
 [Scope](campus-visual-polish/info.md)
 [Scoped the campus visual update](history/2026-11-30_14-25-43-699358-orchestrator-scoped-campus-visual-polish.md)
@@ -37,6 +41,7 @@ combined release. The public GitHub and Vercel checks follow the push.
 [Booted the production weather build](history/2026-11-30_14-34-53-546181-orchestrator-booted-the-production-weather-build.md)
 [Verified live and simulated weather in Chrome](history/2026-11-30_14-35-41-097048-tester-verified-weather-in-chrome.md)
 [Accepted weather and fountain visuals](history/2026-11-30_14-35-41-148980-evaluator-accepted-weather-and-fountain.md)
+[Verified the public visual and weather release](history/2026-11-30_14-36-41-333142-orchestrator-verified-the-public-visual-weather-release.md)
 
 ---
 
