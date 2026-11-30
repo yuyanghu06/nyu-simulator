@@ -1,6 +1,6 @@
 # NYU campus simulator
 
-Current update: [Campus HUD and lighting](campus-hud-and-lighting/info.md). The independent review accepted the HUD, browser tab, walking controls, and New York lighting. Ready to push. [Accepted the campus HUD and night lighting](history/2026-11-30_11-21-10-465536-evaluator-accepted-campus-hud-and-night-lighting.md).
+Current update: [Campus HUD and lighting](campus-hud-and-lighting/info.md). Released as commit `392c861`. The public game uses one walking camera and a borderless minimap. It follows Washington Square’s sun and switches warm lighting and colored LEDs on at sunset. The tab reads NYU sim and uses the rounded torch. Chrome and all 14 tests passed, and the live assets match the tested build. [Published the campus HUD and New York lighting](history/2026-11-30_11-22-02-007068-orchestrator-published-campus-hud-and-new-york-lighting.md).
 
 Previous update: [Title screen](title-screen/info.md). Released as commit `b7b1f1e`. Vercel is serving the white title, supplied torch and Jump in fades on the public domain. The live JavaScript, CSS and torch matched the tested local build. [Published the title screen update](history/2026-11-30_11-07-51-863371-orchestrator-published-title-screen-update.md).
 
@@ -20,7 +20,7 @@ Active milestone: [Campus HUD and lighting](campus-hud-and-lighting/info.md).
 - The façade pass adds masonry and fitted openings across 16 mapped tiles, detailed Bobst and Lipton entrances and window trim, and four NYU street plaques. The 23 reference color matches use published building materials. Other walls use the map’s local palette.
 
 - A bounded static campus with 16 clipped city tiles, nine landmark destinations, real streets/park paths and source building positions, shapes and native colors.
-- Lighting follows Washington Square’s sun. The sky changes from daylight through warm dusk into deep navy. Building material colors are retained.
+- Lighting follows Washington Square’s sun. The sky changes from daylight through warm dusk into deep navy. Occupied windows, streetlights, arch uplights and colored entrance LEDs switch on at sunset. Building material colors are retained.
 - Walking, running, jumping, drag camera, a borderless minimap with search and travel, touch movement and saved shirt color. The game uses one over-the-shoulder camera.
 - Seven fictional encounters with 13 characters: two matcha carts, unhoused chess players, a corner resident, Stern finance students, park performers and Pigeon Man’s 22 animated birds.
 - Stepped block canopies at 127 mapped park, garden and plaza tree positions, with matching small sidewalk trees.
@@ -32,15 +32,15 @@ Original game code uses explicitly imported static NYU map assets and pure build
 
 ## Verification
 
-Final `npm run ci` passes: source formatting, five meaningful behavior tests with real campus GLBs and production build. Independent actual Chrome checks pass movement, sprint/jump/landing, drag/turning, both camera views, flying, arch passage, building collision, map/search/travel, street interactions, visible pigeon flight, daylight and customization. Final console has no errors or warnings. Desktop and 390×844 layouts pass; viewport override reset. [Detailed evidence](../docs/verification.md).
+Final `npm run ci` passed all 14 tests, source formatting and the production build. Independent Chrome verified sunset switching without reload, the visible street and window lights, Kimmel LEDs, walking, jumping, drag camera, settings and map search and travel. Desktop and the 390×844 layout passed. The browser error log was empty. [Current browser evidence](history/2026-11-30_11-19-58-348486-tester-verified-the-sunset-and-walking-hud.md).
 
-Both review findings are resolved: guessed map geometry replaced with exact saved data; pigeon summoning now keeps the flight visible without a modal. Independent evaluator ACCEPT; no required feature work remains.
+Independent review accepted the release. Earlier walk and interaction checks are in the [initial verification](../docs/verification.md).
 
 ## Limits and next action
 
 The source buildings and new exterior details are architectural approximations. The original browser pass reported 24–29 fps. Each settled view in the later facade pass reported 60 fps on the test Mac. Physical touch hardware and other browsers remain untested. The production bundle has the normal large Three.js chunk warning. Map and model credits are included in the public release. Fonts load from Google Fonts.
 
-Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for QA is stopped after verification. The later public release is linked above.
+The game is available at [nyu-simulator.vercel.app](https://nyu-simulator.vercel.app/). The existing local preview is running at http://127.0.0.1:5177/.
 
 ## Pass history
 
@@ -93,3 +93,4 @@ Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for 
 - [Verified the sunset and walking HUD in Chrome](history/2026-11-30_11-19-58-348486-tester-verified-the-sunset-and-walking-hud.md)
 - [Checked the borderless minimap on mobile](history/2026-11-30_11-20-50-437346-tester-verified-borderless-minimap-on-mobile.md)
 - [Accepted the campus HUD and night lighting](history/2026-11-30_11-21-10-465536-evaluator-accepted-campus-hud-and-night-lighting.md)
+- [Published the campus HUD and New York lighting](history/2026-11-30_11-22-02-007068-orchestrator-published-campus-hud-and-new-york-lighting.md)
