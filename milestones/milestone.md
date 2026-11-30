@@ -1,3 +1,17 @@
+# Multiplayer player titles
+
+GitHub main release. Other online players
+have white `play #1`, `play #2`, and later numbers above their heads. Numbers
+are assigned as each viewer's game loads the players. The game keeps their
+models in the draw list until they leave. Buildings still block the view.
+
+Two Chrome sessions verified the result with a local test room and all 58
+tests and the build passed.
+
+[Plan](history/2026-11-30_13-57-18-115355-planner-multiplayer-titles.md) · [Implementation](history/2026-11-30_13-58-22-777982-coder-added-multiplayer-titles.md) · [Chrome verification](history/2026-11-30_14-02-23-748943-tester-verified-multiplayer-titles-in-chrome.md) · [Independent review](history/2026-11-30_14-03-13-586265-evaluator-accepted-multiplayer-titles.md) · [Final pull and checks](history/2026-11-30_14-04-37-274002-orchestrator-rechecked-multiplayer-after-street-pull.md) · [Release record pull](history/2026-11-30_14-05-01-021879-orchestrator-pulled-the-street-release-record.md) · [Release checks](history/2026-11-30_14-09-39-177128-orchestrator-prepared-multiplayer-titles-for-main.md) · [Scope](campus-multiplayer/info.md)
+
+---
+
 # Sidewalk, Fifth Avenue, and performance
 
 Complete and live in GitHub commit 08b17a3.

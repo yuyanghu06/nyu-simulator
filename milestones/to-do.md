@@ -212,3 +212,12 @@
 - [x] Measure and reduce the cost of loading and rendering the map.
 - [x] Verify both map fixes and compare performance in Chrome.
 - [x] Review the results and share the screenshots.
+
+## Multiplayer player titles
+
+- [x] Pull GitHub main and preserve active local work.
+- [x] Confirm the existing floating text and avatar drawing behavior.
+- [x] Add numbered titles and keep connected avatars in the draw list.
+- [x] Verify two browser sessions, title motion, distance and departure.
+- [x] Review the changes and capture the screenshot for delivery.
+- [x] Pass the full release checks for GitHub main.

@@ -1,27 +1,42 @@
 import * as THREE from "three";
 import { createCharacter, setCharacterShirt } from "./characters.js";
 import { createPlayerAnimation } from "./player-animation.js";
+import { addFloatingText } from "./scene-props.js";
 
 const teleportDistanceSquared = 25;
+const titleHeight = 2;
 
 export function createRemotePlayers(scene) {
   const group = new THREE.Group();
   group.name = "Online players";
   scene.add(group);
   const peers = new Map();
+  let nextPlayerNumber = 1;
 
   function receivePose(id, pose) {
     let peer = peers.get(id);
     if (!peer) {
       const avatar = createCharacter({ shirt: pose.shirt });
       avatar.traverse((object) => {
+        if (!object.isMesh) return;
         object.castShadow = false;
+        object.frustumCulled = false;
       });
+      const animation = createPlayerAnimation(avatar);
+      const title = addFloatingText(
+        avatar,
+        [`play #${nextPlayerNumber}`],
+        titleHeight,
+        1,
+      );
+      nextPlayerNumber++;
+      title.frustumCulled = false;
       group.add(avatar);
       peer = {
         avatar,
+        title,
+        animation,
         target: new THREE.Vector3(pose.x, pose.y, pose.z),
-        animation: createPlayerAnimation(avatar),
         pose,
       };
       avatar.position.copy(peer.target);
@@ -45,8 +60,13 @@ export function createRemotePlayers(scene) {
     const peer = peers.get(id);
     if (!peer) return;
     peers.delete(id);
-    group.remove(peer.avatar);
-    peer.avatar.traverse((object) => object.geometry?.dispose());
+    const { avatar, title } = peer;
+    group.remove(avatar);
+    avatar.traverse((object) => {
+      if (object.isMesh) object.geometry.dispose();
+    });
+    title.material.map.dispose();
+    title.material.dispose();
   }
 
   function update(dt, time) {
