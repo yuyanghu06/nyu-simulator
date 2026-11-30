@@ -14,6 +14,9 @@ and map arrivals matched the baseline. Independent Chrome checks and review
 passed. The combined art, park and weather build passed all 60 tests and
 played correctly in the compiled Chrome preview.
 
+Published in 4bb1215 on GitHub main. The public game loaded the new art,
+accepted walking and map travel, and fetched the current weather in Chrome.
+
 [Scope](nyu-campus-art/info.md)
 [Isolated the NYU art redesign](history/2026-11-30_14-32-12-140364-orchestrator-isolated-the-art-redesign.md)
 [Reviewed the Stanford art reference](history/2026-11-30_14-32-12-175739-researcher-reviewed-stanford-art.md)
@@ -24,6 +27,7 @@ played correctly in the compiled Chrome preview.
 [Verified the redesigned buildings and people in Chrome](history/2026-11-30_14-39-45-264247-tester-verified-redesigned-buildings-and-people.md)
 [Accepted the new campus art](history/2026-11-30_14-39-45-298156-evaluator-accepted-the-new-campus-art.md)
 [Checked the art with live weather](history/2026-11-30_14-41-38-486295-orchestrator-checked-the-combined-art-build.md)
+[Verified the live NYU art release](history/2026-11-30_14-42-37-579354-orchestrator-verified-the-live-art-release.md)
 
 ---
 

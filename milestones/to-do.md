@@ -251,4 +251,4 @@
 - [x] Redraw the shared character model, clothes and crowd.
 - [x] Compare the buildings and characters in Chrome and check gameplay.
 - [x] Review the changes independently and commit them.
-- [ ] Push the combined release to GitHub main and verify the public game.
+- [x] Push the combined release to GitHub main and verify the public game.

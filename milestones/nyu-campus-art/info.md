@@ -24,4 +24,5 @@ With the published park and weather changes integrated, all 60 tests and the
 compiled browser walkthrough passed. Clear skies, daytime rain, and night
 lights were checked with the new art.
 
-Status: accepted for release on GitHub main.
+Status: live in GitHub main commit 4bb1215. Chrome verified the public game
+with the new art, its normal walking and map controls, and live weather.
