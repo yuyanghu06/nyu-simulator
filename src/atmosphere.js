@@ -1,38 +1,49 @@
 import * as THREE from "three";
-import {
-  campusSun,
-  fullDayElevation,
-  twilightElevation,
-} from "./campus-sun.js";
+import { campusSun, twilightElevation } from "./campus-sun.js";
 import { skyFragmentShader, skyVertexShader } from "./sky-shader.js";
 
 const palettes = {
   day: {
-    zenith: "#7296b5",
-    horizon: "#c7d7d9",
-    cloudLight: "#fcf8ee",
-    cloudShade: "#91a6ba",
-    sunColor: "#ffefcc",
+    zenith: "#3c88bc",
+    horizon: "#bad3dc",
+    cloudLight: "#fffaf1",
+    cloudShade: "#a4bdd0",
+    sunColor: "#fff1cf",
     solarGlow: 0.62,
-    haze: 0.0034,
-    directColor: "#fff0d7",
-    directIntensity: 2.55,
-    ambientSky: "#eef1ef",
-    ambientGround: "#a19b80",
-    ambientIntensity: 2.45,
-    exposure: 1.07,
+    haze: 0.00265,
+    directColor: "#fff0d9",
+    directIntensity: 3.05,
+    ambientSky: "#dce9ff",
+    ambientGround: "#aaa084",
+    ambientIntensity: 1.68,
+    exposure: 1.11,
+  },
+  golden: {
+    zenith: "#588dbb",
+    horizon: "#d8d0c3",
+    cloudLight: "#ffeed8",
+    cloudShade: "#9caec5",
+    sunColor: "#ffcb85",
+    solarGlow: 0.81,
+    haze: 0.0028,
+    directColor: "#ffce99",
+    directIntensity: 3.18,
+    ambientSky: "#c7d8f7",
+    ambientGround: "#a29783",
+    ambientIntensity: 1.62,
+    exposure: 1.12,
   },
   dusk: {
-    zenith: "#566c95",
-    horizon: "#bc9c9b",
-    cloudLight: "#f6c8b3",
-    cloudShade: "#777991",
-    sunColor: "#ffc284",
-    solarGlow: 0.8,
-    haze: 0.0035,
+    zenith: "#4c6d9e",
+    horizon: "#b8a29e",
+    cloudLight: "#ffd7b9",
+    cloudShade: "#8188a6",
+    sunColor: "#ffc181",
+    solarGlow: 0.85,
+    haze: 0.0032,
     directColor: "#ffbd82",
     directIntensity: 1.1,
-    ambientSky: "#c6bfd4",
+    ambientSky: "#c6cce4",
     ambientGround: "#86757a",
     ambientIntensity: 1.38,
     exposure: 1,
@@ -54,7 +65,17 @@ const palettes = {
   },
 };
 
+const weatherProfiles = {
+  clear: { cover: 0, sunlight: 1, haze: 1 },
+  cloudy: { cover: 0.71, sunlight: 0.43, haze: 1.12 },
+  fog: { cover: 0.78, sunlight: 0.25, haze: 3.9 },
+  rain: { cover: 0.92, sunlight: 0.21, haze: 1.52 },
+  snow: { cover: 0.83, sunlight: 0.31, haze: 1.41 },
+};
+
 const horizonBlendElevation = 0.4;
+const goldenLightElevation = 9;
+const clearDayElevation = 25;
 const refreshInterval = 30_000;
 
 export function createAtmosphere(scene, renderer) {
@@ -68,6 +89,7 @@ export function createAtmosphere(scene, renderer) {
     sunColor: { value: new THREE.Color() },
     solarDirection: { value: new THREE.Vector3() },
     solarGlow: { value: 0 },
+    overcast: { value: 0 },
     time: { value: 0 },
   };
   const sky = new THREE.Mesh(
@@ -112,6 +134,18 @@ export function createAtmosphere(scene, renderer) {
   const moonDirection = new THREE.Vector3(90, 220, -195).normalize();
   const direction = new THREE.Vector3();
   const blendColor = new THREE.Color();
+  const dayOvercast = new THREE.Color("#aab9c7");
+  const nightOvercast = new THREE.Color("#324058");
+  const weatherColor = new THREE.Color();
+  const waterLight = {
+    skyZenith: uniforms.zenith,
+    skyHorizon: uniforms.horizon,
+    sunColor: uniforms.sunColor,
+    sunDirection: uniforms.solarDirection,
+    sunGlow: uniforms.solarGlow,
+    daylight: { value: 1 },
+  };
+  let weather = weatherProfiles.clear;
   let lastUpdate = -Infinity;
   let lastPhase;
   let lastLightsOn;
@@ -130,19 +164,22 @@ export function createAtmosphere(scene, renderer) {
     lastUpdate = time;
 
     const aboveHorizon = elevation >= horizonBlendElevation;
-    const from = aboveHorizon ? palettes.dusk : palettes.night;
-    const to = aboveHorizon ? palettes.day : palettes.dusk;
-    const blend = aboveHorizon
-      ? THREE.MathUtils.smoothstep(
-          elevation,
-          horizonBlendElevation,
-          fullDayElevation,
-        )
-      : THREE.MathUtils.smoothstep(
-          elevation,
-          twilightElevation,
-          horizonBlendElevation,
-        );
+    let from = palettes.night;
+    let to = palettes.dusk;
+    let bottom = twilightElevation;
+    let top = horizonBlendElevation;
+    if (elevation >= goldenLightElevation) {
+      from = palettes.golden;
+      to = palettes.day;
+      bottom = goldenLightElevation;
+      top = clearDayElevation;
+    } else if (aboveHorizon) {
+      from = palettes.dusk;
+      to = palettes.golden;
+      bottom = horizonBlendElevation;
+      top = goldenLightElevation;
+    }
+    const blend = THREE.MathUtils.smoothstep(elevation, bottom, top);
     function color(target, key) {
       target.set(from[key]).lerp(blendColor.set(to[key]), blend);
     }
@@ -154,13 +191,28 @@ export function createAtmosphere(scene, renderer) {
     color(uniforms.cloudLight.value, "cloudLight");
     color(uniforms.cloudShade.value, "cloudShade");
     color(uniforms.sunColor.value, "sunColor");
-    uniforms.solarGlow.value = level("solarGlow");
-    fog.density = level("haze");
+    const daylight = THREE.MathUtils.smoothstep(
+      elevation,
+      twilightElevation,
+      goldenLightElevation,
+    );
+    const { cover, sunlight, haze } = weather;
+    weatherColor.copy(nightOvercast).lerp(dayOvercast, daylight);
+    uniforms.zenith.value.lerp(weatherColor, cover);
+    uniforms.horizon.value.lerp(weatherColor, cover * 0.54);
+    uniforms.cloudLight.value.lerp(weatherColor, cover * 0.54);
+    uniforms.cloudShade.value.lerp(weatherColor, cover * 0.31);
+    uniforms.overcast.value = cover;
+    uniforms.solarGlow.value = level("solarGlow") * sunlight;
+    waterLight.daylight.value = daylight;
+    fog.density = level("haze") * haze;
     color(sun.color, "directColor");
     color(ambient.color, "ambientSky");
     color(ambient.groundColor, "ambientGround");
-    sun.intensity = level("directIntensity");
-    ambient.intensity = level("ambientIntensity");
+    sun.intensity =
+      level("directIntensity") * THREE.MathUtils.lerp(1, sunlight, daylight);
+    ambient.intensity =
+      level("ambientIntensity") * (1 + cover * daylight * 0.12);
     renderer.toneMappingExposure = level("exposure");
 
     // The map has east at +X and north at -Z. Below the horizon, blend into
@@ -194,6 +246,14 @@ export function createAtmosphere(scene, renderer) {
   update();
   return {
     update,
+    waterLight,
+    setWeather(condition) {
+      const profile = weatherProfiles[condition];
+      if (weather === profile) return;
+      weather = profile;
+      // Change the sky even if the clock still reports the same night phase.
+      lastPhase = undefined;
+    },
     animate(elapsed) {
       uniforms.time.value = elapsed;
     },

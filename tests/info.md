@@ -7,6 +7,9 @@ walking camera, talks to all fictional street scenes, and summons/lands pigeons.
 `campus-lighting.test.js` checks summer and winter sunrise and sunset switching,
 including a sunset on the following UTC day. It also checks that one open scene
 can change from daylight to night and back.
+`campus-weather.test.js` checks the fixed park coordinates, the five scene
+conditions, the 15-minute refresh, and use of the last valid condition if a
+request fails.
 
 `remote-players.test.js` checks that an online avatar starts at its current
 position, moves smoothly, and jumps to map destinations. It also checks numbered

@@ -8,12 +8,13 @@ import {
 const fullCircle = Math.PI * 2;
 const impactRadius = 3.28;
 
-function createPool(time) {
+function createPool(time, light) {
   const pool = new THREE.Mesh(
     new THREE.CircleGeometry(9.14, 160),
     new THREE.ShaderMaterial({
       uniforms: {
         time,
+        ...light,
         jetCount: { value: FOUNTAIN_OUTER_JETS },
         impactRadius: { value: impactRadius },
       },
@@ -29,6 +30,12 @@ function createPool(time) {
         uniform float time;
         uniform float jetCount;
         uniform float impactRadius;
+        uniform vec3 skyZenith;
+        uniform vec3 skyHorizon;
+        uniform vec3 sunColor;
+        uniform vec3 sunDirection;
+        uniform float sunGlow;
+        uniform float daylight;
         varying vec2 poolXZ;
         varying vec3 worldPosition;
         const float TAU = 6.2831853;
@@ -57,12 +64,17 @@ function createPool(time) {
           ));
           vec3 view = normalize(cameraPosition - worldPosition);
           float reflectance = pow(1.0 - max(dot(view, normal), 0.0), 3.0);
-          vec3 deep = vec3(0.075, 0.142, 0.161);
-          vec3 edge = vec3(0.045, 0.081, 0.088);
+          float poolLight = mix(0.25, 1.0, daylight);
+          vec3 deep = vec3(0.055, 0.118, 0.136) * poolLight;
+          vec3 edge = vec3(0.035, 0.074, 0.079) * poolLight;
           vec3 water = mix(deep, edge, smoothstep(7.9, 9.13, radius));
-          water = mix(water, vec3(0.24, 0.36, 0.43), reflectance * 0.66);
-          vec3 halfVector = normalize(view + normalize(vec3(-0.59, 0.84, -0.46)));
-          float sparkle = pow(max(dot(normal, halfVector), 0.0), 76.0);
+          float reflectedHeight = max(reflect(-view, normal).y, 0.0);
+          vec3 reflectedSky = mix(
+            skyHorizon, skyZenith, smoothstep(0.0, 0.63, reflectedHeight)
+          );
+          water = mix(water, reflectedSky, reflectance * 0.62);
+          vec3 halfVector = normalize(view + sunDirection);
+          float sparkle = pow(max(dot(normal, halfVector), 0.0), 78.0) * sunGlow;
           float grain = sin(dot(poolXZ, vec2(43.1, -19.1)) + time * 11.0)
             * sin(dot(poolXZ, vec2(-22.5, 47.3)) - time * 13.0);
           float froth = smoothstep(0.0, 0.72, wave + grain * 0.65);
@@ -72,7 +84,8 @@ function createPool(time) {
             * exp(-impact * 1.5);
           vec3 glint = vec3(0.69, 0.82, 0.86)
             * (splash * (0.09 + froth * 0.62) + ripples * 0.11);
-          gl_FragColor = vec4(water * (1.0 + wave * 0.18) + glint + sparkle * 0.36, 1.0);
+          vec3 color = water * (1.0 + wave * 0.18) + glint * poolLight;
+          gl_FragColor = vec4(color + sunColor * sparkle * 0.65, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -224,6 +237,6 @@ function createSpray(time) {
   return spray;
 }
 
-export function addAnimatedWater(root, time) {
-  root.add(createPool(time), createJetThreads(), createSpray(time));
+export function addAnimatedWater(root, time, light) {
+  root.add(createPool(time, light), createJetThreads(), createSpray(time));
 }

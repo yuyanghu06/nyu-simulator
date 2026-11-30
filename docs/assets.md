@@ -169,3 +169,14 @@ surfaces are original simulator geometry and canvas lettering. Their architectur
 references are credited in [the ground-floor report](ground-floor-polish.md).
 The game continues loading the saved map geometry and includes the new threshold
 tops in its walking ground.
+
+
+## Live weather
+
+[Open-Meteo](https://open-meteo.com/) provides current conditions for the
+park's fixed coordinates, under its [CC BY 4.0 data license](https://open-meteo.com/en/licence).
+The game groups the original weather codes into clear, cloudy, fog, rain, and
+snow, then draws its own sky and precipitation. The free hosted service is
+used for this noncommercial simulator. The requests use Washington Square's
+coordinates and do not read the player's location. Weather data does not set
+the game clock.

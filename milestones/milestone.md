@@ -1,3 +1,45 @@
+# Campus visual polish
+
+Bring the visual finish of Washington Square Park and the surrounding NYU
+streets closer to the public campus simulators the user shared, then push the
+checked update to GitHub main.
+
+Washington Square has varied block crowns, moving grass, warmer low sunlight,
+cooler shade, and clearer distance. The fountain reflected color now comes
+from the current sky, and its highlights follow the sun. The existing map
+and building colors are preserved.
+
+Open-Meteo drives clear, cloudy, fog, rain, and snow conditions for Washington
+Square. The game requests a fixed location, refreshes every 15 minutes in
+play, and keeps the last condition if a request fails. New York time remains
+the source for dawn, sunset, and lamps. Reduced motion hides precipitation
+and still shows the matching sky and light.
+
+The first visual pass passed independent browser review. The combined build
+and all 60 tests pass. Local production Chrome loaded live cloudy weather
+and used the fountain map arrival. The independent tester checked all five
+weather states, a blocked request, and reduced motion. Review accepted the
+combined release. The public GitHub and Vercel checks follow the push.
+
+[Scope](campus-visual-polish/info.md)
+[Scoped the campus visual update](history/2026-11-30_14-25-43-699358-orchestrator-scoped-campus-visual-polish.md)
+[Examined the Stanford repo and Berkeley demo](history/2026-11-30_14-26-27-820348-researcher-examined-stanford-and-berkeley.md)
+[Selected the lighting and vegetation changes](history/2026-11-30_14-26-48-749519-planner-selected-light-and-vegetation-changes.md)
+[Captured the base campus and Stanford views](history/2026-11-30_14-28-21-972820-tester-captured-the-base-campus.md)
+[Refined the campus light and sky](history/2026-11-30_14-28-22-008446-orchestrator-refined-the-campus-light-and-sky.md)
+[Gave trees and grass more shape](history/2026-11-30_14-31-20-682313-coder-gave-trees-and-grass-more-shape.md)
+[Verified matched scenes and grass motion](history/2026-11-30_14-31-20-714018-tester-verified-matched-scenes-and-motion.md)
+[Accepted the visual polish](history/2026-11-30_14-31-20-752582-evaluator-accepted-the-visual-polish.md)
+[Confirmed a live weather source](history/2026-11-30_14-31-20-783968-researcher-confirmed-live-weather-source.md)
+[Scoped the live weather update](history/2026-11-30_14-33-21-391368-planner-scoped-the-live-weather-update.md)
+[Connected weather and fountain light](history/2026-11-30_14-33-21-434975-orchestrator-connected-weather-and-fountain-light.md)
+[Built the weather fetch and precipitation](history/2026-11-30_14-34-53-511693-coder-built-weather-fetch-and-precipitation.md)
+[Booted the production weather build](history/2026-11-30_14-34-53-546181-orchestrator-booted-the-production-weather-build.md)
+[Verified live and simulated weather in Chrome](history/2026-11-30_14-35-41-097048-tester-verified-weather-in-chrome.md)
+[Accepted weather and fountain visuals](history/2026-11-30_14-35-41-148980-evaluator-accepted-weather-and-fountain.md)
+
+---
+
 # Campus memory
 
 The entire active worktree is published on GitHub main and the game is live on Vercel.

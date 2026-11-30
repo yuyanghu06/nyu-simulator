@@ -24,7 +24,7 @@ const mainPatches = [
   [-129.88, -12.37, -2.52],
 ];
 
-const colors = ["#667548", "#71884e", "#7c8b4c", "#5c763f", "#8d9755"].map(
+const colors = ["#607747", "#6e8b51", "#829554", "#58764a", "#979b58"].map(
   (color) => new THREE.Color(color),
 );
 const fullTurn = Math.PI * 2;
@@ -99,11 +99,14 @@ function addPatch(blades, collision, { x, z, angle, featured }) {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
 
-  for (let tuft = 0; tuft < tufts; tuft++) {
+  // A handful of lower tufts extends each patch into the lawn.
+  const vergeTufts = featured ? 8 : 3;
+  for (let tuft = 0; tuft < tufts + vergeTufts; tuft++) {
+    const short = tuft >= tufts;
     const theta = random() * fullTurn;
     const radius = random() ** 0.65;
-    const dx = Math.cos(theta) * radius * major;
-    const dz = Math.sin(theta) * radius * minor;
+    const dx = Math.cos(theta) * radius * major * (short ? 1.65 : 1);
+    const dz = Math.sin(theta) * radius * minor * (short ? 1.5 : 1);
     const cx = x + cos * dx - sin * dz;
     const cz = z + sin * dx + cos * dz;
     // Leave the existing ornamental flower beds visible.
@@ -111,8 +114,10 @@ function addPatch(blades, collision, { x, z, angle, featured }) {
       dressing.plantings.some(([px, pz]) => Math.hypot(cx - px, cz - pz) < 1.4)
     )
       continue;
-    const size = 0.78 + random() * 0.3;
-    const count = 6 + Math.floor(random() * 8);
+    const size = (0.78 + random() * 0.3) * (short ? 0.57 : 1);
+    const count = short
+      ? 5 + Math.floor(random() * 4)
+      : 6 + Math.floor(random() * 8);
     for (let i = 0; i < count; i++) {
       const yaw = random() * fullTurn;
       const spread = 0.04 + random() * 0.23;
@@ -120,7 +125,7 @@ function addPatch(blades, collision, { x, z, angle, featured }) {
       const bz = cz + Math.cos(yaw) * spread;
       const ground = collision.sampleGround(bx, bz);
       if (!lawn(ground)) continue;
-      const tall = random() < 0.12;
+      const tall = random() < 0.12 && !short;
       const height =
         size * (tall ? 0.7 + random() * 0.16 : 0.36 + random() * 0.35);
       const halfWidth = 0.016 + random() * 0.027;
@@ -162,15 +167,36 @@ export function createParkGrass(collision, fenceSegments) {
       3,
     ),
   );
-  const mesh = new THREE.InstancedMesh(
-    geometry,
-    new THREE.MeshStandardMaterial({
-      side: THREE.DoubleSide,
-      vertexColors: true,
-      roughness: 1,
-    }),
-    blades.length,
-  );
+  const breezeTime = { value: -1 };
+  const material = new THREE.MeshStandardMaterial({
+    side: THREE.DoubleSide,
+    vertexColors: true,
+    roughness: 1,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.breezeTime = breezeTime;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform float breezeTime;",
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+      if (breezeTime >= 0.0) {
+        vec2 base = instanceMatrix[3].xz;
+        float wave = sin(dot(base, vec2(0.43, 0.26)) - breezeTime * 1.85);
+        vec2 drift = vec2(0.8, 0.6) * (wave * 0.042 * position.y * position.y);
+        // Undo the blade's rotation and width/depth scaling to keep the
+        // breeze aligned across all blades. Both roots stay exactly still.
+        vec2 right = instanceMatrix[0].xz;
+        vec2 forward = instanceMatrix[2].xz;
+        transformed.x += dot(drift, right) / dot(right, right);
+        transformed.z += dot(drift, forward) / dot(forward, forward);
+      }`,
+      );
+  };
+  const mesh = new THREE.InstancedMesh(geometry, material, blades.length);
   mesh.name = "Tall grass on Washington Square lawns";
   mesh.receiveShadow = true;
   const transform = new THREE.Matrix4();
@@ -185,5 +211,10 @@ export function createParkGrass(collision, fenceSegments) {
   mesh.updateMatrix();
   mesh.matrixAutoUpdate = false;
   mesh.userData.grass = { blades: blades.length, patches };
-  return mesh;
+  return {
+    root: mesh,
+    update(elapsed, motionAllowed) {
+      breezeTime.value = motionAllowed ? elapsed : -1;
+    },
+  };
 }

@@ -21,7 +21,8 @@
   building front on the east side of Fifth Avenue.
 - landmarks/ preserves the original map’s detailed building constructors.
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
-- foliage.js keeps actual tree locations and replaces faceted crowns with stepped block-style canopies.
+- foliage.js keeps each mapped tree location and trunk, with three layered,
+  block-shaped crowns and a palette that lightens toward the tips.
 - characters.js defines original people. street-scenes.js places the fictional
   encounters, supplies their labels and dialogue, and identifies the closest
   speaker in reach. scene-props.js builds the props and draws overhead text
@@ -33,8 +34,15 @@
   chess players.
 - campus-sun.js calculates sunrise, sunset, and sun direction from the current
   time at Washington Square. atmosphere.js uses them to update the sky, sunlight,
-  distance haze, and night fill. sky-shader.js draws the soft glow around the
-  sun and two cloud layers that drift at different speeds behind the campus.
+  distance haze, and night fill. sky-shader.js draws the sun glow and two
+  drifting cloud layers. Weather adjusts their coverage and darkens direct
+  sunlight. The clock still controls sunset and the night lights.
+- campus-weather.js reads the current weather for fixed Washington Square
+  Park coordinates from Open-Meteo at the start of play and then every
+  15 minutes. It turns the provider's codes into clear, cloudy, fog, rain, or
+  snow. A failed request keeps the last usable weather. weather-effects.js
+  draws rain or snow near the camera and hides the particles when reduced
+  motion is enabled.
 - night-lighting.js switches lit windows, lamp lenses and ground light, the
   arch uplights, and colored entrance strips on at sunset and off at sunrise.
 - map-ui.js draws the map and lists searchable destinations.
@@ -54,12 +62,13 @@ Street-level art lives in surface-detail.js (pavement, grass and bark),
 street-dressing.js (park and curb furniture), and street-markings.js (crossings).
 fountain-stone.js builds the basin, stepped rim and walkable apron.
 fountain-water.js draws the moving water and spray, and fountain-detail.js
-places and animates them. ground-sampler.js finds the surfaces under the player's
+places and animates them. The pool uses the sky's colors and the sun's
+direction for the reflection and glints. ground-sampler.js finds the surfaces under the player's
 feet. player-shadow.js follows the avatar while the world uses cached sun shadows.
 
-park-grass.js places tall grass clumps on visible park lawns and checks for
-paths and solid fixtures. grass-blade.js supplies the bent blade shape used
-by lawn grass and the existing planters.
+park-grass.js fits grass clumps and short verge tufts on the lawns. A small
+breeze moves their tips unless reduced motion is enabled. grass-blade.js
+supplies the bent shape also used by the existing planters.
 
 park-fences.js finds visible path–lawn borders in the mapped paving and adds low metal fences, with matching walking obstacles. landmarks/washington-arch.js creates the detailed original arch at its saved map position.
 

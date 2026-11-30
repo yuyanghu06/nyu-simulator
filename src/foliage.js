@@ -63,35 +63,94 @@ export function enhanceParkFoliage(treeRoot, { merged = false } = {}) {
   return createBlockCanopies(crowns);
 }
 
-// Lower lobes and an offset top break up the outline while each tree remains
-// a small group of blocks. Dimensions are fractions of the original crown.
-const lobes = [
+// Each shape uses the same two inner blocks and a different outline. Width,
+// height and depth are fractions of the original crown's mapped size.
+const crownBase = [
   [0, -0.05, 0, 0.61, 0.6, 0.62],
-  [-0.28, -0.08, -0.1, 0.38, 0.44, 0.5],
-  [0.26, -0.1, 0.11, 0.4, 0.46, 0.43],
-  [0.13, -0.1, -0.29, 0.47, 0.4, 0.38],
-  [-0.14, -0.02, 0.27, 0.49, 0.44, 0.42],
-  [-0.17, 0.27, -0.16, 0.42, 0.37, 0.43],
-  [0.16, 0.28, 0.13, 0.44, 0.39, 0.43],
-  [0.05, 0.4, -0.04, 0.36, 0.2, 0.38],
   [-0.17, -0.29, 0.11, 0.43, 0.32, 0.37],
-  [0.19, 0.12, -0.2, 0.37, 0.4, 0.41],
-  [-0.23, 0.11, 0.18, 0.42, 0.4, 0.43],
 ];
 
-const greens = ["#617849", "#6c8544", "#50683c", "#7e8b48", "#779351"];
+const profiles = [
+  // Broad shoulders and a low, off-center crest.
+  [
+    [-0.27, -0.08, -0.09, 0.39, 0.42, 0.49],
+    [0.27, -0.08, 0.06, 0.39, 0.43, 0.47],
+    [0.07, -0.09, -0.28, 0.44, 0.43, 0.39],
+    [-0.08, -0.06, 0.27, 0.52, 0.42, 0.4],
+    [-0.24, 0.17, -0.19, 0.41, 0.27, 0.36],
+    [0.26, 0.17, 0.13, 0.37, 0.28, 0.41],
+    [-0.24, 0.13, 0.2, 0.34, 0.26, 0.37],
+    [0.18, 0.14, -0.24, 0.34, 0.27, 0.34],
+    [-0.1, 0.33, -0.03, 0.48, 0.28, 0.44],
+    [0.13, 0.27, 0.15, 0.36, 0.3, 0.34],
+    [-0.29, 0.28, 0.09, 0.23, 0.2, 0.27],
+  ],
+  // An upright crown with one tier stepping toward the side.
+  [
+    [-0.23, -0.1, 0.07, 0.34, 0.39, 0.43],
+    [0.25, -0.09, -0.09, 0.39, 0.39, 0.47],
+    [-0.09, -0.06, -0.26, 0.39, 0.4, 0.37],
+    [0.1, -0.05, 0.26, 0.41, 0.4, 0.38],
+    [-0.25, 0.12, -0.13, 0.32, 0.39, 0.4],
+    [0.25, 0.16, 0.16, 0.36, 0.37, 0.39],
+    [0.03, 0.2, -0.16, 0.44, 0.38, 0.43],
+    [-0.14, 0.22, 0.2, 0.37, 0.34, 0.35],
+    [0.08, 0.36, 0.02, 0.39, 0.3, 0.41],
+    [0.2, 0.4, -0.08, 0.23, 0.22, 0.27],
+    [-0.17, 0.31, -0.12, 0.27, 0.23, 0.26],
+  ],
+  // Two raised lobes give these crowns a split skyline.
+  [
+    [-0.25, -0.08, -0.16, 0.4, 0.41, 0.43],
+    [0.21, -0.09, 0.19, 0.42, 0.42, 0.4],
+    [0.07, -0.08, -0.27, 0.41, 0.42, 0.37],
+    [-0.12, -0.04, 0.23, 0.42, 0.42, 0.41],
+    [0.29, 0.06, -0.12, 0.34, 0.35, 0.34],
+    [-0.14, 0.1, 0.24, 0.33, 0.3, 0.37],
+    [-0.25, 0.22, -0.12, 0.43, 0.36, 0.43],
+    [0.22, 0.23, 0.15, 0.42, 0.35, 0.42],
+    [-0.25, 0.37, -0.17, 0.29, 0.24, 0.3],
+    [0.28, 0.36, 0.21, 0.28, 0.23, 0.31],
+    [-0.18, 0.15, -0.26, 0.32, 0.25, 0.38],
+  ],
+].map((profile) => [...crownBase, ...profile]);
+
+// Each pair shades one tree from its sheltered lower leaves to new growth.
+const palettes = [
+  ["#425e37", "#849b50"],
+  ["#456451", "#86a46a"],
+  ["#3b5c40", "#75994e"],
+  ["#546443", "#a3ad63"],
+  ["#3c624c", "#78a276"],
+  ["#5a6a3d", "#a0a561"],
+].map((pair) => pair.map((color) => new THREE.Color(color)));
+
+function canopyGeometry() {
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  const positions = geometry.attributes.position;
+  const colors = new Float32Array(positions.count * 3);
+  for (let i = 0; i < positions.count; i++) {
+    const height = positions.getY(i) + 0.5;
+    // Soften the flat faces a little without rounding off the block silhouette.
+    colors.set(
+      [0.78 + height * 0.26, 0.83 + height * 0.21, 0.89 + height * 0.14],
+      i * 3,
+    );
+  }
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return geometry;
+}
 
 export function createBlockCanopies(crowns) {
   const blocks = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ roughness: 0.92 }),
-    crowns.length * lobes.length,
+    canopyGeometry(),
+    new THREE.MeshStandardMaterial({ roughness: 0.92, vertexColors: true }),
+    crowns.length * profiles[0].length,
   );
   blocks.name = "Stepped block canopies";
   blocks.castShadow = true;
   blocks.receiveShadow = true;
   const dummy = new THREE.Object3D();
-  const palette = greens.map((color) => new THREE.Color(color));
   const tint = new THREE.Color();
   let index = 0;
   for (const entry of crowns) {
@@ -103,12 +162,13 @@ export function createBlockCanopies(crowns) {
       : new THREE.Vector3().fromArray(entry.size);
     const seed = Math.round(center.x * 387 + center.z * 541 + 21317);
     const rand = random(seed);
-    const treeShade = palette[Math.floor(rand() * palette.length)];
+    const [shade, growth] = palettes[Math.floor(rand() * palettes.length)];
     const heading = -0.55 + (rand() - 0.5) * 0.8;
     const cosine = Math.cos(heading);
     const sine = Math.sin(heading);
     const mirror = rand() < 0.5 ? -1 : 1;
-    for (const [x, y, z, width, height, depth] of lobes) {
+    const profile = profiles[Math.floor(rand() * profiles.length)];
+    for (const [x, y, z, width, height, depth] of profile) {
       const offsetX = x * size.x * mirror;
       const offsetZ = z * size.z;
       dummy.position.set(
@@ -117,7 +177,7 @@ export function createBlockCanopies(crowns) {
         center.z - offsetX * sine + offsetZ * cosine,
       );
       dummy.rotation.y = heading;
-      const spread = 0.87 + rand() * 0.16;
+      const spread = 0.93 + rand() * 0.09;
       dummy.scale.set(
         width * size.x * spread,
         height * size.y * spread,
@@ -125,8 +185,12 @@ export function createBlockCanopies(crowns) {
       );
       dummy.updateMatrix();
       blocks.setMatrixAt(index, dummy.matrix);
-      const shade = 0.85 + rand() * 0.15 + (y + 0.29) * 0.22;
-      blocks.setColorAt(index, tint.copy(treeShade).multiplyScalar(shade));
+      const towardTips = THREE.MathUtils.clamp(
+        0.22 + (y + 0.29) * 0.83 + (rand() - 0.5) * 0.35,
+        0.07,
+        0.94,
+      );
+      blocks.setColorAt(index, tint.copy(shade).lerp(growth, towardTips));
       index++;
     }
   }

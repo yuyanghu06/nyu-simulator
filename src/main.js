@@ -6,6 +6,8 @@ import { createPlayer, PLAYER_HEIGHT, PLAYER_RADIUS } from "./player.js";
 import { joinCampus } from "./multiplayer.js";
 import { createRemotePlayers } from "./remote-players.js";
 import { createAtmosphere } from "./atmosphere.js";
+import { createCampusWeather } from "./campus-weather.js";
+import { createPrecipitation } from "./weather-effects.js";
 import { createCampusNightLighting } from "./night-lighting.js";
 import { createMapUI } from "./map-ui.js";
 import { createStreetDressing } from "./street-dressing.js";
@@ -39,6 +41,7 @@ let game = false,
   player,
   scenes,
   parkCrowd,
+  parkGrass,
   mapUI,
   world,
   fountain,
@@ -78,6 +81,15 @@ try {
   throw error;
 }
 const atmosphere = createAtmosphere(scene, renderer);
+const precipitation = createPrecipitation(camera);
+scene.add(precipitation.root);
+canvas.dataset.weather = "clear";
+const campusWeather = createCampusWeather((condition) => {
+  atmosphere.setWeather(condition);
+  precipitation.setCondition(condition);
+  canvas.dataset.weather = condition;
+  updateLighting();
+});
 function updateLighting() {
   const { lightsOn, phase } = atmosphere.update();
   canvas.dataset.lighting = phase;
@@ -282,6 +294,7 @@ function frame(now) {
   elapsed += dt;
   if (now >= nextLightingUpdate) {
     updateLighting();
+    if (!hud.hidden) campusWeather.refresh(now);
     nextLightingUpdate = now + 1000;
   }
   if (game && player) player.update(dt, elapsed);
@@ -299,6 +312,9 @@ function frame(now) {
   multiplayer?.tick(now);
   remotePlayers?.update(dt, elapsed);
   parkCrowd?.update(elapsed);
+  const motionAllowed = !reduceMotion.matches;
+  parkGrass?.update(elapsed, motionAllowed);
+  precipitation.update(elapsed, motionAllowed);
   fountain?.update(elapsed);
   playerShadow?.update(player, game);
   hudTimer += dt;
@@ -321,7 +337,7 @@ try {
   addSurfaceDetail(world.groundMeshes);
   addBarkDetail(world.root);
   scene.add(createStreetMarkings(world.collision.sampleGround));
-  fountain = createFountainDetail(world);
+  fountain = createFountainDetail(world, atmosphere.waterLight);
   scene.add(fountain.root);
   scenes = createStreetScenes(scene, world.collision, {
     touchControls: touchControls.matches,
@@ -340,7 +356,8 @@ try {
   const fences = createParkFences(world);
   world.collision.addObstacles(fences.obstacles, { camera: false });
   scene.add(fences.root);
-  scene.add(createParkGrass(world.collision, fences.metadata.segments));
+  parkGrass = createParkGrass(world.collision, fences.metadata.segments);
+  scene.add(parkGrass.root);
   parkCrowd = createParkCrowd(world.collision);
   scene.add(parkCrowd.root);
   player = createPlayer(scene, camera, canvas, world.collision);
