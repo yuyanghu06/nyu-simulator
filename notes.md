@@ -64,3 +64,9 @@
 - Pushed the full working tree to GitHub main in 16311ca. The public
   game now has the cloud and haze update. All 54 tests and independent
   live Chrome checks passed.
+
+- Repaired the sidewalk joint and original ramp approach on Washington Square
+  South, continued the Fifth Avenue view beyond the old northern cutoff, and
+  packed the street model losslessly. The matched Chrome download fell from
+  21.57 MB to 6.44 MB. Independent review and all 58 tests passed.
+  [Street continuity](milestones/street-continuity/info.md).

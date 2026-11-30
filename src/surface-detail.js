@@ -1,10 +1,12 @@
 import * as THREE from "three";
 
 const size = 256;
+const surfaceTextures = new Map();
+export const sidewalkTextureRepeat = 4.8;
 const surfaceStyles = {
   "mapped road surface": { kind: "asphalt", repeat: 4, shade: 0.68 },
   "mapped crossing surface": { kind: "asphalt", repeat: 4, shade: 0.33 },
-  "mapped walk surface": { kind: "concrete", repeat: 4.8 },
+  "mapped walk surface": { kind: "concrete", repeat: sidewalkTextureRepeat },
   "park paving": { kind: "pavers", repeat: 3.24 },
   "park lawn": { kind: "grass", repeat: 5.4 },
   "park garden": { kind: "soil", repeat: 3.3 },
@@ -64,8 +66,12 @@ function makeTexture(kind) {
   return texture;
 }
 
+export function getSurfaceTexture(kind) {
+  if (!surfaceTextures.has(kind)) surfaceTextures.set(kind, makeTexture(kind));
+  return surfaceTextures.get(kind);
+}
+
 export function addSurfaceDetail(meshes) {
-  const textures = new Map();
   const point = new THREE.Vector3();
   const angle = Math.PI * 0.182;
   const cosine = Math.cos(angle);
@@ -73,8 +79,6 @@ export function addSurfaceDetail(meshes) {
   for (const mesh of meshes) {
     const style = surfaceStyles[mesh.name.replaceAll("_", " ").toLowerCase()];
     if (!style) continue;
-    if (!textures.has(style.kind))
-      textures.set(style.kind, makeTexture(style.kind));
     const positions = mesh.geometry.attributes.position;
     const uv = new Float32Array(positions.count * 2);
     for (let i = 0; i < positions.count; i++) {
@@ -84,7 +88,7 @@ export function addSurfaceDetail(meshes) {
     }
     mesh.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     mesh.material = mesh.material.clone();
-    mesh.material.map = textures.get(style.kind);
+    mesh.material.map = getSurfaceTexture(style.kind);
     mesh.material.color.multiplyScalar(style.shade ?? 0.96);
     mesh.material.needsUpdate = true;
   }

@@ -6,17 +6,17 @@ people photos, backend code or service configuration were copied.
 
 ## Imported files
 
-- Sixteen 192-meter city building tiles around Washington Square, plus a small
-  selection manifest. The source contains 484 Manhattan tiles; the others are
-  omitted. At load time, triangles outside the local campus bounds are removed
-  from the rendered index buffers.
+- Sixteen 192-meter city building tiles around Washington Square, plus two
+  original tiles for the Fifth Avenue view past 13th Street. The source
+  contains 484 Manhattan tiles. The game selects nearby building triangles
+  and the narrow avenue corridor when it loads.
 - Original Bobst Library and Washington Square Arch GLBs, including their original
   embedded metadata, with a separate placement file.
 - Generated Courant, Stern, Lipton, Washington Square fountain and Courant garden
   models, plus the original 88 park trees. These preserve their existing world positions and appearance.
-- Mapped streets, sidewalks, park paving/lawns/water and park vegetation. The
-  complete original GLBs are retained, but geometry outside the requested campus
-  is removed from rendered indices when loading.
+- Mapped streets, sidewalks, park paving, lawns and park vegetation. The
+  shipped street GLB contains the visible source triangles, with exact shared
+  vertices written once. The original park vegetation GLB is clipped at load.
 - Eight pure Three.js landmark/helper modules from Flock. They construct Silver
   Center, Kimmel, Global Center, Leslie eLab and Gould Plaza, remove replaced city
   geometry and preserve facade detail for Courant and Stern.
@@ -25,9 +25,9 @@ people photos, backend code or service configuration were copied.
   the arch’s central passage remains open.
 
 The coordinate origin is latitude 40.73082, longitude -73.99733. X points east,
-Z points south, Y points up, and one unit is one meter. The playable/rendered
-campus bounds are X −290 to 330 and Z −190 to 365 meters. Paulson Center and
-Manhattan beyond this neighborhood are outside this version’s scope.
+Z points south, Y points up, and one unit is one meter. The walking area is
+within X −290 to 330 and Z −190 to 365 meters. The rendered Fifth Avenue view
+continues north to about Z −550 meters using the same mapped street surfaces.
 
 ## Attribution and reuse
 
@@ -116,6 +116,16 @@ OpenStreetMap snapshot. Benches, lamps, bins, railings, racks, tree beds and
 planting are original models at illustrative locations checked against the mapped
 ground. Fountain water was animated inside the existing stone model. The matcha
 carts were moved to pedestrian paving and oriented to face their arrival points.
+
+On Washington Square South, a fitted concrete face closes the open gap between
+the low sidewalk and raised park path. The riser and its ramp returns share
+the existing concrete texture. A narrow strip fills the break in the lower
+walking surface west of the ramp. The location and grades come from the saved
+street geometry.
+
+Fifth Avenue uses the campus window and trim treatment on the two nearer
+blocks of the north view. Fitted concrete paving closes the measured ground
+gap on the east sidewalk between the existing crossings near the old map edge.
 
 ## Individual surrounding buildings
 

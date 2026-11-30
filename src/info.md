@@ -8,7 +8,13 @@
   character model as the local player.
 - player.js handles eased walking/running, smooth facing, jumping and the over-the-shoulder camera.
 - player-input.js captures/releases the desktop mouse and preserves touch dragging; player-animation.js blends idle, walk/run, airborne and landing motion using the existing voxel pieces.
-- world.js imports only the bounded static campus; collision.js stops the player at buildings and samples ground heights.
+- world.js loads the campus and the distant Fifth Avenue scenery. campus-extent.js
+  defines the walking area and the extra portion of the avenue visible to the
+  north. collision.js stops the player at buildings and samples ground heights.
+- south-sidewalk.js connects the sidewalk to the raised park paving on
+  Washington Square South and fits the concrete face around the original ramp.
+- fifth-avenue-sidewalk.js fills the gap between the existing sidewalk and
+  building front on the east side of Fifth Avenue.
 - landmarks/ preserves the original map’s detailed building constructors.
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
 - foliage.js keeps actual tree locations and replaces faceted crowns with stepped block-style canopies.

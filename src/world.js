@@ -33,6 +33,14 @@ import {
 } from "./landmarks/courant-stern.js";
 import { freezeStaticSubtree } from "./landmarks/map-resources.js";
 import { createCollision } from "./collision.js";
+import { createSouthSidewalk } from "./south-sidewalk.js";
+import { createFifthAvenueSidewalk } from "./fifth-avenue-sidewalk.js";
+import {
+  CAMPUS_BOUNDS,
+  CAMPUS_FACADE_BOUNDS,
+  isCampusPoint,
+  showsCampusPoint,
+} from "./campus-extent.js";
 import { PLAYER_HEIGHT, PLAYER_RADIUS } from "./player.js";
 import {
   createCanopyObstacles,
@@ -48,7 +56,9 @@ import {
   getFacadeProfile,
 } from "./architecture/facade-profiles.js";
 
-export const CAMPUS_BOUNDS = { minX: -290, maxX: 330, minZ: -190, maxZ: 365 };
+export { CAMPUS_BOUNDS };
+
+const fifthAvenueBackground = ["tile-0_-3.glb", "tile-1_-3.glb"];
 const url = (name) => `/campus/${name}`;
 const json = async (name) => {
   const response = await fetch(url(name));
@@ -56,9 +66,9 @@ const json = async (name) => {
   return response.json();
 };
 
-// Keep the imported offline map inside the requested park and surrounding campus.
+// Retain only triangles touching the part of the original map we use.
 // Mesh-local coordinates are transformed before testing; original GLBs stay intact.
-function clip(root) {
+function clip(root, includesPoint) {
   root.updateMatrixWorld(true);
   const point = new THREE.Vector3();
   root.traverse((mesh) => {
@@ -71,12 +81,7 @@ function clip(root) {
       const ids = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
       const touches = ids.some((id) => {
         point.fromBufferAttribute(pos, id).applyMatrix4(mesh.matrixWorld);
-        return (
-          point.x >= CAMPUS_BOUNDS.minX &&
-          point.x <= CAMPUS_BOUNDS.maxX &&
-          point.z >= CAMPUS_BOUNDS.minZ &&
-          point.z <= CAMPUS_BOUNDS.maxZ
-        );
+        return includesPoint(point.x, point.z);
       });
       if (touches) kept.push(...ids);
     }
@@ -173,6 +178,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
   const campus = new THREE.Group();
   campus.name = "Washington Square campus";
   scene.add(campus);
+  const avenue = new THREE.Group();
+  avenue.name = "Fifth Avenue background";
+  campus.add(avenue);
   const reports = { contextFacades: {}, nyuFacades: {} };
   const contextTiles = [];
   function add(id, root, isGround = false, castShadow = true) {
@@ -195,6 +203,12 @@ export async function loadCampus(scene, onProgress = () => {}) {
   }
   const jobs = [
     ...tiles.map((t) => ({ id: t.file, path: `tiles/${t.file}`, tile: true })),
+    ...fifthAvenueBackground.map((id) => ({
+      id,
+      path: `tiles/${id}`,
+      tile: true,
+      distant: true,
+    })),
     ...[
       "bobst-library",
       "courant-institute",
@@ -231,10 +245,12 @@ export async function loadCampus(scene, onProgress = () => {}) {
         add("global", createGlobalCenterModel(root));
         reports.global = removeGlobalCenterGeometry(root);
       }
-      clip(root);
-      const styleAt = getFacadeProfile(task.id);
-      const colorMatches = colorMappedWalls(root, styleAt);
-      contextTiles.push({ id: task.id, root, styleAt, colorMatches });
+      clip(root, showsCampusPoint);
+      if (!task.distant) {
+        const styleAt = getFacadeProfile(task.id);
+        const colorMatches = colorMappedWalls(root, styleAt);
+        contextTiles.push({ id: task.id, root, styleAt, colorMatches });
+      }
     } else if (task.id === "bobst-library") {
       const placement = placements.bobstLibrary,
         container = new THREE.Group();
@@ -246,8 +262,8 @@ export async function loadCampus(scene, onProgress = () => {}) {
     } else if (task.id === "courant-institute") await enhanceCourantAsync(root);
     else if (task.id === "stern-school-of-business")
       await enhanceSternAsync(root);
-    else if (task.id === "streets-parks" || task.id === "park-vegetation")
-      clip(root);
+    // The street GLB is already cut to the visible extent by the map packer.
+    else if (task.id === "park-vegetation") clip(root, isCampusPoint);
     if (task.id === "bobst-library" || task.id === "lipton-hall") {
       enhanceNyuFacade(root, task.id);
       reports.nyuFacades[task.id] = root.userData.nyuFacade;
@@ -267,7 +283,11 @@ export async function loadCampus(scene, onProgress = () => {}) {
       reports.courantFoliage = foliage.userData;
       add("courant-block-canopies", foliage);
     }
-    add(task.id, root, task.id === "streets-parks");
+    if (task.distant) {
+      root.name = task.id;
+      freezeStaticSubtree(root, { keepRootDynamic: false });
+      avenue.add(root);
+    } else add(task.id, root, task.id === "streets-parks");
     loaded++;
     onProgress(loaded / jobs.length);
   }
@@ -298,6 +318,11 @@ export async function loadCampus(scene, onProgress = () => {}) {
   add("plaza-block-canopies", plazaFoliage);
   add("gould-plaza", plaza);
   groundMeshes.push(...plaza.userData.groundMeshes);
+  const sidewalk = createSouthSidewalk(groundMeshes);
+  add("south-sidewalk", sidewalk.root, false, false);
+  groundMeshes.push(...sidewalk.groundMeshes);
+  const avenueSidewalk = createFifthAvenueSidewalk(groundMeshes);
+  add("fifth-avenue-sidewalk", avenueSidewalk, true, false);
   campus.updateMatrixWorld(true);
   // Fountain basin and the two arch piers have walk-around collision. The arch
   // opening deliberately stays open rather than blocking its complete rectangle.
@@ -350,7 +375,7 @@ export async function loadCampus(scene, onProgress = () => {}) {
   collision.addObstacles([christmasTree.obstacle]);
   for (const { id, root, styleAt, colorMatches } of contextTiles) {
     const detail = buildContextFacades(root, {
-      bounds: CAMPUS_BOUNDS,
+      bounds: CAMPUS_FACADE_BOUNDS,
       styleAt,
       sampleGround: collision.sampleGround,
       isBlocked: collision.isBlocked,

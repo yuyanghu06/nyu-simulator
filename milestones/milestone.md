@@ -1,3 +1,17 @@
+# Sidewalk, Fifth Avenue, and performance
+
+Complete locally and accepted for publication.
+
+The south sidewalk joint is closed and the crossing ramp remains walkable.
+Fifth Avenue continues past 13th Street with matching windows and paving
+on the nearby blocks. Exact street geometry uses 1.87 MB instead of 17.11 MB.
+The matched cold load dropped from 21.57 MB to 6.44 MB. Chrome held 60 fps
+in the sampled desktop views, and all 58 tests passed on the combined build.
+
+[Scope](street-continuity/info.md) · [Scoped the sidewalk, Fifth Avenue, and performance work](history/2026-11-30_13-44-50-276831-orchestrator-scoped-sidewalk-avenue-and-performance.md) · [Found the mapped blocks north of the cutoff](history/2026-11-30_13-49-30-401528-researcher-found-the-existing-north-avenue-blocks.md) · [Located the open sidewalk edge](history/2026-11-30_13-49-30-403396-planner-located-the-open-sidewalk-edge.md) · [Captured the earlier streets and load time](history/2026-11-30_13-49-30-404032-tester-captured-the-old-streets-and-load.md) · [Continued the mapped Fifth Avenue view](history/2026-11-30_13-49-30-404496-coder-continued-the-mapped-fifth-avenue-view.md) · [Closed and textured the south sidewalk joint](history/2026-11-30_13-59-47-207163-coder-closed-and-textured-the-south-sidewalk-joint.md) · [Packed the street map without changing visible triangles](history/2026-11-30_13-59-47-209200-coder-packed-the-street-map-without-changing-visible-triangles.md) · [Matched the new avenue to the campus finish](history/2026-11-30_13-59-47-209866-orchestrator-matched-the-new-avenue-to-the-campus-finish.md) · [Verified the street fixes and smaller load](history/2026-11-30_14-02-13-314308-tester-verified-the-street-fixes-and-smaller-load.md) · [Accepted the street and performance release](history/2026-11-30_14-02-35-085032-evaluator-accepted-the-street-and-performance-release.md)
+
+---
+
 # Floating encounter text
 
 [Current milestone](floating-encounter-text/info.md). The user requested white

@@ -203,3 +203,12 @@
 - [x] Review and record the final result.
 - [x] Add 8 px of horizontal separation and verify desktop and phone fit.
 - [x] Verify the combined encounter update for the GitHub release.
+
+## Sidewalk, Fifth Avenue, and performance
+
+- [x] Find what covers the sidewalk in the reported Washington Square South view.
+- [x] Verify the Fifth Avenue cutoff and find the matching mapped blocks.
+- [x] Repair the sidewalk and continue the north avenue view.
+- [x] Measure and reduce the cost of loading and rendering the map.
+- [x] Verify both map fixes and compare performance in Chrome.
+- [x] Review the results and share the screenshots.
