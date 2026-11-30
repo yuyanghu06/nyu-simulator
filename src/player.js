@@ -56,7 +56,6 @@ export function createPlayer(scene, camera, canvas, collision) {
     grounded = true,
     movementSpeed = 0,
     distance = 4.4;
-  let unlockHandler = () => {};
   avatar.rotation.y = facing;
   function turn(amount) {
     yaw += amount;
@@ -72,9 +71,6 @@ export function createPlayer(scene, camera, canvas, collision) {
     },
     stop() {
       velocity.set(0, 0, 0);
-    },
-    unlocked() {
-      unlockHandler();
     },
   });
   const { keys } = controls;
@@ -171,9 +167,6 @@ export function createPlayer(scene, camera, canvas, collision) {
       controls.setActive(value);
     },
     captureMouse: controls.capture,
-    setUnlockHandler(handler) {
-      unlockHandler = handler;
-    },
     setShirt(color) {
       setCharacterShirt(avatar, color);
     },

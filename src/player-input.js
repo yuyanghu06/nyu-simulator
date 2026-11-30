@@ -1,5 +1,5 @@
 /** Desktop mouse capture and touch dragging share the same look control. */
-export function createPlayerInput(canvas, { look, zoom, stop, unlocked }) {
+export function createPlayerInput(canvas, { look, zoom, stop }) {
   const keys = new Set();
   let active = false;
   let dragging = false;
@@ -60,10 +60,7 @@ export function createPlayerInput(canvas, { look, zoom, stop, unlocked }) {
     const wasLocked = locked;
     locked = document.pointerLockElement === canvas;
     if (canvas.dataset) canvas.dataset.mouseCaptured = String(locked);
-    if (!locked && wasLocked) {
-      clear();
-      if (active) unlocked();
-    }
+    if (!locked && wasLocked) clear();
   });
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   canvas.addEventListener(

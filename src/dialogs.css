@@ -109,64 +109,6 @@ h2 {
   color: #827a84;
   display: block;
 }
-#settings-dialog {
-  width: 560px;
-}
-.settings-content {
-  font-size: 14px;
-  line-height: 1.8;
-  color: #766c79;
-}
-.settings-content > p:first-child {
-  margin: 22px 0;
-}
-.setting-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid #e5dfe7;
-  padding: 17px 0;
-  gap: 15px;
-}
-.setting-row > span {
-  font-size: 13px;
-  color: #4d3f57;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.swatches {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-.swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--swatch);
-  border: 3px solid #f8f5ef;
-  outline: 1px solid #d4cbd7;
-}
-.swatch.selected {
-  outline: 2px solid #87609d;
-}
-.keyboard-guide {
-  line-height: 2.5 !important;
-  font-size: 13px;
-  margin: 12px 0 22px;
-}
-.secondary {
-  background: #e8dfed;
-  color: #643579;
-  width: 100%;
-  box-shadow: none;
-}
-.fine-print {
-  font-size: 11px;
-  color: #9a8e9f;
-  line-height: 1.8;
-  margin: 18px 0 0;
-}
 #conversation-dialog {
   width: 500px;
 }
@@ -203,21 +145,5 @@ h2 {
   }
   .dialog-description {
     font-size: 12px;
-  }
-  .setting-row {
-    gap: 9px;
-  }
-  .swatches {
-    gap: 5px;
-  }
-  .swatch {
-    width: 26px;
-    height: 26px;
-  }
-  .settings-content {
-    font-size: 13px;
-  }
-  .fine-print {
-    font-size: 11px;
   }
 }

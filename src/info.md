@@ -48,6 +48,9 @@ by lawn grass and the existing planters.
 park-fences.js finds visible path–lawn borders in the mapped paving and adds low metal fences, with matching walking obstacles. landmarks/washington-arch.js creates the detailed original arch at its saved map position.
 
 Low lawn fences block walking while the following camera can see over them.
+
+player-input.js clears held movement when Escape releases the mouse. The world
+stays visible, and clicking it captures the mouse again.
 collision.js checks solid objects at the character's current height and finds
 clear ground for map arrivals. prop-obstacle.js fits collision shapes to the
 modeled fixtures, and asset-collision.js adds shapes for imported trunks and

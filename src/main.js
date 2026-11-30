@@ -182,24 +182,6 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted && !hud.hidden) startMultiplayer();
 });
 $("minimap-button").addEventListener("click", () => openDialog("map-dialog"));
-$("return-title").addEventListener("click", () => {
-  game = false;
-  $("settings-dialog").close();
-  titleScreen.hidden = false;
-  hud.hidden = true;
-  syncActivity();
-});
-for (const button of document.querySelectorAll("[data-color]"))
-  button.addEventListener("click", () => {
-    player?.setShirt(button.dataset.color);
-    for (const swatch of document.querySelectorAll("[data-color]"))
-      swatch.classList.toggle("selected", swatch === button);
-    try {
-      localStorage.setItem("nyu-shirt", button.dataset.color);
-    } catch {
-      /* Browser storage is optional. */
-    }
-  });
 for (const button of document.querySelectorAll("[data-key]")) {
   button.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -218,10 +200,6 @@ window.addEventListener("keydown", (e) => {
   const dialog = document.querySelector("dialog[open]");
   if (dialog) return;
   if (e.code === "KeyM") openDialog("map-dialog");
-  if (e.code === "KeyH" || e.code === "Escape") {
-    if (e.code === "Escape") e.preventDefault();
-    openDialog("settings-dialog");
-  }
   if (e.code === "KeyE") interact();
 });
 window.addEventListener("resize", () => {
@@ -313,10 +291,6 @@ try {
   parkCrowd = createParkCrowd(world.collision);
   scene.add(parkCrowd.root);
   player = createPlayer(scene, camera, canvas, world.collision);
-  player.setUnlockHandler(() => {
-    if (game && !document.querySelector("dialog[open]"))
-      openDialog("settings-dialog");
-  });
   player.avatar.traverse((object) => {
     object.castShadow = false;
   });

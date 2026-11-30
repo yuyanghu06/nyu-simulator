@@ -23,15 +23,14 @@ Open **http://127.0.0.1:5177/**. For a production build, run `npm run build` and
 ## Explore
 
 - **WASD:** walk; **mouse:** automatically look and turn; **arrow keys:** move and turn.
-- Playing captures the mouse in the center. **Escape** releases it and opens settings.
-  Close the window or click the world to capture it again.
+- Playing captures the mouse in the center. Press **Escape** to release it,
+  then click the world to capture it again.
 - **Shift:** run; **Space:** jump once per press.
 - The voxel player breathes and shifts weight at idle, blends into walking/running,
   and uses separate airborne and landing poses. Character shapes and colors stay the same.
 - **E:** talk or interact when a prompt appears.
 - **M** or click the minimap to search for a place and travel there.
 - **Scroll** to adjust the walking camera’s distance.
-- **H** also opens controls and settings.
 - Touch devices have movement buttons and drag-to-look controls.
 
 Meet fictional neighborhood regulars: two expensive matcha carts, Stern’s finance
@@ -53,8 +52,8 @@ buildings use materials from architectural references, and Bobst and Lipton have
 individually modeled trim and entrances. The remaining façades have approximate
 colors and window layouts. Characters and props use original stylized geometry.
 
-Everything runs in the browser. The only saved preference is a shirt color in
-browser storage. The simulator uses its own Supabase project for live multiplayer.
+Everything runs in the browser. Previously saved shirt colors still apply.
+The simulator uses its own Supabase project for live multiplayer.
 Fonts load from Google Fonts.
 
 ## Multiplayer
