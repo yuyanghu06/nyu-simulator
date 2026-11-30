@@ -3,6 +3,6 @@
 Add tall grass in irregular patches, leaving short open lawn between them.
 Use original blades rooted on visible lawn and keep paths and fixtures clear.
 
-Ready for release. Independent browser testing and evaluation passed.
+Complete. The public game serves GitHub main commit aff5d09.
 
-Publish the GitHub main commit and verify the public build.
+Live screenshots are in artifacts/park-grass-independent/live.

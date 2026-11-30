@@ -32,6 +32,28 @@ evaluation accepted the evidence.
 
 ---
 
+# Campus atmosphere
+
+Verified locally and ready to push to GitHub main.
+
+Washington Square has slowly moving cloud banks and thinner high clouds,
+softer daylight, and haze that fades distant blocks into the sky. The shader
+paints cloud shade and sunset glow from the existing New York clock. The
+change lives in atmosphere.js, sky-shader.js, and a frame update in main.js.
+
+Chrome verified the regular walking view, four directions, map travel,
+cloud motion, sunset lighting, and a phone-sized touch view. All four
+matched daytime views held a median of 60 fps. Verified CI passed 52 tests,
+formatting, and the production build. The shared checkout also built.
+
+Browser captures use the stable park character source while another park
+update is in progress. The mobile check used Chrome touch emulation. The
+finished pictures and motion are included in the chat.
+
+[Scope](campus-atmosphere/info.md) · [Compared cloud shader approaches](history/2026-11-30_12-57-51-569201-researcher-compared-cloud-shader-approaches.md) · [Planned layered sky and haze](history/2026-11-30_12-57-51-570229-planner-planned-layered-sky-and-haze.md) · [Captured matched park views before the shader change](history/2026-11-30_12-59-14-502110-tester-captured-matched-park-baseline.md) · [Added drifting clouds and campus haze](history/2026-11-30_13-04-29-319372-coder-added-drifting-clouds-and-campus-haze.md) · [Verified clouds, sunset and play in Chrome](history/2026-11-30_13-09-34-890256-tester-verified-clouds-clock-and-park-play.md) · [Accepted the campus atmosphere update](history/2026-11-30_13-10-15-159944-evaluator-accepted-campus-atmosphere.md) · [Delivered the local atmosphere update](history/2026-11-30_13-10-15-162364-orchestrator-delivered-local-atmosphere-and-pictures.md) · [Prepared the full working tree for GitHub](history/2026-11-30_13-36-23-889281-orchestrator-prepared-full-working-tree-for-push.md)
+
+---
+
 # Completed update: Kimmel, Bobst, Stern and Courant at ground level
 
 The four building entrances now have fitted ground-floor detail. Kimmel has
@@ -57,15 +79,15 @@ Courant's new door assembly and the measured Stern approach.
 
 # Tall grass in Washington Square Park
 
-Ready for release. Independent browser testing and evaluation passed.
+Complete. The public game serves GitHub main commit aff5d09.
 
-Washington Square Park has 78 tall grass patches on the lawns. The release
-includes the 32 previously verified park visitors and the new performer and
-chess animations. The exact release passed formatting, all 54 tests and build.
+The park has 78 tall-grass patches and 32 additional visitors. Tests checked
+all blade vertices for lawn placement and verified walking, map travel,
+conversations and the pigeon call in the public game. All 54 tests passed.
 
-Publish the GitHub main commit and verify the public build.
+Live screenshots are in artifacts/park-grass-independent/live.
 
-[Scope](park-grass/info.md) · [Selected clear lawn patches for tall grass](history/2026-11-30_13-17-59-273919-planner-park-grass-plan.md) · [Captured the lawns before tall grass](history/2026-11-30_13-19-58-272353-tester-park-grass-baseline.md) · [Added tall grass to the existing lawns](history/2026-11-30_13-19-58-272817-coder-park-grass-implementation.md) · [Verified tall grass and clear paths in Chrome](history/2026-11-30_13-21-12-412002-tester-park-grass-verified.md) · [Accepted tall grass and scoped release](history/2026-11-30_13-21-38-510720-evaluator-park-grass-accepted.md) · [Prepared grass and crowd for the main branch](history/2026-11-30_13-21-38-511490-orchestrator-park-grass-release-prepared.md)
+[Scope](park-grass/info.md) · [Selected clear lawn patches for tall grass](history/2026-11-30_13-17-59-273919-planner-park-grass-plan.md) · [Captured the lawns before tall grass](history/2026-11-30_13-19-58-272353-tester-park-grass-baseline.md) · [Added tall grass to the existing lawns](history/2026-11-30_13-19-58-272817-coder-park-grass-implementation.md) · [Verified tall grass and clear paths in Chrome](history/2026-11-30_13-21-12-412002-tester-park-grass-verified.md) · [Accepted tall grass and scoped release](history/2026-11-30_13-21-38-510720-evaluator-park-grass-accepted.md) · [Prepared grass and crowd for the main branch](history/2026-11-30_13-21-38-511490-orchestrator-park-grass-release-prepared.md) · [Verified the public game in Chrome](history/2026-11-30_13-23-06-511706-tester-park-grass-live-browser.md) · [Published tall grass and the animated crowd](history/2026-11-30_13-23-06-512449-orchestrator-park-grass-published.md)
 
 ---
 

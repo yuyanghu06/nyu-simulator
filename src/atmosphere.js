@@ -4,23 +4,32 @@ import {
   fullDayElevation,
   twilightElevation,
 } from "./campus-sun.js";
+import { skyFragmentShader, skyVertexShader } from "./sky-shader.js";
 
 const palettes = {
   day: {
-    top: "#a7c8da",
-    horizon: "#e4e3d6",
-    fog: "#d6ddda",
+    zenith: "#7296b5",
+    horizon: "#c7d7d9",
+    cloudLight: "#fcf8ee",
+    cloudShade: "#91a6ba",
+    sunColor: "#ffefcc",
+    solarGlow: 0.62,
+    haze: 0.0034,
     directColor: "#fff0d7",
-    directIntensity: 3.2,
-    ambientSky: "#fff0dc",
-    ambientGround: "#8c8b74",
-    ambientIntensity: 2.5,
-    exposure: 1.1,
+    directIntensity: 2.55,
+    ambientSky: "#eef1ef",
+    ambientGround: "#a19b80",
+    ambientIntensity: 2.45,
+    exposure: 1.07,
   },
   dusk: {
-    top: "#526a91",
-    horizon: "#d59f89",
-    fog: "#a88c8d",
+    zenith: "#566c95",
+    horizon: "#bc9c9b",
+    cloudLight: "#f6c8b3",
+    cloudShade: "#777991",
+    sunColor: "#ffc284",
+    solarGlow: 0.8,
+    haze: 0.0035,
     directColor: "#ffbd82",
     directIntensity: 1.1,
     ambientSky: "#c6bfd4",
@@ -29,9 +38,13 @@ const palettes = {
     exposure: 1,
   },
   night: {
-    top: "#080f25",
-    horizon: "#182440",
-    fog: "#1c263f",
+    zenith: "#10182e",
+    horizon: "#27334c",
+    cloudLight: "#526080",
+    cloudShade: "#252e48",
+    sunColor: "#ffc284",
+    solarGlow: 0,
+    haze: 0.0029,
     directColor: "#b7c9ff",
     directIntensity: 0.32,
     ambientSky: "#afc3fa",
@@ -45,22 +58,31 @@ const horizonBlendElevation = 0.4;
 const refreshInterval = 30_000;
 
 export function createAtmosphere(scene, renderer) {
+  const fog = new THREE.FogExp2(palettes.day.horizon, palettes.day.haze);
+  scene.fog = fog;
   const uniforms = {
-    top: { value: new THREE.Color() },
-    bottom: { value: new THREE.Color() },
+    zenith: { value: new THREE.Color() },
+    horizon: { value: fog.color },
+    cloudLight: { value: new THREE.Color() },
+    cloudShade: { value: new THREE.Color() },
+    sunColor: { value: new THREE.Color() },
+    solarDirection: { value: new THREE.Vector3() },
+    solarGlow: { value: 0 },
+    time: { value: 0 },
   };
   const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(2000, 32, 16),
+    new THREE.BoxGeometry(2, 2, 2),
     new THREE.ShaderMaterial({
       uniforms,
       side: THREE.BackSide,
       depthWrite: false,
-      vertexShader:
-        "varying vec3 vPosition; void main(){vPosition=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-      fragmentShader:
-        "varying vec3 vPosition;uniform vec3 top;uniform vec3 bottom;void main(){float h=smoothstep(-0.06,0.6,normalize(vPosition).y);gl_FragColor=vec4(mix(bottom,top,h),1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}",
+      toneMapped: false,
+      vertexShader: skyVertexShader,
+      fragmentShader: skyFragmentShader,
     }),
   );
+  sky.frustumCulled = false;
+  sky.renderOrder = 1000;
   scene.add(sky);
   const ambient = new THREE.HemisphereLight();
   const sun = new THREE.DirectionalLight();
@@ -86,8 +108,6 @@ export function createAtmosphere(scene, renderer) {
   ground.position.y = -0.13;
   ground.receiveShadow = true;
   scene.add(ground);
-  const fog = new THREE.Fog(palettes.day.fog, 230, 650);
-  scene.fog = fog;
 
   const moonDirection = new THREE.Vector3(90, 220, -195).normalize();
   const direction = new THREE.Vector3();
@@ -129,9 +149,13 @@ export function createAtmosphere(scene, renderer) {
     function level(key) {
       return THREE.MathUtils.lerp(from[key], to[key], blend);
     }
-    color(uniforms.top.value, "top");
-    color(uniforms.bottom.value, "horizon");
-    color(fog.color, "fog");
+    color(uniforms.zenith.value, "zenith");
+    color(uniforms.horizon.value, "horizon");
+    color(uniforms.cloudLight.value, "cloudLight");
+    color(uniforms.cloudShade.value, "cloudShade");
+    color(uniforms.sunColor.value, "sunColor");
+    uniforms.solarGlow.value = level("solarGlow");
+    fog.density = level("haze");
     color(sun.color, "directColor");
     color(ambient.color, "ambientSky");
     color(ambient.groundColor, "ambientGround");
@@ -141,8 +165,14 @@ export function createAtmosphere(scene, renderer) {
 
     // The map has east at +X and north at -Z. Below the horizon, blend into
     // a fixed cool fill so the campus remains visible after dark.
-    const height = THREE.MathUtils.degToRad(Math.max(0, elevation));
     const heading = THREE.MathUtils.degToRad(azimuth);
+    const skyHeight = THREE.MathUtils.degToRad(elevation);
+    uniforms.solarDirection.value.set(
+      Math.sin(heading) * Math.cos(skyHeight),
+      Math.sin(skyHeight),
+      -Math.cos(heading) * Math.cos(skyHeight),
+    );
+    const height = Math.max(0, skyHeight);
     const horizontal = Math.cos(height);
     direction
       .set(
@@ -162,5 +192,10 @@ export function createAtmosphere(scene, renderer) {
   }
 
   update();
-  return { update };
+  return {
+    update,
+    animate(elapsed) {
+      uniforms.time.value = elapsed;
+    },
+  };
 }

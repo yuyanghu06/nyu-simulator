@@ -14,7 +14,8 @@
   chess players.
 - campus-sun.js calculates sunrise, sunset, and sun direction from the current
   time at Washington Square. atmosphere.js uses them to update the sky, sunlight,
-  fog, and night fill without changing the underlying building colors.
+  distance haze, and night fill. sky-shader.js draws the soft glow around the
+  sun and two cloud layers that drift at different speeds behind the campus.
 - night-lighting.js switches lit windows, lamp lenses and ground light, the
   arch uplights, and colored entrance strips on at sunset and off at sunrise.
 - map-ui.js draws the map and lists searchable destinations.

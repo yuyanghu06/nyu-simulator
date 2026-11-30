@@ -150,7 +150,7 @@
 - [x] Select clear lawn areas and capture earlier park views.
 - [x] Add tall grass patches to existing lawns.
 - [x] Verify placement, game views and walking independently.
-- [ ] Push the grass and crowd update and verify the live game.
+- [x] Push the grass and crowd update and verify the live game.
 
 ## Livelier Washington Square Park
 
@@ -158,6 +158,15 @@
 - [x] Add visitors to clear paving and animate the performers and regulars.
 - [x] Verify routes, animations, interactions and the game build independently.
 - [x] Review the results and provide in-game pictures and a motion preview.
+
+## Campus atmosphere
+
+- [x] Review the existing sky and compare lightweight cloud shader approaches.
+- [x] Plan original cloud layers, sky lighting, and distance haze.
+- [x] Animate and shade the clouds in the normal game.
+- [x] Check matching views, cloud movement, lighting, controls and build.
+- [x] Review the results and share the finished screenshots.
+- [ ] Push the full working tree and verify the public game.
 
 ## All building bases QA
 

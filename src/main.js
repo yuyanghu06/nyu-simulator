@@ -239,6 +239,7 @@ function frame(now) {
     updateHUD();
     hudTimer = 0;
   }
+  atmosphere.animate(elapsed);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

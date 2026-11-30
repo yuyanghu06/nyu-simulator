@@ -51,6 +51,11 @@
   Courant. Independently checked all four map approaches and shared matched
   before-and-after screenshots. See docs/ground-floor-polish.md.
 
+- Completed the November 30 atmosphere update with original drifting clouds,
+  softer daylight, and haze over distant scenery. The sky follows New York
+  time. Independent Chrome verification and review passed, along with all 52
+  tests and the build. [Campus atmosphere](milestones/campus-atmosphere/info.md).
+
 - The user found building walls floating after the entrance pass and asked to
   audit every building. The building-ground QA checked all eight dedicated models
   and all 16 city tiles, repaired confirmed gaps and verified the local result.
