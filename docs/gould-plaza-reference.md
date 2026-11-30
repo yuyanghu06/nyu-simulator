@@ -16,8 +16,9 @@ Seat positions, paving seams and planting details are modeled from the photo
 angles. The user confirmed that the seats glow after dark. Their color and
 brightness are estimated from the description. The game uses a soft white
 glow and the same New York sunset and sunrise as the rest of campus.
-The street ramp and steps follow the taller rise in the existing game map.
-The black mesh follows the ramp's slope, with the plaza slab set back behind it.
+The lower street terrace makes the main West Fourth ramp rise about 1.46 m
+over 35.7 m, about half its original 2.91 m rise. The black mesh follows the
+ramp's slope. The courtyard paving rises toward the mapped door thresholds.
 
 ## Local checks
 
@@ -36,6 +37,12 @@ The timed campus route still reached Courant. The production build and all
 After the user corrected the wall material, Chrome captures from the same
 sidewalk position showed the black mesh, open holes and recessed slab. All
 seven walks and 65 tests passed again. Independent review accepted the change.
+
+After lowering the slope, the main ramp grade measured 4.10%, down from
+8.15%. Chrome confirmed the lower frontage and both map arrivals. All seven
+walks, the measured door thresholds, 66 tests and the production build passed.
+A few paver samples intersected the supporting slab by up to 1.6 cm where
+the grade changes. Review found no visible or walking issue in those checks.
 
 - [NYU Stern’s November 20 photo of the new plaza](https://www.stern.nyu.edu/experience-stern/news/press-releases/nyu-stern-reimagines-andre-koo-tech-mba-program-approaches-10th-anniversary)
 - [NYU Stern’s entrance and location guide](https://www.stern.nyu.edu/experience-stern/contact-us/visit-stern)

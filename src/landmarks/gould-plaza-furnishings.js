@@ -119,7 +119,7 @@ export function createGouldFurnishings({ frame, elevation }) {
       .multiply(
         new THREE.Matrix4()
           .makeRotationY(rotation)
-          .setPosition(x, elevation(x) + 0.027, z),
+          .setPosition(x, elevation(x, z) + 0.027, z),
       );
   }
   function place(geometry, material, transform) {

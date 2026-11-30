@@ -15,9 +15,11 @@ and window finish from ../architecture/building-art.js.
 Kimmel and Global Center provide positions for LED strips fitted to their
 existing entrances. The nighttime lighting module places and switches them.
 
-`gould-plaza.js` keeps the mapped courtyard and its height. The frontage module
-adds the timber canopy, black mesh, street ramp and stairs. The furnishings module
-builds the new planting beds, small trees, chairs, poles and glowing seats.
+`gould-plaza.js` keeps the mapped courtyard outline and door levels. The frontage
+module adds the timber canopy, black mesh, street ramp and stairs. The furnishings
+module builds the new planting beds, small trees, chairs, poles and glowing seats.
+The lower terrace in `gould-plaza.js` joins the street ramp to the existing
+door elevations. The fitted slab underneath follows the same slope as the pavers.
 `tisch-plaza-front.js` adds the new ground-floor frontage to the mapped Tisch
 Hall. `gould-plaza-building-faces.js` fits the tall Warren Weaver glass bays
 and the sloped upper Kaufman glass to the existing buildings.

@@ -24,3 +24,7 @@ tests and the production build passed. See
 
 The follow-up replaced the tall face next to the West Fourth ramp with
 black mesh. Matched Chrome views and both street approaches passed.
+
+The slope follow-up lowered the ramp and street-facing terrace. The ramp's
+main run measures a 4.1% grade, down from 8.15%. Both street approaches and
+all existing doorway thresholds were verified after the change.

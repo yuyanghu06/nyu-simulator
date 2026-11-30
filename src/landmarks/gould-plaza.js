@@ -83,7 +83,7 @@ function createPavers({ inside, elevation, frame }) {
       stoneTone(x + width / 2, z + depth / 2, col, row, tone);
       for (const i of [0, 1, 2, 0, 2, 3]) {
         const [a, b] = corners[i];
-        positions.push(a, elevation(a) + 0.009, b);
+        positions.push(a, elevation(a, b) + 0.009, b);
         colors.push(tone.r, tone.g, tone.b);
         uv.push(a * 1.08, b * 1.08);
       }
@@ -109,6 +109,76 @@ function createPavers({ inside, elevation, frame }) {
   );
   mesh.name = "Gould Plaza paving";
   return { mesh, pavers };
+}
+
+function createSlab({ outline, westBoundary, elevation, frame }) {
+  const vertices = [];
+  const at = (x, z) => [x, elevation(x, z), z];
+  const quad = (a, b, c, d) =>
+    vertices.push(...a, ...b, ...c, ...a, ...c, ...d);
+
+  // Join short strips at the outline vertices so the visible pavers and the
+  // walking surface follow the same grade, including around the rotunda.
+  function gradeStrips(edge) {
+    const east = 58.7;
+    const widthSteps = Math.ceil(
+      (east - Math.min(...edge.map(([x]) => x))) / 1.2,
+    );
+    for (let i = 1; i < edge.length; i++) {
+      const [leftA, north] = edge[i - 1];
+      const [leftB, south] = edge[i];
+      const rows = Math.ceil((south - north) / 0.62);
+      const pointAt = (u, v) =>
+        at(
+          THREE.MathUtils.lerp(THREE.MathUtils.lerp(leftA, leftB, v), east, u),
+          THREE.MathUtils.lerp(north, south, v),
+        );
+      for (let row = 0; row < rows; row++) {
+        const v = row / rows;
+        const v1 = (row + 1) / rows;
+        for (let column = 0; column < widthSteps; column++) {
+          const u = column / widthSteps;
+          const u1 = (column + 1) / widthSteps;
+          quad(pointAt(u, v), pointAt(u, v1), pointAt(u1, v1), pointAt(u1, v));
+        }
+      }
+    }
+  }
+  gradeStrips(westBoundary);
+  gradeStrips([
+    [49.6, 36.8],
+    [49.6, 62.3],
+  ]);
+
+  for (let i = 0; i < outline.length; i++) {
+    const [ax, az] = outline[i];
+    const [bx, bz] = outline[(i + 1) % outline.length];
+    const sections = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.62);
+    const edgeAt = (fraction) =>
+      at(
+        THREE.MathUtils.lerp(ax, bx, fraction),
+        THREE.MathUtils.lerp(az, bz, fraction),
+      );
+    for (let section = 0; section < sections; section++) {
+      const a = edgeAt(section / sections);
+      const b = edgeAt((section + 1) / sections);
+      quad(a, b, [b[0], -0.12, b[2]], [a[0], -0.12, a[2]]);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(vertices, 3),
+  );
+  geometry.computeVertexNormals();
+  geometry.applyMatrix4(frame);
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({ color: "#9d9890", roughness: 0.98 }),
+  );
+  mesh.name = "Gould Plaza paving";
+  return mesh;
 }
 
 // Original reconstruction of the renovation from four courtyard photographs.
@@ -165,22 +235,33 @@ export function createGouldPlaza() {
     [0.75, 31.6],
     [0, 31.62],
   ];
-  const outline = [
+  const westBoundary = [
     [0.3, 0],
+    [0.3, 13.2],
+    ...westCurve.map(([x, z]) => [x + 0.3, z]),
+    [0.3, 32.0],
+    [0.3, 36.8],
+  ];
+  const outline = [
+    westBoundary[0],
     [58.7, 0],
     [58.7, 62.3],
     [49.6, 62.3],
     [49.6, 36.8],
-    [0.3, 36.8],
-    [0.3, 32.0],
-    ...westCurve
-      .slice()
-      .reverse()
-      .map(([x, z]) => [x + 0.3, z]),
-    [0.3, 13.2],
+    ...westBoundary.slice(1).reverse(),
   ];
   const obstacles = [];
-  const elevation = (x) => 2.93 + (x / 60) * (3.752 - 2.89);
+  const originalGrade = (x) => 2.93 + (x / 60) * (3.752 - 2.89);
+  const canopyGrade = (x) => originalGrade(x) - 0.88;
+  function elevation(x, z = 0) {
+    const depth = Math.max(0, z);
+    // Ease up from the street and toward Courant's door at the east edge.
+    const terraceDrop = 1.45 - 0.087 * depth - 0.056 * Math.max(0, x - 35);
+    // Keep the paving flush with the curved Kaufman entrance on the west.
+    const rotundaDrop =
+      0.1 * (Math.max(0, 13.67 - depth) + Math.max(0, x - 9.5));
+    return originalGrade(x) - Math.max(0, Math.min(terraceDrop, rotundaDrop));
+  }
   function inside(x, z) {
     let result = false;
     for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
@@ -202,14 +283,16 @@ export function createGouldPlaza() {
         .makeRotationY(-Math.atan2(bz - az, bx - ax))
         .setPosition(x, 0, z);
       const length = span / sections;
-      const lowX = THREE.MathUtils.lerp(
-        ax,
-        bx,
-        (i + Number(bx < ax)) / sections,
-      );
+      const groundAt = (fraction) =>
+        elevation(
+          THREE.MathUtils.lerp(ax, bx, fraction),
+          THREE.MathUtils.lerp(az, bz, fraction),
+        );
+      const edgeTop =
+        Math.min(groundAt(i / sections), groundAt((i + 1) / sections)) - 0.02;
       const bounds = new THREE.Box3(
         new THREE.Vector3(-length / 2, -0.12, -0.035),
-        new THREE.Vector3(length / 2, elevation(lowX) - 0.02, 0.035),
+        new THREE.Vector3(length / 2, edgeTop, 0.035),
       );
       obstacles.push(
         boxObstacle(bounds, frame.clone().multiply(edgeFrame), {
@@ -226,29 +309,9 @@ export function createGouldPlaza() {
   for (let i = 1; i < outline.length; i++)
     slabEdge(outline[i], outline[(i + 1) % outline.length]);
 
-  const shape = new THREE.Shape(
-    outline.map(([x, z]) => new THREE.Vector2(x, -z)),
-  );
-  const slab = new THREE.ExtrudeGeometry(shape, {
-    depth: 1,
-    steps: 1,
-    bevelEnabled: false,
-  });
-  slab.rotateX(-Math.PI / 2);
-  // Keep the foundation grounded while meeting the measured building datums.
-  const pos = slab.attributes.position;
-  for (let i = 0; i < pos.count; i++)
-    pos.setY(i, pos.getY(i) < 0.5 ? -0.12 : elevation(pos.getX(i)));
-  slab.computeVertexNormals();
-  slab.applyMatrix4(frame);
-  const base = new THREE.Mesh(
-    slab,
-    new THREE.MeshStandardMaterial({ color: "#9d9890", roughness: 0.98 }),
-  );
-  base.name = "Gould Plaza paving";
-
+  const base = createSlab({ outline, westBoundary, elevation, frame });
   const paving = createPavers({ inside, elevation, frame });
-  const frontage = createGouldFrontage({ frame, elevation });
+  const frontage = createGouldFrontage({ frame, elevation, canopyGrade });
   const furnishings = createGouldFurnishings({ frame, elevation });
   const tisch = createTischPlazaFront({ frame, elevation });
   const group = new THREE.Group();

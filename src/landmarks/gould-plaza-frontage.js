@@ -91,7 +91,7 @@ function frontLettering() {
   });
 }
 
-export function createGouldFrontage({ frame, elevation }) {
+export function createGouldFrontage({ frame, elevation, canopyGrade }) {
   const root = new THREE.Group();
   root.name = "West Fourth Street pergola and entrance";
   const groundMeshes = [];
@@ -105,14 +105,19 @@ export function createGouldFrontage({ frame, elevation }) {
   );
   const wood = woodMaterials();
   const screen = screenMaterial();
+  const roof = { grade: canopyGrade };
 
-  function add(geometry, material, { relative = true, walkable, block } = {}) {
+  function add(
+    geometry,
+    material,
+    { grade = elevation, walkable, block } = {},
+  ) {
     const baked = geometry.index ? geometry.toNonIndexed() : geometry;
     if (baked !== geometry) geometry.dispose();
     const positions = baked.attributes.position;
-    if (relative)
+    if (grade)
       for (let i = 0; i < positions.count; i++)
-        positions.setY(i, positions.getY(i) + elevation(positions.getX(i)));
+        positions.setY(i, positions.getY(i) + grade(positions.getX(i)));
     if (block) {
       baked.computeBoundingBox();
       obstacles.push(
@@ -152,7 +157,7 @@ export function createGouldFrontage({ frame, elevation }) {
       ),
     );
     piece.translate(...a.lerp(b, 0.5));
-    add(piece, metals.steel, { relative: false, block });
+    add(piece, metals.steel, { grade: null, block });
   }
 
   function concreteBlock(x0, x1, z0, z1, heightAt, material, options) {
@@ -161,7 +166,30 @@ export function createGouldFrontage({ frame, elevation }) {
     const pos = piece.attributes.position;
     for (let i = 0; i < pos.count; i++)
       pos.setY(i, pos.getY(i) > 0 ? heightAt(pos.getX(i), pos.getZ(i)) : -0.12);
-    add(piece, material, { relative: false, ...options });
+    add(piece, material, { grade: null, ...options });
+  }
+
+  function screenPanel(a, b, z, bottom, top, density, material, block) {
+    const corners = [
+      [a, bottom(a), z],
+      [a, top(a), z],
+      [b, top(b), z],
+      [b, bottom(b), z],
+    ];
+    const vertices = [0, 1, 2, 0, 2, 3].map((j) => corners[j]);
+    const panel = new THREE.BufferGeometry();
+    panel.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(vertices.flat(), 3),
+    );
+    panel.setAttribute(
+      "uv",
+      new THREE.Float32BufferAttribute(
+        vertices.flatMap(([x, y]) => [x * density, y * density]),
+        2,
+      ),
+    );
+    add(panel, material, { grade: null, block });
   }
 
   const width = 0.345;
@@ -169,26 +197,39 @@ export function createGouldFrontage({ frame, elevation }) {
   for (let x = 6.8; x < 57.0; x += 0.465) {
     const front = 0.14 + Math.sin(slats * 0.83) * 0.1;
     const back = 8.78 + Math.sin(slats * 0.7) * 0.11;
-    box(x, front, width, back - front, 3.43, 3.75, wood[slats % wood.length]);
-    box(
-      x - 0.009,
-      front - 0.025,
-      width + 0.018,
-      0.035,
-      3.44,
-      3.77,
-      metals.black,
-    );
-    box(x - 0.009, back - 0.01, width + 0.018, 0.035, 3.44, 3.77, metals.black);
+    const timber = wood[slats % wood.length];
+    box(x, front, width, back - front, 3.43, 3.75, timber, roof);
+    for (const end of [front - 0.025, back - 0.01])
+      box(x - 0.009, end, width + 0.018, 0.035, 3.44, 3.77, metals.black, roof);
     slats++;
   }
   for (const z of [1.6, 7.55]) {
-    box(6.73, z - 0.08, 50.46, 0.16, 3.28, 3.43, metals.black);
+    box(6.73, z - 0.08, 50.46, 0.16, 3.28, 3.43, metals.black, roof);
     for (const x of [7.4, 13.8, 21.6, 31.8, 38.4, 48, 56.6]) {
-      box(x - 0.085, z - 0.085, 0.17, 0.17, 0.016, 3.31, metals.black, {
-        block: "pergola supports",
-      });
-      box(x - 0.13, z - 0.13, 0.26, 0.26, 0.016, 0.052, metals.black);
+      const floor = elevation(x, z);
+      box(
+        x - 0.085,
+        z - 0.085,
+        0.17,
+        0.17,
+        floor - 0.01,
+        canopyGrade(x) + 3.31,
+        metals.black,
+        {
+          block: "pergola supports",
+          grade: null,
+        },
+      );
+      box(
+        x - 0.13,
+        z - 0.13,
+        0.26,
+        0.26,
+        floor - 0.015,
+        floor + 0.048,
+        metals.black,
+        { grade: null },
+      );
     }
   }
 
@@ -199,11 +240,13 @@ export function createGouldFrontage({ frame, elevation }) {
   });
   litSoffit.userData.nightEmission = 1.4;
   for (const x of [9.5, 16.8, 24.2, 31.6, 39.4, 46.9, 54.2]) {
-    box(x - 0.06, 6.14, 0.12, 0.36, 3.34, 3.45, metals.black);
-    box(x - 0.043, 6.17, 0.086, 0.3, 3.33, 3.345, litSoffit);
+    box(x - 0.06, 6.14, 0.12, 0.36, 3.34, 3.45, metals.black, roof);
+    box(x - 0.043, 6.17, 0.086, 0.3, 3.33, 3.345, litSoffit, roof);
   }
 
   const screenZ = 0.67;
+  const screenBottom = (x) => elevation(x, screenZ) + 0.22;
+  const screenTop = (x) => canopyGrade(x) + 3.045;
   let screens = 0;
   for (const [start, end] of [
     [6.8, 8.2],
@@ -214,17 +257,38 @@ export function createGouldFrontage({ frame, elevation }) {
     const pitch = (end - start) / panels;
     for (let index = 0; index < panels; index++) {
       const x = start + index * pitch;
-      const piece = new THREE.PlaneGeometry(pitch - 0.034, 2.8);
-      const uv = piece.attributes.uv;
-      for (let i = 0; i < uv.count; i++)
-        uv.setXY(i, uv.getX(i) * pitch * 2.3, uv.getY(i) * 2.8 * 2.3);
-      piece.translate(x + pitch / 2, 1.64, screenZ);
-      add(piece, screen, { block: "perforated screens" });
-      box(x, screenZ - 0.025, 0.03, 0.05, 0.23, 3.045, metals.black);
+      screenPanel(
+        x + 0.017,
+        x + pitch - 0.017,
+        screenZ,
+        screenBottom,
+        screenTop,
+        2.3,
+        screen,
+        "perforated screens",
+      );
+      box(
+        x,
+        screenZ - 0.025,
+        0.03,
+        0.05,
+        screenBottom(x),
+        screenTop(x),
+        metals.black,
+        { grade: null },
+      );
       screens++;
     }
-    box(start, screenZ - 0.027, end - start, 0.055, 2.995, 3.045, metals.black);
-    box(start, screenZ - 0.027, end - start, 0.055, 0.22, 0.255, metals.black);
+    box(
+      start,
+      screenZ - 0.027,
+      end - start,
+      0.055,
+      2.995,
+      3.045,
+      metals.black,
+      roof,
+    );
   }
   const lettering = frontLettering();
   if (lettering) {
@@ -236,12 +300,11 @@ export function createGouldFrontage({ frame, elevation }) {
     add(sign, lettering);
   }
 
-  // Three times fewer visible upper risers than the old full-width flight.
-  // The extra lower steps reconcile the imported street level with the plaza.
+  // The lower terrace meets the street through the east stair run.
   const stairX0 = 49.35;
   const stairX1 = 57.1;
   const stairFront = -5.76;
-  const risers = 20;
+  const risers = 19;
   const stairTop = (x, i) =>
     THREE.MathUtils.lerp(0.17, elevation(x) + 0.008, (i + 1) / risers);
   for (let i = 0; i < risers; i++) {
@@ -257,14 +320,14 @@ export function createGouldFrontage({ frame, elevation }) {
     );
   }
   for (const x of [stairX0 + 0.22, stairX1 - 0.21]) {
-    for (const i of [1, 7, 13, 19]) {
+    for (const i of [1, 7, 13, risers - 1]) {
       const z = stairFront + ((i + 0.5) * -stairFront) / risers;
       const y = stairTop(x, i);
       rod([x, y, z], [x, y + 0.94, z], 0.035, "street stair rails");
     }
     rod(
       [x, stairTop(x, 1) + 0.94, stairFront + 0.42],
-      [x, stairTop(x, 19) + 0.94, -0.1],
+      [x, stairTop(x, risers - 1) + 0.94, -0.1],
       0.049,
       "street stair rails",
     );
@@ -360,6 +423,7 @@ export function createGouldFrontage({ frame, elevation }) {
   const mesh = screenMaterial(0.39);
   const meshZ = -1.165;
   const pitch = (47.7 - 12.4) / 23;
+  const meshTop = (x) => elevation(x) + 0.46;
   function meshPost(x) {
     box(
       x - 0.028,
@@ -369,41 +433,34 @@ export function createGouldFrontage({ frame, elevation }) {
       deckAt(x),
       elevation(x) + 0.49,
       metals.black,
-      { relative: false },
+      { grade: null },
     );
   }
   for (let i = 0; i < 23; i++) {
     const x = 12.4 + i * pitch;
-    const a = x + 0.025;
-    const b = x + pitch - 0.025;
-    const corners = [
-      [a, deckAt(a), meshZ],
-      [a, elevation(a) + 0.46, meshZ],
-      [b, elevation(b) + 0.46, meshZ],
-      [b, deckAt(b), meshZ],
-    ];
-    const vertices = [0, 1, 2, 0, 2, 3].map((j) => corners[j]);
-    const panel = new THREE.BufferGeometry();
-    panel.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(vertices.flat(), 3),
+    screenPanel(
+      x + 0.025,
+      x + pitch - 0.025,
+      meshZ,
+      deckAt,
+      meshTop,
+      1.35,
+      mesh,
+      "street-facing black mesh",
     );
-    panel.setAttribute(
-      "uv",
-      new THREE.Float32BufferAttribute(
-        vertices.flatMap(([u, v]) => [u * 1.35, v * 1.35]),
-        2,
-      ),
-    );
-    add(panel, mesh, { relative: false, block: "street-facing black mesh" });
     meshPost(x);
   }
   meshPost(47.7);
-  box(12.37, meshZ - 0.036, 35.36, 0.113, 0.425, 0.525, metals.black);
-  box(12.37, 0.128, 35.36, 0.2, 0.44, 0.525, metals.black);
+  for (const [a, b] of [
+    [12.37, 35],
+    [35, 47.73],
+  ]) {
+    box(a, meshZ - 0.036, b - a, 0.113, 0.425, 0.525, metals.black);
+    box(a, 0.128, b - a, 0.2, 0.44, 0.525, metals.black);
+    box(a, -1.06, b - a, 1.2, 0.48, 0.493, metals.soil);
+  }
   for (const x of [12.37, 47.61])
     box(x, meshZ, 0.12, 1.49, 0.44, 0.525, metals.black);
-  box(12.45, -1.06, 35.22, 1.2, 0.48, 0.493, metals.soil);
   for (let i = 0; i < 116; i++) {
     const x = 12.6 + i * 0.3;
     const h = 0.15 + (0.5 + Math.sin(i * 4.8) * 0.5) * 0.1;

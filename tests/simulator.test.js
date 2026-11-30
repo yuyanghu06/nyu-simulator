@@ -288,7 +288,29 @@ test("campus loading preserves walkable landmark arrivals, arch passage, and act
   const park = world.collision.groundHeight(19, -23);
   assert.ok(park > 0.6 && park < 0.9, `Park elevation ${park}`);
   const plaza = world.collision.groundHeight(115, 195);
-  assert.ok(plaza > 3 && plaza < 4, `Gould Plaza elevation ${plaza}`);
+  assert.ok(plaza > 2.5 && plaza < 2.8, `Gould Plaza elevation ${plaza}`);
+});
+
+test("West Fourth ramp climbs gently into the lowered plaza terrace", () => {
+  const east = new THREE.Vector3(0.84055, 0, 0.54173).normalize();
+  const at = (x, z) =>
+    world.collision.sampleGround(
+      98.137 + east.x * x - east.z * z,
+      174.033 + east.z * x + east.x * z,
+    );
+  const start = at(46.25, -2.42);
+  const end = at(10.55, -2.42);
+  assert.equal(start?.name, "Gould Plaza access ramp");
+  assert.equal(end?.name, start.name);
+  const grade = (end.y - start.y) / 35.7;
+  assert.ok(grade > 0 && grade < 0.045, `West Fourth ramp grade ${grade}`);
+  assert.ok(Math.abs(at(9.5, 0.08).y - at(9.5, -0.08).y) < 0.04);
+  const north = at(28, 0.5);
+  const south = at(28, 20);
+  assert.equal(north?.name, "Gould Plaza paving");
+  assert.equal(south?.name, north.name);
+  assert.ok(south.y - north.y > 1.3);
+  assert.ok(Math.abs(at(58.66, 6.25).y - at(58.5, 6.25).y) < 0.06);
 });
 
 test("walking, sprinting, pause and jumping produce the expected player movement", () => {

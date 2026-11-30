@@ -58,7 +58,10 @@ export function createTischPlazaFront({ frame, elevation }) {
   function place(geometry, transform = groundFloorFrame) {
     const positions = geometry.getAttribute("position");
     for (let i = 0; i < positions.count; i++) {
-      positions.setY(i, positions.getY(i) + elevation(positions.getX(i)));
+      positions.setY(
+        i,
+        positions.getY(i) + elevation(positions.getX(i), positions.getZ(i)),
+      );
     }
     geometry.computeVertexNormals();
     geometry.applyMatrix4(transform);
@@ -259,8 +262,8 @@ export function createTischPlazaFront({ frame, elevation }) {
   function obstacle(left, right, front, back, height) {
     return boxObstacle(
       {
-        min: new THREE.Vector3(left, elevation(left) - 0.06, front),
-        max: new THREE.Vector3(right, elevation(right) + height, back),
+        min: new THREE.Vector3(left, elevation(left, front) - 0.06, front),
+        max: new THREE.Vector3(right, elevation(right, back) + height, back),
       },
       groundFloorFrame,
       { source: "Gould Plaza: Tisch frontage" },

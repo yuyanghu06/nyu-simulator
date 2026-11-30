@@ -18,9 +18,14 @@ daylight, night and the next morning. Both map arrivals, seven walking
 routes and all nine seat footprints worked. The campus race route still
 reached Courant. All 65 tests, the build and independent review passed.
 
-The glow is an estimate from the user’s description. The existing game map
-sets the taller street-to-plaza rise. The corrected mesh was reviewed in
-matched sidewalk views. All seven walking routes and 65 tests passed again.
+The glow is an estimate from the user’s description. The corrected mesh
+was reviewed in matched sidewalk views.
+
+The main West Fourth ramp now rises 1.46 m over 35.7 m, down from 2.91 m.
+The lower front terrace rises toward the existing door thresholds. The
+canopy, mesh, planters, stairs and railings meet the revised grade. The
+final Chrome comparison and seven walking routes passed. Both map arrivals,
+the campus race, 66 tests and the production build passed as well.
 
 [Scope](gould-plaza-renovation/info.md)
 [Scoped the Gould Plaza renovation](history/2026-11-30_16-14-37-814445-orchestrator-scoped-the-plaza-renovation.md)
@@ -40,6 +45,11 @@ matched sidewalk views. All seven walking routes and 65 tests passed again.
 [Checked the mesh and routes in Chrome](history/2026-11-30_16-35-39-723333-tester-checked-mesh-and-plaza-routes.md)
 [Accepted the black mesh correction](history/2026-11-30_16-35-39-755893-evaluator-accepted-the-black-mesh-correction.md)
 [Delivered the black mesh wall](history/2026-11-30_16-35-39-789836-orchestrator-delivered-the-black-mesh-wall.md)
+[Planned the lower West Fourth approach](history/2026-11-30_16-41-35-782076-planner-planned-the-lower-west-fourth-approach.md)
+[Lowered the ramp and front terrace](history/2026-11-30_16-45-48-674200-orchestrator-lowered-the-ramp-and-courtyard.md)
+[Checked the lower ramp and door approaches](history/2026-11-30_16-46-34-175165-tester-checked-the-lowered-ramp-and-doors.md)
+[Accepted the lower West Fourth slope](history/2026-11-30_16-47-03-593636-evaluator-accepted-the-lower-west-fourth-slope.md)
+[Delivered the lower West Fourth slope](history/2026-11-30_16-47-03-627316-orchestrator-delivered-the-lower-west-fourth-slope.md)
 
 ---
 
