@@ -27,3 +27,8 @@ actual street views in `docs/context-building-verification.md`.
 `sidewalk-window.test.js` checks repaired walls against the actual source floor
 and playable ground, beveled window support across all 16 tiles, fixture
 clearance and artwork attachment, and the existing night lighting switch.
+
+The building-base tests in `simulator.test.js` and
+`sidewalk-window.test.js` cast low rays through previously open wall sections
+at Silver, Stern, Courant and the city map edges. They also check the actual
+Silver threshold height and two visible wall ends beyond the walking boundary.

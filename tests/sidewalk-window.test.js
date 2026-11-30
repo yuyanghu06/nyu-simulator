@@ -12,6 +12,7 @@ import {
   atlasTileSize,
 } from "../src/architecture/facade-glazing.js";
 import { collectWallPanels } from "../src/architecture/wall-panels.js";
+import { minimumBaseGap } from "../src/architecture/mapped-wall-foundations.js";
 
 const context = new Proxy(
   {},
@@ -98,7 +99,7 @@ test("new base walls join real source floors and verified paving across the map"
       const normal = new THREE.Vector3(...repair.normal);
       const axis = new THREE.Vector3(normal.z, 0, -normal.x).normalize();
       const original = base.clone().add(new THREE.Vector3(0, repair.drop, 0));
-      assert.ok(repair.drop >= 0.29 && repair.drop <= 6.5);
+      assert.ok(repair.drop >= minimumBaseGap && repair.drop <= 6.5);
       for (const fraction of [-0.4, 0, 0.4]) {
         const source = original
           .clone()
@@ -270,6 +271,41 @@ test("beveled windows have depth and remain fitted to actual wall polygons", () 
     restored > 100,
     "Floating source blocks should gain a visible street story rather than a blank patch",
   );
+});
+
+test("mapped foundations reach the sidewalk beneath narrow and clipped wall sections", () => {
+  const sites = [
+    ["tile-0_-1.glb", 73.97, -174.48, 0.88, 0.48, 0.18],
+    ["tile-1_0.glb", 325.04, 114.46, -0.53, 0.85, 0.18],
+    ["tile-1_0.glb", 327.36, 40.5, -0.85, -0.53, 0.16],
+    ["tile-1_1.glb", 329.02, 302.06, -0.54, 0.84, 0.18],
+    ["tile-1_1.glb", 212.22, 363.21, -0.84, -0.55, 0.18],
+    ["tile-1_-2.glb", 202.84, -189.13, -0.48, 0.88, 0.18],
+  ];
+  for (const [tile, x, z, nx, nz, grade] of sites) {
+    const outward = new THREE.Vector3(nx, 0, nz).normalize();
+    const origin = new THREE.Vector3(x, grade + 0.1, z);
+    origin.addScaledVector(outward, 0.55);
+    const ray = new THREE.Raycaster(origin, outward.negate(), 0, 0.78);
+    assert.ok(
+      ray.intersectObjects(sourceAndBases(tile)).length,
+      `${tile} has an open base at (${x}, ${z})`,
+    );
+  }
+  // The retained triangles of these two panels also extend visibly past
+  // the playable boundary. Their bases must follow the remaining source wall.
+  for (const [tile, x, z, nx, nz] of [
+    ["tile-1_0.glb", 330.775, 118.069, -0.53, 0.85],
+    ["tile-1_1.glb", 332.798, 304.49, -0.54, 0.84],
+  ]) {
+    const outward = new THREE.Vector3(nx, 0, nz).normalize();
+    const origin = new THREE.Vector3(x, 0, z).addScaledVector(outward, 0.55);
+    const ray = new THREE.Raycaster(origin, outward.negate(), 0, 0.78);
+    assert.ok(
+      ray.intersectObjects(sourceAndBases(tile)).length,
+      `${tile} visible edge overhangs the shared ground at (${x}, ${z})`,
+    );
+  }
 });
 
 test("new sidewalk fixtures touch paving and leave a full walking strip open", () => {

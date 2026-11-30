@@ -46,3 +46,12 @@
 - Completed the arch, lawn fences and Christmas tree locally with independent acceptance. Both side passages and fence-camera behavior work; all 52 tests and the production build pass. Pictures are provided directly in chat; final evidence is docs/christmas-tree-verification.md.
 
 - Completed the window and sidewalk pass locally. Grounded the floating Courant-side red block, upgraded mapped windows across 16 tiles, and placed 112 sidewalk fixtures with original posters and graffiti. Independent Chrome checks, 51 tests and build pass. The chat includes finished screenshots.
+
+- Completed the November 30 ground-level polish for Kimmel, Bobst, Stern and
+  Courant. Independently checked all four map approaches and shared matched
+  before-and-after screenshots. See docs/ground-floor-polish.md.
+
+- The user found building walls floating after the entrance pass and asked to
+  audit every building. The building-ground QA checked all eight dedicated models
+  and all 16 city tiles, repaired confirmed gaps and verified the local result.
+  See docs/building-ground-qa.md.

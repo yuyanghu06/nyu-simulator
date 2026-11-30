@@ -6,6 +6,11 @@ import {
   findFacadePatches,
   placeOnFace,
 } from "./nyu-trim.js";
+import {
+  addBobstPavement,
+  buildBobstVestibule,
+  createEntranceLettering,
+} from "./park-side-entries.js";
 
 const bobstBronze = "#413b37";
 const liptonSash = "#2d3433";
@@ -119,25 +124,35 @@ function bobstJoints(batch, masonry) {
 }
 
 function bobstBase(batch, stoneFaces, entryFaces) {
-  // The model's fitted base is 2.688 m above the park-side pavement. Extend
-  // its piers into the recess so their light stone returns stay continuous.
-  const base = -1.45;
+  // Extend the original 2.688 m-high source walls below the lowest rendered
+  // ground. The plinth sits behind the sandstone piers and vestibule glass.
+  const base = -1.565;
   batch.box(0, base / 2, 0, 32.56, -base + 0.05, 35.7, 0, "#72423c");
   for (const face of stoneFaces) {
-    if (!isOutsideBobst(face) || face.bottom > 0.05) continue;
+    if (face.bottom > 0.05) continue;
     const place = placeOnFace(batch, face);
     for (const [left, right] of lineIntervals(face, 0.025)) {
       if (right - left < 0.09) continue;
       const width = right - left;
+      const outside = isOutsideBobst(face);
+      // Short side faces turn back toward the recessed glass. They need their
+      // own thin continuation rather than a thick wall across the arcade bay.
+      const reveal = Math.abs(face.normal.x) > 0.99 ? 18.13 : 16.58;
+      if (
+        !outside &&
+        ![left, right].every((u) => Math.abs(Math.abs(u) - reveal) < 0.26)
+      )
+        continue;
       place(
         (left + right) / 2,
         base / 2,
-        -0.245,
+        outside ? -0.245 : -0.052,
         width,
         -base + 0.02,
-        0.5,
+        outside ? 0.5 : 0.11,
         face.color,
       );
+      if (!outside) continue;
       for (const y of [-0.66, -1.25]) {
         place(
           (left + right) / 2,
@@ -169,7 +184,42 @@ function bobstBase(batch, stoneFaces, entryFaces) {
   }
 }
 
-function enhanceBobst(batch, triangles) {
+function addBobstPlaque(root, batch, masonry, entryFaces) {
+  const bays = entryFaces.map(centerOf).sort((left, right) => left - right);
+  const middle = Math.floor(bays.length / 2);
+  if (bays.length < 2) return;
+  const center = (bays[middle - 1] + bays[middle]) / 2;
+  const wall = masonry.find(
+    (face) =>
+      face.normal.z < -0.99 &&
+      face.bottom < 0.05 &&
+      face.distance > entryFaces[0].distance + 0.35 &&
+      lineIntervals(face, 0.12).some(
+        ([left, right]) => left < center - 0.44 && right > center + 0.44,
+      ),
+  );
+  if (!wall) return;
+  const y = -0.14;
+  const width = 0.84;
+  const height = 0.295;
+  placeOnFace(batch, wall)(center, y, 0.015, width, height, 0.04, "#4e5552");
+  const lettering = createEntranceLettering(
+    "Elmer Holmes Bobst Library entrance plaque",
+    width,
+    height,
+    ["ELMER HOLMES BOBST LIBRARY", "NEW YORK UNIVERSITY"],
+    "#dbceab",
+  );
+  lettering.position
+    .copy(wall.tangent)
+    .multiplyScalar(center)
+    .addScaledVector(wall.normal, wall.distance + 0.037);
+  lettering.position.y = y;
+  lettering.rotation.y = Math.atan2(wall.normal.x, wall.normal.z);
+  root.add(lettering);
+}
+
+function enhanceBobst(root, batch, triangles) {
   const masonry = findFacadePatches(
     triangles.filter((face) => face.role === "stone"),
   );
@@ -188,6 +238,7 @@ function enhanceBobst(batch, triangles) {
   );
   const joints = bobstJoints(batch, masonry);
   bobstBase(batch, masonry, entries);
+  addBobstPavement(root, masonry);
   for (const face of panes) {
     const height = face.top - face.bottom;
     framedPane(
@@ -198,20 +249,15 @@ function enhanceBobst(batch, triangles) {
       height > 2.6 ? [0.32, 0.66] : [],
     );
   }
-  for (const face of entries) {
-    if (!isOutsideBobst(face) || face.normal.z > -0.99) continue;
-    const extended = { ...face, bottom: -1.43 };
-    // Tall recessed glazing, bronze frame and paired ground-level door handles.
-    framedPane(batch, extended, bobstBronze, 0.052, [0.29, 0.62]);
-    const p = placeOnFace(batch, extended);
-    const u = centerOf(face);
-    for (const side of [-1, 1])
-      p(u + side * 0.07, -0.81, 0.063, 0.027, 0.25, 0.054, "#b5a68c");
-  }
+  const parkBays = entries.filter(
+    (face) => isOutsideBobst(face) && face.normal.z < -0.99,
+  );
+  for (const face of parkBays) buildBobstVestibule(batch, face);
+  addBobstPlaque(root, batch, masonry, parkBays);
   return {
     windows: panes.length,
     stoneJoints: joints,
-    entryBays: entries.filter((face) => face.normal.z < -0.99).length,
+    entryBays: parkBays.length,
   };
 }
 
@@ -410,7 +456,7 @@ export function enhanceNyuFacade(root, id) {
     : undefined;
   const detail = createTrimBatch(`${id} fitted facade detail`, recordBox);
   const metrics = bobst
-    ? enhanceBobst(detail, triangles)
+    ? enhanceBobst(root, detail, triangles)
     : enhanceLipton(detail, triangles);
   const mesh = detail.mesh();
   if (mesh) root.add(mesh);

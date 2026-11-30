@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {
+  polishCourantEntrance,
+  polishSternEntrance,
+} from "./plaza-entrances.js";
 
 // Linear RGB signatures from the existing baked GLBs. They identify existing
 // glazing and palette samples, not replacement colors for the source model.
@@ -21,9 +25,9 @@ const profiles = {
 };
 const colorDistance = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 
-/** Add details to actual source windows, preserving every original mesh,
- * position/index/color buffer and material. Call once before registration.
- * Returns the same root; all detail meshes inherit its building selection.
+/** Fit detail to the original window panes before the entrance polish.
+ * Only Stern's opaque lower rotunda is opened for its modeled vestibule.
+ * All detail meshes inherit the original building's selection.
  */
 function* windowDetailSteps(root, name) {
   if (root.userData.windowDetailing) return root;
@@ -255,6 +259,8 @@ function* windowDetailSteps(root, name) {
     detailRoot.add(mesh);
   }
   root.add(detailRoot);
+  if (name === "stern") polishSternEntrance(root);
+  else polishCourantEntrance(root);
   root.userData.windowDetailing = {
     version: 1,
     building: name,
@@ -269,7 +275,7 @@ function* windowDetailSteps(root, name) {
     ),
     sourcePalette: { trim: trim.rgb, mullion: mullion.rgb },
     method:
-      "Existing pane boundaries; original buffers/materials unchanged; no replacement glass",
+      "Original window panes and materials retained; entrance details fitted separately",
   };
   return root;
 }

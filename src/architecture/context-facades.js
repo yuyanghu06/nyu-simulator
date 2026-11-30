@@ -359,7 +359,7 @@ export function buildContextFacades(
       sourceBaseRepairs.push({
         base: repair.base.toArray(),
         normal: panel.normal.toArray(),
-        width: panel.maxU - panel.minU,
+        width: repair.fill.maxU - repair.fill.minU,
         drop: repair.drop,
         sidewalkDistance: repair.distance,
       });

@@ -59,6 +59,36 @@ const dressing = createStreetDressing(
 );
 world.collision.addObstacles(dressing.obstacles);
 
+test("Silver, Stern and Courant close the visible gap under their source walls", () => {
+  world.root.updateMatrixWorld(true);
+  const silver = world.root.getObjectByName("silver");
+  const foundations = world.root.getObjectByName("plaza-building-foundations");
+  const sites = [
+    [silver, 127.067, 53.561, -0.841, -0.541, 0.16, 1.12],
+    [silver, 131.635, 46.461, -0.841, -0.541, 0.16, 1.12],
+    [silver, 136.204, 39.36, -0.841, -0.541, 0.16, 1.12],
+    [silver, 132.348, 78.892, -0.541, 0.841, 0.18, 1.1],
+    [foundations, 89.551, 168.499, 0.542, -0.84, 0.18, 2.65],
+    [foundations, 38.3, 211.499, -0.542, 0.84, 0.18, 2.65],
+    [foundations, 134.25, 228.46, -0.841, -0.541, 0.18, 3.5],
+    [foundations, 144.048, 215.971, -0.841, -0.541, 0.18, 3.5],
+  ];
+  for (const [model, x, z, nx, nz, grade, height] of sites) {
+    for (const y of [grade + 0.08, grade + height * 0.55, grade + height]) {
+      const outward = new THREE.Vector3(nx, 0, nz).normalize();
+      const origin = new THREE.Vector3(x, y, z).addScaledVector(outward, 0.8);
+      const ray = new THREE.Raycaster(origin, outward.negate(), 0, 1.2);
+      assert.ok(
+        ray.intersectObject(model, true).length,
+        `${model.name} has an open wall at (${x}, ${y}, ${z})`,
+      );
+    }
+  }
+  const sill = world.collision.sampleGround(132.228, 79.074);
+  assert.equal(sill?.name, "Silver Center paving");
+  assert.ok(Math.abs(sill.y - 0.18) < 0.01);
+});
+
 function makePlayer() {
   const camera = new THREE.PerspectiveCamera(58, 1.6, 0.1, 3000);
   const player = createPlayer(

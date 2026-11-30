@@ -14,3 +14,12 @@ christmas-tree-verification.md records the holiday-tree geometry, ground support
 
 fountain-asset-review.md records the fountain reference, browser pictures, and
 what was checked for collisions across the campus.
+
+`nyu-building-audit.md` lists the 43 NYU models and mapped buildings reviewed
+in the browser, their screenshots and the confirmed approach and plaque issues.
+
+`ground-floor-polish.md` records the four campus entrance references, matched
+street-height images and the approach checks for Kimmel, Bobst, Stern and Courant.
+
+`building-ground-qa.md` records the full-map building-base survey, measured
+ground contact, public walking routes and before-and-after images.

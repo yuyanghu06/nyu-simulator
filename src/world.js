@@ -21,6 +21,7 @@ import {
 } from "./landmarks/global-center.js";
 import { removeReplacedBuilding } from "./landmarks/geometry.js";
 import { createGouldPlaza } from "./landmarks/gould-plaza.js";
+import { buildPlazaFoundations } from "./landmarks/plaza-foundations.js";
 import { createChristmasTree } from "./landmarks/christmas-tree.js";
 import {
   createWashingtonArch,
@@ -181,6 +182,7 @@ export async function loadCampus(scene, onProgress = () => {}) {
       root.traverse((m) => {
         if (m.isMesh && m.visible) groundMeshes.push(m);
       });
+    groundMeshes.push(...(root.userData.entranceGround ?? []));
     root.traverse((m) => {
       if (m.isMesh) {
         m.receiveShadow = true;
@@ -314,6 +316,14 @@ export async function loadCampus(scene, onProgress = () => {}) {
   footprints.push(basin);
   footprints.push(...archPierFootprints(arch));
   const collision = createCollision(footprints, groundMeshes, CAMPUS_BOUNDS);
+  add(
+    "plaza-building-foundations",
+    buildPlazaFoundations(
+      roots.get("stern-school-of-business"),
+      roots.get("courant-institute"),
+      collision.sampleGround,
+    ),
+  );
   collision.addObstacles(plaza.userData.obstacles);
   for (const id of [
     "washington-square-trees",
@@ -330,7 +340,10 @@ export async function loadCampus(scene, onProgress = () => {}) {
   ]) {
     collision.addObstacles(createCanopyObstacles(roots.get(id)));
   }
-  collision.addObstacles(roots.get("bobst-library").userData.facadeObstacles);
+  for (const root of roots.values()) {
+    if (root.userData.facadeObstacles)
+      collision.addObstacles(root.userData.facadeObstacles);
+  }
   const christmasTree = createChristmasTree(arch, collision.sampleGround);
   add("christmas-tree", christmasTree.root);
   reports.christmasTree = christmasTree.root.userData.christmasTree;

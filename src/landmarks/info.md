@@ -25,3 +25,21 @@ washington-arch.js replaces the coarse imported arch at its existing map transfo
 christmas-tree.js creates the original festive evergreen as a sibling of the arch. The tree uses layered branch geometry, warm emissive lights, ornaments and a star; its ground placement and side passages are verified separately from the bare masonry.
 
 The tree uses verified entrance paving to set its stand height; its small foundation remains below the visible paving. world.js restores the missing under-arch paving before the ground sampler is indexed, preserving both side walking routes.
+
+## Street-level entrances
+
+Kimmel's glass entry includes sidewalk-height purple doors, a short paving strip
+and shallow collision boxes fitted to its glazing and hardware. The world loader
+adds its paving to the existing ground sampler.
+
+`plaza-entrances.js` fits the glazed Stern vestibule to the source rotunda and
+the brick-framed Courant entry to a measured Warren Weaver Hall wall. Small
+threshold surfaces link both entries to the existing raised plaza. The original
+upper windows continue to use `courant-stern.js` for fitted trim. See
+[references and verification](../../docs/ground-floor-polish.md).
+
+Silver Center's foundation ties the original stone perimeter to the shared
+ground and its entrance thresholds to Washington Place. `plaza-foundations.js`
+finds original floor-backed wall edges on Stern and Courant and fits masonry
+below the raised source shells. The existing plaza and street supply the local
+heights. See [building ground QA](../../docs/building-ground-qa.md).

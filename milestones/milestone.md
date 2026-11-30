@@ -1,3 +1,83 @@
+# Building release to GitHub
+
+The building release contains the four ground-floor entrance updates and
+the full-map building-base repairs. The [QA report](../docs/building-ground-qa.md)
+records the browser walkthrough and the measured wall contacts.
+[Release record](history/2026-11-30_13-15-28-003437-orchestrator-prepared-building-ground-push.md).
+
+---
+
+# Completed full QA: buildings meeting the ground
+
+The map-wide audit covered all eight dedicated NYU models and all 16 city tiles.
+Actual gaps beneath Silver, Stern and Courant are closed. Bobst and Kimmel have
+continuous sidewalk approaches. Narrow city walls and visibly retained map-edge
+spans now have support down to the existing ground.
+
+The city scan enumerated 6,666 wall panels and all 50 named city profiles. No
+gaps remained in the 1,372 eligible elevated sidewalk samples. A separate scan
+screened all 439 saved outlines and confirmed all 1,729 measured wall/ground
+pairs. The desktop Chrome tester passed seven building map stops and the
+Lipton walk. All 54 tests, formatting and production build passed. Independent
+evaluation accepted the evidence.
+
+[Audit and photographs](../docs/building-ground-qa.md)
+· [Scope](building-ground-qa/info.md) · [Plan](history/2026-11-30_13-05-33-309845-planner-planned-all-building-ground-audit.md)
+· [Park-side repairs](history/2026-11-30_13-05-33-329649-coder-grounded-bobst-and-kimmel-paving.md) · [Plaza repairs](history/2026-11-30_13-05-33-396354-coder-grounded-stern-and-courant-shells.md)
+· [Silver and city repairs](history/2026-11-30_13-05-33-406243-orchestrator-grounded-silver-and-mapped-wall-edges.md)
+
+· [Independent testing](history/2026-11-30_13-13-41-319595-tester-retested-all-building-wall-bases.md)
+· [Independent review](history/2026-11-30_13-13-41-320319-evaluator-accepted-map-wide-building-ground-fixes.md)
+· [Delivery](history/2026-11-30_13-13-41-320597-orchestrator-completed-map-wide-building-ground-audit.md)
+
+---
+
+# Completed update: Kimmel, Bobst, Stern and Courant at ground level
+
+The four building entrances now have fitted ground-floor detail. Kimmel has
+purple doors, a canopy edge and an apron. Bobst has five bronze vestibules and
+a library plaque. Stern has a curved, glazed vestibule, columns and lettering.
+Courant has an entrance with an address sign and fitted plaza-side window trim.
+The new paving at Kimmel, Stern and Courant is included in the walking surface.
+
+The independent tester verified all four destinations, walking and camera
+turns in the production game. All 52 tests, formatting and build passed.
+The evaluator accepted the work and confirmed that upper triangles above
+13 m match the previous source. The report records the small gap beside
+Courant's new door assembly and the measured Stern approach.
+
+[Report](../docs/ground-floor-polish.md) · [Scope](ground-floor-polish/info.md)
+· [Plan](history/2026-11-30_12-28-29-238029-planner-four-building-ground-floor-polish.md) · [Park-side changes](history/2026-11-30_12-34-56-608206-coder-polished-kimmel-and-bobst-entries.md)
+· [Plaza changes](history/2026-11-30_12-37-46-308742-coder-stern-and-courant-ground-level-entrances.md) · [Independent testing](history/2026-11-30_12-37-46-309053-tester-four-polished-buildings-browser-and-geometry.md)
+
+· [Independent review](history/2026-11-30_12-38-37-275517-evaluator-accepted-four-ground-floor-entrances.md)
+· [Delivery](history/2026-11-30_12-38-37-276198-orchestrator-ground-floor-polish-delivered.md)
+
+---
+
+# Completed audit: NYU buildings
+
+Audited eight dedicated NYU models and 35 NYU-tagged map buildings. All 43 loaded
+and have labeled daytime browser screenshots. The independent tester verified
+all seven building map destinations and 601 sampled street-height wall points.
+All 52 tests, formatting and the production build passed. Independent review
+accepted the coverage.
+
+Silver Center's walls sit above the sidewalk at six measured points. Leslie
+eLab's map arrival pushes the camera close to the player. Weinstein Hall and
+King Juan Carlos I Center lack their planned plaques. Lipton lacks a named
+map stop. Hayden Hall and Global Public Health cross the southern play boundary.
+The report describes the current app and links the evidence. It covers selected
+exteriors, sidewalk approaches and sampled collision.
+
+[Audit report](../docs/nyu-building-audit.md) · [Scope](nyu-building-audit/info.md)
+· [Inventory](history/2026-11-30_11-58-17-314103-planner-nyu-building-audit-inventory.md)
+· [Independent testing](history/2026-11-30_12-03-03-594392-tester-nyu-building-approaches-and-plaques.md)
+· [Independent review](history/2026-11-30_12-03-03-594677-evaluator-nyu-building-audit-accepted.md)
+· [Delivery](history/2026-11-30_12-03-03-594773-orchestrator-nyu-building-audit-screenshots-delivered.md)
+
+---
+
 # GitHub update
 
 This update brings the completed fountain, character clearance, arch, fences,

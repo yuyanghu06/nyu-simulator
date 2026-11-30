@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { insideFootprint } from "./geometry.js";
+import { boxObstacle } from "../prop-obstacle.js";
+import {
+  buildKimmelEntry,
+  createEntranceLettering,
+  createFacadePavement,
+} from "../architecture/park-side-entries.js";
 
 export const kimmelReplacement = {
   tile: "tile--1_0.glb",
@@ -120,12 +126,20 @@ export function createKimmelModel(tileRoot) {
     throw new Error("Kimmel source massing is missing from tile--1_0.glb.");
   const colors = {
     masonry: "#c5b591",
+    foundation: "#c5b591",
     stone: "#d6c9aa",
     glass: "#627c7e",
     glassLight: "#8fa5a0",
     frame: "#84918d",
     roof: "#818780",
     metal: "#aab5af",
+    entryBase: "#999183",
+    entryGlass: "#52646c",
+    entryGlassTrim: "#8aabaa",
+    entryMetal: "#747e87",
+    entryPurple: "#442664",
+    entryPurpleGlass: "#564478",
+    soffitLight: "#d8bf9b",
   };
   const batches = Object.fromEntries(
     Object.keys(colors).map((key) => [key, []]),
@@ -313,23 +327,7 @@ export function createKimmelModel(tileRoot) {
   const entryU = 19.1,
     entryWidth = 17.4,
     frontV = -3.24;
-  localBox(entryU, 4.65, frontV, entryWidth, 6.12, 0.12, "glass");
-  for (let i = 0; i <= 10; i++)
-    localBox(
-      entryU - entryWidth / 2 + (i * entryWidth) / 10,
-      4.65,
-      frontV - 0.1,
-      0.055,
-      6.15,
-      0.13,
-      "metal",
-    );
-  for (const y of [1.7, 4.5, 7.55])
-    localBox(entryU, y, frontV - 0.1, entryWidth, 0.07, 0.13, "metal");
-  for (const u of [16.4, 21.8]) {
-    localBox(u, 2.9, frontV - 0.18, 2.1, 2.8, 0.12, "glassLight");
-    localBox(u, 2.9, frontV - 0.27, 0.06, 2.8, 0.13, "frame");
-  }
+  const entrySurfaces = buildKimmelEntry(localBox, entryU, entryWidth, frontV);
   for (let i = 0; i < 16; i++) {
     const x0 = entryU - entryWidth / 2 + (entryWidth * i) / 16,
       x1 = entryU - entryWidth / 2 + (entryWidth * (i + 1)) / 16;
@@ -341,42 +339,112 @@ export function createKimmelModel(tileRoot) {
       d = new THREE.Vector3(x0, h0, 2.95);
     [a, b, c, d].forEach((p) => p.applyMatrix4(frame));
     quad([a, b, c, a, c, d], "glassLight");
+    const baseLeft = new THREE.Vector3(x0, 7.69, frontV - 0.071).applyMatrix4(
+      frame,
+    );
+    const baseRight = new THREE.Vector3(x1, 7.69, frontV - 0.071).applyMatrix4(
+      frame,
+    );
+    quad([baseLeft, a, b, baseLeft, b, baseRight], "entryGlassTrim");
+    const edge = new THREE.BoxGeometry(
+      Math.hypot(x1 - x0, h1 - h0),
+      0.095,
+      0.15,
+    );
+    edge.rotateZ(Math.atan2(h1 - h0, x1 - x0));
+    edge.translate((x0 + x1) / 2, (h0 + h1) / 2, frontV - 0.125);
+    edge.applyMatrix4(frame);
+    add(edge, "entryMetal");
     localBox(x0, h0, frontV + 3.0, 0.065, 0.075, 6.3, "frame");
+    localBox(
+      x0,
+      (7.69 + h0) / 2,
+      frontV - 0.12,
+      0.045,
+      h0 - 7.69,
+      0.07,
+      "metal",
+    );
   }
   // Shallow podium rail and roof parapets are retained as a coherent building.
   for (let v = 6; v < 30; v += 1.8)
     localBox(35.9, 8.3, v, 0.06, 1.0, 0.06, "metal");
   localBox(35.9, 8.82, 18, 0.065, 0.065, 25, "metal");
-  // Extend the source building's base down to the map ground without changing
-  // its entrance/roof datums. No neighboring footprint is included.
+  // Bury the footprint's base below unmapped ground. Give the overlap with
+  // the source walls its own material so it cannot flicker along the join.
   const shape = new THREE.Shape(
     kimmelReplacement.footprint.map(([x, z]) => new THREE.Vector2(x, -z)),
   );
   const foundation = new THREE.ExtrudeGeometry(shape, {
-    depth: 1.65,
+    depth: 1.7,
     steps: 1,
     bevelEnabled: false,
   });
   foundation.rotateX(-Math.PI / 2);
-  foundation.translate(0, -0.12, 0);
-  add(foundation, "masonry");
+  foundation.translate(0, -0.16, 0);
+  add(foundation, "foundation");
   const root = new THREE.Group();
   root.name = "Kimmel Center for University Life";
   for (const [key, geometries] of Object.entries(batches)) {
     if (!geometries.length) continue;
     const merged = mergeGeometries(geometries, false);
     geometries.forEach((g) => g.dispose());
+    const metal = key === "metal" || key === "entryMetal";
+    const glass =
+      key.startsWith("glass") ||
+      key === "entryGlass" ||
+      key === "entryPurpleGlass";
     const material = new THREE.MeshStandardMaterial({
       color: colors[key],
-      roughness: key.startsWith("glass") ? 0.3 : key === "metal" ? 0.45 : 0.9,
-      metalness: key === "metal" ? 0.35 : 0,
+      roughness: glass ? 0.3 : metal ? 0.45 : 0.9,
+      metalness: metal ? 0.35 : 0,
+      polygonOffset: key === "foundation",
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
       side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(merged, material);
     mesh.name = `Kimmel ${key}`;
     root.add(mesh);
   }
+  const lettering = createEntranceLettering(
+    "Kimmel Center entrance lettering",
+    15.6,
+    0.52,
+    ["HELEN AND MARTIN KIMMEL CENTER FOR UNIVERSITY LIFE"],
+    "#eeeae0",
+  );
+  lettering.geometry.rotateY(Math.PI);
+  lettering.geometry.translate(entryU, 3.98, frontV - 0.215);
+  lettering.geometry.applyMatrix4(frame);
+  root.add(lettering);
+  // The street and lane paving sits at 0.18 m. Continue that surface up to
+  // the glass doors and full masonry returns where the export leaves a gap.
+  const widths = {
+    7: 4.83,
+    8: 4.83,
+    10: 1.65,
+    11: 3.05,
+    12: 4.06,
+    13: 0.98,
+    14: 1.34,
+    15: 0.3,
+    16: 0.42,
+  };
+  const apron = createFacadePavement(
+    root,
+    kimmelReplacement.footprint,
+    kimmelReplacement.footprint.map((_, i) =>
+      widths[i] ? { width: widths[i], grade: 0.177 } : null,
+    ),
+    0.16,
+  );
+  root.add(apron);
   root.userData = {
+    entranceGround: [apron],
+    facadeObstacles: entrySurfaces.map((surface) =>
+      boxObstacle(surface, frame, { source: "Kimmel entrance" }),
+    ),
     nightAccents: [-1, 1].map((side) => ({
       position: new THREE.Vector3(entryU + side * 6.1, 7.55, frontV - 0.181)
         .applyMatrix4(frame)

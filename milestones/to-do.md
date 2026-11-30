@@ -129,3 +129,26 @@
 
 - [x] Verify the combined checkout with formatting, all 52 tests and the production build.
 - [x] Include all current repository changes in the update to GitHub main.
+
+## NYU building audit
+
+- [x] Count the dedicated models, NYU-tagged map buildings, map stops and plaques.
+- [x] Review and capture the exterior of every included building.
+- [x] Check the named building arrivals and document visible issues.
+- [x] Review the results and deliver screenshots in chat.
+
+## Four campus buildings at ground level
+
+- [x] Inspect the four existing entrances and capture a browser baseline.
+- [x] Fit Kimmel, Bobst, Stern and Courant exterior details to their actual models.
+- [x] Verify the four map arrivals, walking routes, camera and visible ground-level fit.
+- [x] Pass formatting, tests and build, then obtain independent review.
+- [x] Record and show the finished street-level images.
+
+## All building bases QA
+
+- [x] Check the dedicated buildings and all 16 city map tiles for visible wall-to-ground gaps.
+- [x] Repair confirmed gaps in walls, clipped map sections and pavement joins.
+- [x] Repeat the mapped scan and add tests for the previously missed wall locations.
+- [x] Independently verify the production browser routes and review the full set of evidence.
+- [x] Show the repaired ground-level views and record coverage and limits.

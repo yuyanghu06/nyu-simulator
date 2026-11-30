@@ -30,3 +30,12 @@
   and gives recognized NYU buildings campus window treatments.
 - `nyu-facades.js` and `nyu-trim.js` add the detailed Bobst and Lipton exteriors.
 - `campus-entries.js` identifies selected NYU buildings with street-facing plaques.
+
+`park-side-entries.js` builds Bobst's lower bronze vestibules and the closed
+purple door pairs, canopy edge and glazing at Kimmel. The original lettering
+is drawn on small canvas textures fitted to the two buildings.
+
+The mapped-wall foundation pass matches each wall to its original floor edge
+before filling the gap. For walls crossing the map cutoff, it samples nearby
+grade on the playable part and supports the whole visible source span where
+the original floor confirms the base.

@@ -148,3 +148,11 @@ wall repair reads the original building floors and mapped paving, leaving the
 imported GLBs intact.
 
 The shared world now also adds a bounded original paving plane beneath the arch, registered as ground before collision sampling. Its top follows the adjacent pavement at approximately Y 0.724 m, so the player does not fall into the source hole or encounter a large exit step. This preserves working routes on both sides of the holiday tree.
+
+## Street-level NYU entrances
+
+The Kimmel, Bobst, Stern and Courant entrance trim, glazing, signs and threshold
+surfaces are original simulator geometry and canvas lettering. Their architectural
+references are credited in [the ground-floor report](ground-floor-polish.md).
+The game continues loading the saved map geometry and includes the new threshold
+tops in its walking ground.

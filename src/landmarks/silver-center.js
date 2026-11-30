@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { insideFootprint } from "./geometry.js";
+import { boxObstacle } from "../prop-obstacle.js";
 
 // Silver Center, 100 Washington Square East, BIN1008820.
 // Preserve neighboring Brown and Waverly buildings; see docs/silver-center-reference.md.
@@ -74,8 +75,10 @@ export function createSilverCenterModel(tileRoot) {
     roof: "#678678",
     metal: "#96998e",
     gold: "#b1934e",
+    paving: "#b6ad98",
   };
   const batches = Object.fromEntries(Object.keys(colors).map((k) => [k, []]));
+  const facadeObstacles = [];
   const walls = new Map();
   function add(g, key) {
     const plain = g.index ? g.toNonIndexed() : g;
@@ -89,6 +92,19 @@ export function createSilverCenterModel(tileRoot) {
     g.translate(x, y, z);
     add(g, key);
   }
+  // The source building floor sits 1.304 m above its model origin. The
+  // mapped sidewalks are lower, so carry the same stone down below grade.
+  const foundationBottom = -0.18;
+  const footprint = new THREE.Shape(
+    silverCenterReplacement.footprint.map(([x, z]) => new THREE.Vector2(x, -z)),
+  );
+  const foundation = new THREE.ExtrudeGeometry(footprint, {
+    depth: silverCenterReplacement.datasetHeightRange[0] - foundationBottom,
+    bevelEnabled: false,
+  });
+  foundation.rotateX(-Math.PI / 2);
+  foundation.translate(0, foundationBottom, 0);
+  add(foundation, "stone");
   for (const points of triangles) {
     const [a, b, c] = points;
     const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
@@ -146,17 +162,26 @@ export function createSilverCenterModel(tileRoot) {
       normal.dot(west) > 0.93 ||
       normal.dot(north) > 0.93 ||
       normal.dot(south) > 0.93;
-    function faceBox(t, y, w, h, depth, key, offset = 0.045) {
-      box(
-        a[0] + tx * t + nx * (depth / 2 + offset),
-        y,
-        a[1] + tz * t + nz * (depth / 2 + offset),
-        w,
-        h,
-        depth,
-        key,
-        angle,
-      );
+    const doorwayWidth = 3.02;
+    const doorCenters =
+      normal.dot(south) > 0.93 && span > 20 && lo < 2
+        ? [-3.5, 0, 3.5].map((offset) => span / 2 + offset)
+        : [];
+    function faceBox(t, y, w, h, depth, key, offset = 0.045, solid = false) {
+      const x = a[0] + tx * t + nx * (depth / 2 + offset);
+      const z = a[1] + tz * t + nz * (depth / 2 + offset);
+      box(x, y, z, w, h, depth, key, angle);
+      if (solid) {
+        const frame = new THREE.Matrix4().makeRotationY(angle);
+        frame.setPosition(x, y, z);
+        // Include the thin gold rails in front of the surround.
+        const half = new THREE.Vector3(w / 2, h / 2, depth / 2 + 0.045);
+        facadeObstacles.push(
+          boxObstacle(new THREE.Box3(half.clone().negate(), half), frame, {
+            source: "Silver Center entrance frame",
+          }),
+        );
+      }
     }
     // The park elevation has paired slender sash windows with a wider masonry
     // pier between each pair. Interior/service elevations stay simpler.
@@ -176,6 +201,13 @@ export function createSilverCenterModel(tileRoot) {
         for (const t of positions) {
           const w = Math.min(publicFace ? 1.45 : 1.3, pitch * 0.3),
             h = row < 2 ? 2.95 : 2.6;
+          if (
+            row === 0 &&
+            doorCenters.some(
+              (center) => Math.abs(t - center) < (doorwayWidth + w + 0.36) / 2,
+            )
+          )
+            continue;
           faceBox(t, y, w + 0.26, h + 0.22, 0.12, "trim");
           faceBox(t, y, w + 0.06, h, 0.16, "frame", 0.1);
           faceBox(t, y, w, h - 0.11, 0.18, "glass", 0.11);
@@ -237,14 +269,43 @@ export function createSilverCenterModel(tileRoot) {
     }
     // Gold-framed entrance treatment is based on NYU's close-up. Only the
     // Washington Place street facade gets the three-door entrance group.
-    if (normal.dot(south) > 0.93 && span > 20 && lo < 2) {
-      for (let door = 0; door < 3; door++) {
-        const t = span * 0.5 + (door - 1) * 3.5;
-        faceBox(t, 3.9, 3.02, 4.85, 0.23, "gold", 0.24);
-        faceBox(t, 3.85, 2.72, 4.52, 0.25, "glass", 0.3);
-        faceBox(t, 3.85, 0.09, 4.55, 0.3, "gold", 0.32);
-        faceBox(t, 3.3, 2.8, 0.14, 0.3, "gold", 0.32);
-        faceBox(t, 2.05, 2.8, 0.48, 0.32, "gold", 0.32);
+    if (doorCenters.length) {
+      const grade = 0.18;
+      const top = 6.325;
+      for (const t of doorCenters) {
+        // The threshold crosses the narrow unmapped strip at the wall and
+        // joins the adjacent Washington Place sidewalk at the same grade.
+        faceBox(t, 0.116, 3.09, 0.124, 0.58, "paving", -0.07);
+        faceBox(
+          t,
+          (grade + top) / 2,
+          doorwayWidth,
+          top - grade,
+          0.27,
+          "gold",
+          -0.02,
+          true,
+        );
+        faceBox(
+          t,
+          (grade + top) / 2,
+          2.72,
+          top - grade - 0.27,
+          0.025,
+          "glass",
+          0.249,
+        );
+        faceBox(
+          t,
+          (grade + top) / 2,
+          0.09,
+          top - grade - 0.22,
+          0.025,
+          "gold",
+          0.27,
+        );
+        faceBox(t, 2.61, 2.8, 0.14, 0.025, "gold", 0.27);
+        faceBox(t, 0.31, 2.8, 0.25, 0.025, "gold", 0.27);
       }
     }
   }
@@ -258,6 +319,8 @@ export function createSilverCenterModel(tileRoot) {
     sourceFootprintIndex: 11667,
     sourceTriangles: triangles.length,
     windowCount,
+    facadeObstacles,
+    entranceGround: [],
   };
   for (const [key, list] of Object.entries(batches)) {
     if (!list.length) continue;
@@ -273,6 +336,7 @@ export function createSilverCenterModel(tileRoot) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `Silver Center ${key}`;
     root.add(mesh);
+    if (key === "paving") root.userData.entranceGround.push(mesh);
   }
   return root;
 }
