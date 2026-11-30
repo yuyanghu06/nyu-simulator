@@ -1,0 +1,19 @@
+{
+  "name": "nyu-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A walkable Washington Square Park and NYU campus simulator",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5177",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4177",
+    "format": "prettier --write src index.html",
+    "format:check": "prettier --check src index.html",
+    "test": "node --test tests/*.test.js",
+    "ci": "npm run format:check && npm test && npm run build"
+  },
+  "dependencies": {"three": "^0.187.0"},
+  "devDependencies": {"vite": "^8.3.4", "prettier": "^3.9.10"},
+  "engines": {"node": ">=22.22.0"}
+}

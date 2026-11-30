@@ -1,0 +1,246 @@
+dialog {
+  position: fixed;
+  border: 1px solid #fff9;
+  border-radius: 18px;
+  background: #f8f5ef;
+  color: #302937;
+  padding: 28px;
+  box-shadow: 0 18px 100px #21162c55;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 38px);
+  overflow: auto;
+  width: 1040px;
+}
+dialog::backdrop {
+  background: #231a2f55;
+  backdrop-filter: blur(7px);
+}
+.dialog-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 22px;
+}
+.dialog-head .eyebrow {
+  font-size: 10px;
+  color: #88678f;
+  margin-bottom: 9px;
+  letter-spacing: 0.2em;
+}
+h2 {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  margin: 0;
+  font-weight: 600;
+}
+.close {
+  font-size: 24px;
+  background: #ded6e04f;
+  border-radius: 50%;
+  min-width: 34px;
+  height: 34px;
+  line-height: 1;
+  color: #6c5b74;
+}
+.dialog-description {
+  font-size: 14px;
+  color: #7b737e;
+  margin: 12px 0 23px;
+}
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  gap: 24px;
+}
+#campus-map {
+  width: 100%;
+  height: auto;
+  border: 1px solid #d3ccbf;
+  border-radius: 12px;
+  background: #e9e3d7;
+  cursor: crosshair;
+}
+.search-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #716177;
+  margin-bottom: 7px;
+}
+#place-search {
+  font-size: 14px;
+  width: 100%;
+  background: #fffbf7;
+  border: 1px solid #dcd4df;
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
+  color: #352b3b;
+}
+#destinations {
+  max-height: 430px;
+  overflow: auto;
+  padding-right: 4px;
+}
+.destination {
+  display: block;
+  text-align: left;
+  width: 100%;
+  background: transparent;
+  padding: 13px 9px;
+  border-bottom: 1px solid #e7e0e5;
+  border-radius: 5px;
+}
+.destination:hover {
+  background: #eee7f0;
+}
+.destination strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4f365f;
+  margin-bottom: 6px;
+}
+.destination span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #827a84;
+  display: block;
+}
+#settings-dialog {
+  width: 560px;
+}
+.settings-content {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #766c79;
+}
+.settings-content > p:first-child {
+  margin: 22px 0;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #e5dfe7;
+  padding: 17px 0;
+  gap: 15px;
+}
+.setting-row > span {
+  font-size: 13px;
+  color: #4d3f57;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.swatches {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 3px solid #f8f5ef;
+  outline: 1px solid #d4cbd7;
+}
+.swatch.selected {
+  outline: 2px solid #87609d;
+}
+#time-options {
+  display: flex;
+  gap: 4px;
+  background: #ebe4ed;
+  border-radius: 7px;
+  padding: 3px;
+}
+#time-options button {
+  font-size: 11px;
+  white-space: nowrap;
+  background: transparent;
+  border-radius: 5px;
+  padding: 7px 9px;
+}
+#time-options .selected {
+  background: #fffaf6;
+  color: #672b92;
+  box-shadow: 0 1px 3px #30203810;
+}
+.keyboard-guide {
+  line-height: 2.5 !important;
+  font-size: 13px;
+  margin: 12px 0 22px;
+}
+.secondary {
+  background: #e8dfed;
+  color: #643579;
+  width: 100%;
+  box-shadow: none;
+}
+.fine-print {
+  font-size: 11px;
+  color: #9a8e9f;
+  line-height: 1.8;
+  margin: 18px 0 0;
+}
+#conversation-dialog {
+  width: 500px;
+}
+#conversation-text {
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 24px 0;
+  color: #6a5c70;
+  white-space: pre-line;
+}
+#conversation-done {
+  background: #6a3594;
+  color: #fff6ea;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  dialog {
+    padding: 22px;
+    max-height: calc(100dvh - 28px);
+  }
+  h2 {
+    font-size: 24px;
+  }
+  .map-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  #campus-map {
+    max-height: 40dvh;
+    object-fit: contain;
+  }
+  #destinations {
+    max-height: 230px;
+  }
+  .dialog-description {
+    font-size: 12px;
+  }
+  .setting-row {
+    gap: 9px;
+  }
+  #time-options button {
+    padding: 6px;
+    font-size: 10px;
+  }
+  .swatches {
+    gap: 5px;
+  }
+  .swatch {
+    width: 26px;
+    height: 26px;
+  }
+  .settings-content {
+    font-size: 13px;
+  }
+  .fine-print {
+    font-size: 11px;
+  }
+}

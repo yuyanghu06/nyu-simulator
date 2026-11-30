@@ -1,0 +1,70 @@
+# Campus geometry and sources
+
+This app uses a bounded, offline copy of the NYU Washington Square map from the
+user’s Flock checkout. The source project is read-only; no credentials, contacts,
+people photos, backend code or service configuration were copied.
+
+## Imported files
+
+- Sixteen 192-meter city building tiles around Washington Square, plus a small
+  selection manifest. The source contains 484 Manhattan tiles; the others are
+  omitted. At load time, triangles outside the local campus bounds are removed
+  from the rendered index buffers.
+- Original Bobst Library and Washington Square Arch GLBs, including their original
+  embedded metadata, with a separate placement file.
+- Generated Courant, Stern, Lipton, Washington Square fountain and Courant garden
+  models, plus the original 88 park trees. These preserve their existing world positions and appearance.
+- Mapped streets, sidewalks, park paving/lawns/water and park vegetation. The
+  complete original GLBs are retained, but geometry outside the requested campus
+  is removed from rendered indices when loading.
+- Eight pure Three.js landmark/helper modules from Flock. They construct Silver
+  Center, Kimmel, Global Center, Leslie eLab and Gould Plaza, remove replaced city
+  geometry and preserve facade detail for Courant and Stern.
+- A compact collision file containing only 439 nearby building footprints. The
+  fountain basin and the two arch piers are added as separate obstacles in code;
+  the arch’s central passage remains open.
+
+The coordinate origin is latitude 40.73082, longitude -73.99733. X points east,
+Z points south, Y points up, and one unit is one meter. The playable/rendered
+campus bounds are X −290 to 330 and Z −190 to 365 meters. Paulson Center and
+Manhattan beyond this neighborhood are outside this version’s scope.
+
+## Attribution and reuse
+
+Street, park and source building geometry derives from
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Preserve
+that attribution. Original model metadata is retained. The source export does
+not provide a blanket license for the two original local-space models; this
+local adaptation does not claim to grant redistribution rights for them.
+Review original model rights before public distribution.
+
+The simulator’s code is original except for the explicitly imported NYU landmark
+modules. Neither Stanford Simulator’s nor Berkeley Simulator’s shipped code,
+artwork or campus data is copied. Those sites are interaction references only.
+Three.js is distributed under its MIT license by its npm package.
+
+## Loader behavior
+
+The loader applies the existing Bobst transform, normalizes the arch to its
+20.5-meter real-world reference height, extracts detailed buildings before
+removing their old tile triangles, and loads the remaining world-space models at
+identity. All source GLBs remain unchanged on disk. Collision uses saved building
+footprints, a small spatial grid and cached downward raycasts against ground
+surfaces; it never calls a remote service.
+
+## Full leafy park trees
+
+The 88 original Washington Square tree positions, heights and trunks are retained.
+Only their simplified faceted crowns are hidden. A local canvas texture draws
+individual pointed leaves with transparent gaps, then 128 overlapping cards per
+tree form an uneven broadleaf crown. A single instanced mesh renders the canopies,
+with the same leaf cutouts in its shadow material. Supplemental merged tree crowns
+use the same leaf treatment in one additional instanced mesh; their trunks and
+low shrubs stay intact. No third-party tree textures,
+code or image-generation service is used. Native city vertex colors and landmark
+materials are preserved; warm color comes from scene lighting.
+
+The four small Gould Plaza planter trees use this same leafy treatment in a third
+instanced mesh. Their exact existing world positions, trunks and planters are
+preserved. They keep approximately four-meter crowns, without the mature park
+trees’ minimum size; low shrubs remain in the original merged plaza geometry.

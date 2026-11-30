@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#21182e" />
+    <meta
+      name="description"
+      content="A little Washington Square, a lot of New York. Walk NYU's campus, meet the park regulars, and find your $12 matcha."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2357068c'/%3E%3Cpath d='M18 4c2 8-8 8-5 15-7-5-1-9 5-15m3 7c5 10-8 9-5 15-6-7 3-8 5-15M11 27h11v2H11z' fill='white'/%3E%3C/svg%3E"
+    />
+    <title>NYU Simulator — Washington Square</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas
+        id="world"
+        tabindex="0"
+        aria-label="NYU campus world. WASD to move, drag to look, Shift to run, Space to jump."
+      ></canvas>
+      <section id="title-screen" class="title-screen" aria-label="Welcome">
+        <div class="title-brand">
+          <span class="nyu-mark">N</span> NEW YORK UNIVERSITY
+          <span class="edition">UNOFFICIAL CAMPUS SIMULATOR</span>
+        </div>
+        <div class="title-center">
+          <p class="eyebrow">40.7308° N &nbsp; 73.9973° W</p>
+          <h1>NYU <span>SIMULATOR</span></h1>
+          <p class="tagline">A little Washington Square. A lot of New York.</p>
+          <div id="loading">
+            <span id="loading-copy">Finding Washington Square…</span>
+            <div class="loading-track"><i id="loading-bar"></i></div>
+          </div>
+          <div id="title-actions" hidden>
+            <button id="play" class="primary">Explore Washington Square</button>
+            <button id="customize" class="ghost">Customize character</button>
+            <p class="title-controls">
+              WASD to move · Drag to look · Take your time
+            </p>
+          </div>
+        </div>
+        <footer class="title-footer">
+          <span>THE CITY IS YOUR CAMPUS.</span
+          ><span>WASHINGTON SQUARE, NYC <i>VOL. 01</i></span>
+        </footer>
+      </section>
+      <section id="hud" hidden aria-label="Game controls">
+        <header class="hud-top">
+          <div class="location-panel">
+            <span class="nyu-mark small">N</span>
+            <div>
+              <strong id="location">Washington Square Park</strong
+              ><span>NYU · Greenwich Village</span>
+            </div>
+          </div>
+          <div class="hud-tools">
+            <button id="time-button" title="Change daylight (T)">
+              ◐ <span id="time-label">Golden hour</span></button
+            ><button id="map-button" title="Campus map (M)">
+              Map <kbd>M</kbd></button
+            ><button
+              id="help-button"
+              aria-label="Controls and settings"
+              title="Controls (H)"
+            >
+              ?
+            </button>
+          </div>
+        </header>
+        <div id="compass" class="compass" aria-label="Compass heading">N</div>
+        <div id="interaction" class="interaction" hidden>
+          <kbd>E</kbd><span id="interaction-copy"></span>
+        </div>
+        <div class="hud-bottom">
+          <div class="left-controls">
+            <div id="control-hints" class="control-hints">
+              <kbd>W A S D</kbd> Move <b>·</b> <kbd>Shift</kbd> Run <b>·</b>
+              <kbd>Space</kbd> Jump <b>·</b> Drag to look
+            </div>
+            <div class="mode-bar">
+              <button id="walk-mode" class="selected">Walk <kbd>1</kbd></button
+              ><button id="fly-mode">Fly <kbd>2</kbd></button><span></span
+              ><button id="view-button">Camera <kbd>V</kbd></button>
+            </div>
+          </div>
+          <button
+            id="minimap-button"
+            class="minimap-button"
+            aria-label="Open campus map"
+          >
+            <canvas id="minimap" width="220" height="220"></canvas
+            ><span>WASHINGTON SQUARE <kbd>M</kbd></span>
+          </button>
+        </div>
+        <div class="touch-controls" aria-label="Touch movement">
+          <button data-key="KeyW" aria-label="Forward">W</button>
+          <div>
+            <button data-key="KeyA" aria-label="Left">A</button
+            ><button data-key="KeyS" aria-label="Backward">S</button
+            ><button data-key="KeyD" aria-label="Right">D</button>
+          </div>
+          <button data-key="Space" aria-label="Jump">Jump</button
+          ><button id="touch-interact">Interact</button>
+        </div>
+      </section>
+      <div id="toast" role="status" hidden></div>
+      <dialog id="map-dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">THE NEIGHBORHOOD</p>
+            <h2>Washington Square</h2>
+          </div>
+          <button class="close" aria-label="Close campus map">×</button>
+        </div>
+        <p class="dialog-description">
+          Pick a place and drop into the neighborhood.
+        </p>
+        <div class="map-layout">
+          <canvas
+            id="campus-map"
+            width="620"
+            height="580"
+            aria-label="Campus map showing buildings and destinations"
+          ></canvas>
+          <div>
+            <label class="search-label" for="place-search">Find a place</label
+            ><input
+              id="place-search"
+              type="search"
+              placeholder="Arch, Stern, matcha…"
+            />
+            <div id="destinations"></div>
+          </div>
+        </div>
+      </dialog>
+      <dialog id="settings-dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">MAKE YOURSELF AT HOME</p>
+            <h2>Your corner of New York.</h2>
+          </div>
+          <button class="close" aria-label="Close settings">×</button>
+        </div>
+        <div class="settings-content">
+          <p>
+            Drag the world to look around. Use WASD to walk, Shift to run, and
+            Space to jump. Arrow keys move and turn too.
+          </p>
+          <div class="setting-row">
+            <span>Shirt color</span>
+            <div class="swatches">
+              <button
+                data-color="#7a43d1"
+                class="swatch selected"
+                style="--swatch: #7a43d1"
+                aria-label="Violet shirt"
+              ></button
+              ><button
+                data-color="#f2eee5"
+                class="swatch"
+                style="--swatch: #f2eee5"
+                aria-label="Cream shirt"
+              ></button
+              ><button
+                data-color="#e67352"
+                class="swatch"
+                style="--swatch: #e67352"
+                aria-label="Coral shirt"
+              ></button
+              ><button
+                data-color="#39765a"
+                class="swatch"
+                style="--swatch: #39765a"
+                aria-label="Green shirt"
+              ></button
+              ><button
+                data-color="#30303d"
+                class="swatch"
+                style="--swatch: #30303d"
+                aria-label="Black shirt"
+              ></button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span>Daylight</span>
+            <div id="time-options">
+              <button data-time="day">Day</button
+              ><button data-time="golden" class="selected">Golden hour</button
+              ><button data-time="night">Night</button>
+            </div>
+          </div>
+          <p class="keyboard-guide">
+            <kbd>E</kbd> Talk / interact &nbsp; <kbd>M</kbd> Map &nbsp;
+            <kbd>V</kbd> Camera<br /><kbd>1</kbd> Walk &nbsp; <kbd>2</kbd> Fly
+            &nbsp; <kbd>Esc</kbd> Pause<br />Flying: <kbd>Space</kbd> Rise
+            &nbsp; <kbd>Shift</kbd> Descend
+          </p>
+          <button id="return-title" class="secondary">Back to title</button>
+          <p class="fine-print">
+            An unofficial NYU neighborhood sandbox. Characters and dialogue are
+            fictional. No account, no multiplayer, no $12 charge.
+          </p>
+        </div>
+      </dialog>
+      <dialog id="conversation-dialog">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">AROUND THE SQUARE</p>
+            <h2 id="conversation-title"></h2>
+          </div>
+          <button class="close" aria-label="Close conversation">×</button>
+        </div>
+        <p id="conversation-text"></p>
+        <button id="conversation-done" class="primary">See you around</button>
+      </dialog>
+      <a
+        class="attribution"
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

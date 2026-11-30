@@ -1,0 +1,180 @@
+@media (pointer: coarse) {
+  .touch-controls {
+    display: block;
+  }
+  .control-hints {
+    display: none;
+  }
+  .mode-bar button {
+    padding: 9px 11px;
+  }
+  .minimap-button {
+    width: 128px;
+  }
+  #minimap {
+    width: 116px;
+    height: 112px;
+  }
+  .minimap-button > span {
+    font-size: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .title-brand {
+    top: 24px;
+    left: 24px;
+    right: 24px;
+    font-size: 10px;
+  }
+  .edition {
+    display: none;
+  }
+  .title-footer {
+    left: 24px;
+    right: 24px;
+    font-size: 8px;
+    bottom: 32px;
+  }
+  .title-footer i {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(35px, 7vw, 56px);
+    letter-spacing: 0.09em;
+  }
+  .tagline {
+    font-size: 14px;
+  }
+  .hud-top {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    gap: 7px;
+  }
+  .location-panel {
+    padding: 7px 9px;
+    gap: 8px;
+    max-width: 58%;
+  }
+  .location-panel strong {
+    font-size: 12px;
+  }
+  .location-panel div > span {
+    font-size: 10px;
+  }
+  .hud-tools button {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .hud-tools kbd {
+    display: none;
+  }
+  #time-button span {
+    display: none;
+  }
+  .compass {
+    top: 84px;
+  }
+  .hud-bottom {
+    bottom: 27px;
+    left: 12px;
+    right: 12px;
+  }
+  .control-hints {
+    font-size: 9px;
+    gap: 4px;
+    padding: 7px;
+  }
+  .control-hints b {
+    display: none;
+  }
+  .control-hints kbd {
+    font-size: 9px;
+  }
+  .mode-bar button {
+    font-size: 12px;
+    padding: 9px;
+    gap: 7px;
+  }
+  .minimap-button {
+    width: 128px;
+  }
+  #minimap {
+    width: 116px;
+    height: 116px;
+  }
+  .minimap-button > span {
+    font-size: 7px;
+  }
+  .interaction {
+    font-size: 12px;
+    max-width: 90vw;
+    bottom: 30%;
+  }
+}
+@media (max-width: 520px) {
+  .control-hints {
+    display: none;
+  }
+  .mode-bar kbd {
+    display: none;
+  }
+  .mode-bar button {
+    padding: 9px 10px;
+  }
+  .mode-bar {
+    gap: 0;
+  }
+  .title-footer {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tagline {
+    max-width: 250px;
+    margin: 0 auto 26px;
+    line-height: 1.7;
+  }
+  h1 span {
+    display: block;
+    font-size: 0.65em;
+    margin-top: 9px;
+    letter-spacing: 0.17em;
+  }
+  .title-center {
+    margin-top: 20px;
+  }
+  .primary,
+  .ghost {
+    width: 100%;
+    max-width: 300px;
+  }
+  .title-controls {
+    font-size: 10px;
+  }
+  .location-panel .nyu-mark {
+    display: none;
+  }
+  .hud-tools {
+    gap: 4px;
+  }
+  .hud-tools button {
+    min-height: 39px;
+  }
+  #map-button {
+    font-size: 12px;
+  }
+  .title-brand .nyu-mark {
+    width: 29px;
+    height: 34px;
+    font-size: 24px;
+  }
+  .hud-bottom {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .loading-track i {
+    transition: none;
+  }
+}

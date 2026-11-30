@@ -1,0 +1,44 @@
+# NYU campus simulator
+
+Goal: a playable Washington Square Park and surrounding NYU campus in a separate `Documents/nyu simulator` Git repository.
+Active milestone: [NYU campus simulator](nyu-campus-simulator/info.md).
+Status: COMPLETE — independent tester PASS and evaluator ACCEPT.
+
+## Implemented
+
+- A bounded static campus with 16 clipped city tiles, nine landmark destinations, real streets/park paths and source building positions, shapes and native colors.
+- Warm lighting separate from building materials; afternoon, golden-hour and blue-hour presets.
+- Walking, running, jumping, drag camera, first/third-person views, flying, map/search/travel, touch buttons and saved shirt color.
+- Seven fictional encounters with 13 characters: two matcha carts, unhoused chess players, a corner resident, Stern finance students, park performers and Pigeon Man’s 22 animated birds.
+- Fuller cutout leaf canopies at 120 source tree positions, including four small Gould Plaza trees. Three instanced canopy meshes preserve trunks, planters and other plaza geometry.
+- Overhead park boundary and 69 path centerlines from the same source data as the 3D world.
+
+## Decisions and data boundaries
+
+Original game code uses explicitly imported static NYU map assets and pure building constructors. Neither reference simulator’s shipped code/assets were copied. No Flock environment, credentials, backend, member data or real people photos were imported. No existing Flock source files or services were changed. Browser-local shirt color is the only saved player preference. No remote Git hosting, multiplayer or public deployment was requested.
+
+## Verification
+
+Final `npm run ci` passes: source formatting, five meaningful behavior tests with real campus GLBs and production build. Independent actual Chrome checks pass movement, sprint/jump/landing, drag/turning, both camera views, flying, arch passage, building collision, map/search/travel, street interactions, visible pigeon flight, daylight and customization. Final console has no errors or warnings. Desktop and 390×844 layouts pass; viewport override reset. [Detailed evidence](../docs/verification.md).
+
+Both review findings are resolved: guessed map geometry replaced with exact saved data; pigeon summoning now keeps the flight visible without a modal. Independent evaluator ACCEPT; no required feature work remains.
+
+## Limits and next action
+
+The source buildings include photo-informed approximations and simple surrounding massing, not surveyed or photorealistic reconstruction. Observed Chrome performance was 24–29 fps; physical touch hardware and other browsers remain untested. The production bundle has the normal large Three.js chunk warning. Original model redistribution rights need review before any later publication. Fonts load from Google Fonts.
+
+Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for QA is stopped after verification. Source and records are committed in this separate local repository; no hosted release is claimed.
+
+## Pass history
+
+- [2026-11-30_08-52-18-131543-orchestrator-project-initialized](history/2026-11-30_08-52-18-131543-orchestrator-project-initialized.md)
+- [2026-11-30_08-53-56-217887-researcher-reference-research](history/2026-11-30_08-53-56-217887-researcher-reference-research.md)
+- [2026-11-30_08-53-56-217888-planner-map-reuse-plan](history/2026-11-30_08-53-56-217888-planner-map-reuse-plan.md)
+- [2026-11-30_09-03-36-826678-coder-bounded-world-import](history/2026-11-30_09-03-36-826678-coder-bounded-world-import.md)
+- [2026-11-30_09-03-36-826679-coder-fictional-street-scenes](history/2026-11-30_09-03-36-826679-coder-fictional-street-scenes.md)
+- [2026-11-30_09-03-36-826680-orchestrator-player-and-interface](history/2026-11-30_09-03-36-826680-orchestrator-player-and-interface.md)
+- [2026-11-30_09-06-17-112632-coder-foliage-and-scene-refinement](history/2026-11-30_09-06-17-112632-coder-foliage-and-scene-refinement.md)
+- [2026-11-30_09-11-45-035140-orchestrator-reviewed-map-and-pigeon-fixes](history/2026-11-30_09-11-45-035140-orchestrator-reviewed-map-and-pigeon-fixes.md)
+- [2026-11-30_09-12-53-326320-tester-independent-browser-and-behavior-pass](history/2026-11-30_09-12-53-326320-tester-independent-browser-and-behavior-pass.md)
+- [2026-11-30_09-12-53-326321-evaluator-local-simulator-accepted](history/2026-11-30_09-12-53-326321-evaluator-local-simulator-accepted.md)
+- [2026-11-30_09-12-53-326322-orchestrator-local-simulator-integrated](history/2026-11-30_09-12-53-326322-orchestrator-local-simulator-integrated.md)
