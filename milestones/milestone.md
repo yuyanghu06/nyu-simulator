@@ -1,3 +1,14 @@
+# Bolder NYU title
+
+The centered title now renders NYU in Manrope weight 700 and SIMULATOR at
+300. Chrome verified the title and its desktop and mobile layouts, and the
+release checkout passed all 56 tests and the production build.
+
+[Plan](history/2026-11-30_13-49-31-729858-planner-bold-nyu-title-plan.md) · [Change](history/2026-11-30_13-49-31-730208-coder-bolded-nyu-title.md) · [Browser checks](history/2026-11-30_13-49-31-730318-tester-checked-bold-title-in-chrome.md)
+· [Review](history/2026-11-30_13-49-31-730411-evaluator-accepted-bolder-nyu-title.md) · [GitHub release](history/2026-11-30_13-49-31-730514-orchestrator-prepared-bolder-title-push.md)
+
+---
+
 # Campus multiplayer
 
 [Current milestone](campus-multiplayer/info.md). Complete locally. Jump in automatically joins the shared campus. Two Chrome sessions verified seeing, moving, traveling, reconnecting and leaving. Solo play and the server-key boundary passed. The configured preview runs on port 5187. [Completed local campus multiplayer](history/2026-11-30_13-42-48-187401-orchestrator-completed-local-campus-multiplayer.md).

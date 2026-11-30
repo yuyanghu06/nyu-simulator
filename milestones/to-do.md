@@ -30,6 +30,8 @@
 
 ## Title screen
 
+- [x] Make NYU heavier and verify the heading on desktop and mobile.
+
 - [x] Plan the title changes.
 - [x] Finish the white background, title cleanup, and button fade-in.
 - [x] Fade the white title into the campus after Jump in.

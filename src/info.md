@@ -25,7 +25,8 @@
 - map-ui.js draws the map and lists searchable destinations.
 - style.css, hud.css, responsive.css and dialogs.css style the title, game and dialogs.
 
-The title uses a white background and the supplied torch image. `main.js` shows
+The title gives NYU a bold weight and uses a white background with the supplied
+torch image. `main.js` shows
 loading progress until the campus is ready, then shows the purple Jump in button.
 The button fades in over 350 ms when the player allows motion in their browser.
 Selecting it fades the white title into the player’s campus view over 500 ms
