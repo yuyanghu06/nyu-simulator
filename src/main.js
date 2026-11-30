@@ -27,6 +27,7 @@ import {
 import { createSettingsUI } from "./settings-ui.js";
 import { setCharacterAppearance } from "./characters.js";
 import { bindTouch, updatePlayHUD, updateTagHUD } from "./play-hud.js";
+import { createChessSession } from "./chess-session.js";
 import "./style.css";
 import "./hud.css";
 import "./responsive.css";
@@ -38,12 +39,12 @@ const canvas = $("world");
 const titleScreen = $("title-screen");
 const hud = $("hud");
 const multiplayerStatus = $("multiplayer-status");
-const mapDialog = $("map-dialog");
 const touchControls = matchMedia("(pointer: coarse)");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const settings = loadGameSettings();
 let game = false,
   player,
+  chess,
   scenes,
   parkCrowd,
   parkGrass,
@@ -105,10 +106,12 @@ function updateLighting() {
   campusNight?.setNight(lightsOn);
 }
 function syncActivity() {
-  player?.setActive(!hud.hidden && !document.querySelector("dialog[open]"));
+  player?.setActive(
+    !hud.hidden && !chess?.active && !document.querySelector("dialog[open]"),
+  );
 }
 function openDialog(id) {
-  if ($(id).open) return;
+  if (chess?.active || $(id).open) return;
   $(id).showModal();
   syncActivity();
 }
@@ -300,6 +303,10 @@ window.addEventListener("keydown", (event) => {
     document.querySelector("dialog[open]")
   )
     return;
+  if (chess?.active) {
+    if (event.code === "Escape") chess.leave();
+    return;
+  }
   const key = standardKey(event.code);
   if (actions[key]) act(actions[key], true);
   if (key === "KeyM") openDialog("map-dialog");
@@ -319,6 +326,7 @@ window.addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  chess?.resize();
 });
 function updateHUD() {
   const p = player.position;
@@ -363,6 +371,7 @@ function frame(now) {
     );
     camera.lookAt(-1, 8, 3);
   }
+  chess?.update(now);
   if (scenes) scenes.update(dt, elapsed, player.position);
   encounter?.update(now);
   if (game && route) route.update(player.position, now, elapsed);
@@ -380,7 +389,8 @@ function frame(now) {
     hudTimer = 0;
   }
   atmosphere.animate(elapsed);
-  renderer.render(scene, camera);
+  const viewCamera = chess?.active ? chess.camera : camera;
+  renderer.render(scene, viewCamera);
 }
 requestAnimationFrame(frame);
 try {
@@ -421,10 +431,21 @@ try {
     fountainCenter: world.fountainCenter,
     fountainBasin: world.fountainBasin,
   });
-  encounter = createEncounterHUD({ player, scenes, camera, settings });
   player.avatar.traverse((object) => {
     object.castShadow = false;
   });
+  chess = createChessSession({
+    table: scenes.chess,
+    player,
+    canvas,
+    hud,
+    onActivity(seated) {
+      syncActivity();
+      canvas.focus({ preventScroll: true });
+      if (!seated && !touchControls.matches) player.captureMouse();
+    },
+  });
+  encounter = createEncounterHUD({ player, scenes, camera, settings, chess });
   playerShadow = createPlayerShadow(world.collision);
   scene.add(playerShadow.root);
   renderer.shadowMap.needsUpdate = true;
@@ -443,9 +464,15 @@ try {
       );
       if (!spawn) return toast("No walkable ground near that pin.");
       if (route?.target) route.cancel();
+      const lookAt = new THREE.Vector3().fromArray(place.position);
+      if (place.id === "chess")
+        lookAt.lerp(
+          scenes.chess.root.getWorldPosition(new THREE.Vector3()),
+          0.62,
+        );
       player.teleport(
         spawn,
-        Math.atan2(spawn[0] - place.position[0], spawn[2] - place.position[2]),
+        Math.atan2(spawn[0] - lookAt.x, spawn[2] - lookAt.z),
       );
       resumeFromDialog($("map-dialog"));
       toast(place.name);

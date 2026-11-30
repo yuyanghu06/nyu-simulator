@@ -27,6 +27,8 @@ export function createStreetScenes(
   const stories = new Map();
   const speakers = new Map();
   const textScale = touchControls ? 0.82 : 1;
+  let chess;
+  const chessPosition = new THREE.Vector3();
   function add(
     id,
     name,
@@ -43,9 +45,13 @@ export function createStreetScenes(
     root.position.set(...position);
     scene.add(root);
     const firstCharacter = characters.length;
-    build(root, characters);
-    speakers.set(id, characters[firstCharacter + speakerIndex].userData.face);
-    if (lines) addFloatingText(root, lines, labelHeight, textScale);
+    const props = build(root, characters);
+    const speaker =
+      props?.opponent ?? characters[firstCharacter + speakerIndex];
+    speakers.set(id, speaker.userData.face);
+    const label = lines
+      ? addFloatingText(props?.root ?? root, lines, labelHeight, textScale)
+      : null;
     const point = { id, name, position, description };
     if (facing !== undefined) {
       root.rotation.y = facing;
@@ -56,18 +62,27 @@ export function createStreetScenes(
       ];
     }
     root.updateWorldMatrix(true, true);
+    if (id === "chess") {
+      chess = { root: props.root, board: props.board, label };
+      chess.root.getWorldPosition(chessPosition);
+    }
     // Children built on characters travel with their body collision, while
     // the cart canopy and counter keep their individual heights.
-    for (const part of root.children) {
-      if (!part.isMesh) continue;
-      part.geometry.computeBoundingBox();
-      const bounds = part.geometry.boundingBox
-        .clone()
-        .applyMatrix4(part.matrix);
-      if (bounds.max.y <= 0.08) continue;
-      obstacles.push(
-        boxObstacle(bounds, root.matrixWorld, { source: `Scene: ${id}` }),
-      );
+    const furnitureRoots = id === "chess" ? [root, props.root] : [root];
+    for (const furniture of furnitureRoots) {
+      for (const part of furniture.children) {
+        if (!part.isMesh) continue;
+        part.geometry.computeBoundingBox();
+        const bounds = part.geometry.boundingBox
+          .clone()
+          .applyMatrix4(part.matrix);
+        if (bounds.max.y <= 0.08) continue;
+        obstacles.push(
+          boxObstacle(bounds, furniture.matrixWorld, {
+            source: `Scene: ${id}`,
+          }),
+        );
+      }
     }
     for (const person of characters.slice(firstCharacter)) {
       const bounds = new THREE.Box3().setFromObject(person, true);
@@ -104,12 +119,12 @@ export function createStreetScenes(
     "chess",
     "The Chess Regulars",
     [-78, 0.725, -38.5],
-    "Two unhoused neighbors, one very serious chess game.",
+    "An open stool for a game of park chess.",
     "“I don’t have a place of my own right now. I do have mate in three. Sit down if you want a game.”",
     createChess,
     {
       facing: -1.05,
-      lines: ["CHESS IN THE PARK", "STILL UNDEFEATED", "Pull up a chair."],
+      lines: ["PARK CHESS"],
       labelHeight: 2.13,
     },
   );
@@ -189,10 +204,18 @@ export function createStreetScenes(
   function nearby(position) {
     let result = null;
     for (const point of points) {
-      const distance = Math.hypot(
+      let distance = Math.hypot(
         position.x - point.position[0],
         position.z - point.position[2],
       );
+      if (point.id === "chess")
+        distance = Math.min(
+          distance,
+          Math.hypot(
+            position.x - chessPosition.x,
+            position.z - chessPosition.z,
+          ),
+        );
       if (distance < 5 && (!result || distance < result.distance))
         result = {
           id: point.id,
@@ -204,6 +227,7 @@ export function createStreetScenes(
     return result;
   }
   return {
+    chess,
     characters,
     obstacles,
     points,

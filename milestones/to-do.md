@@ -272,3 +272,13 @@
 - [x] Obtain independent review and save the accepted changes.
 - [x] Replace the brick-colored face beside the West Fourth ramp with black mesh and verify the result.
 - [x] Lower the West Fourth approach and recheck the plaza and building entrances.
+- [ ] Integrate main's playable park chess, verify both features, and push the release.
+
+## In-world chess mini-game
+
+- [x] Review the existing chess scene and compare available chess rules packages.
+- [x] Build the in-world board, empty seat, seated camera, controls, and basic opponent.
+- [x] Independently verify desktop and touch play, rules, and return to walking.
+- [x] Run project checks, resolve review findings, and share browser pictures.
+- [x] Integrate the chess changes with current GitHub main and pass the full combined build.
+- [x] Independently verify and review chess in the combined desktop and touch build.

@@ -2,13 +2,15 @@
 
 - main.js starts the scene, connects controls, and places interaction
   instructions and spoken lines beside the speaker on screen.
+- encounter-hud.js opens park chess from the campus interaction prompt and
+  shows spoken lines for the other encounters.
 - multiplayer.js connects to Supabase after Jump in. It tracks who is in the
   room and sends short updates when a player moves.
 - remote-players.js draws and animates other players using the same faceted
   hoodie, backpack and sneakers as the local player. It uses the shared floating text for
   numbered titles above other players, keeps connected avatars eligible for
   drawing, and frees their title textures when they leave.
-- player.js handles walking, jumping, cycling, swimming and optional traversal.
+- player.js handles walking, jumping, cycling, swimming, sitting at the chess table and optional traversal.
   player-input.js handles remapped keyboard controls and touch input.
   player-camera.js draws five camera views and checks camera clearance.
 - campus-bike.js draws and moves the bicycle. campus-abilities.js handles the
@@ -39,6 +41,10 @@
   speaker in reach. scene-props.js builds the props and draws overhead text
   that faces the camera and has no walking obstacle.
   The Chess Regulars use the paved northwest junction by the paired park lamps.
+- chess-board.js builds the playable table's board and pieces and translates
+  mouse and touch positions to squares. chess-session.js connects the board to
+  chess.js, the seated player, the overhead camera, and the turn display.
+  chess-ai.js considers legal moves and one possible reply for the park opponent.
 - park-crowd-layout.js places park visitors on clear paving. park-crowd.js
   animates the visitors and draws five groups of shared shapes with moving foot shadows. park-crowd-poses.js
   defines walking, social gestures, and motion for the park's performers and

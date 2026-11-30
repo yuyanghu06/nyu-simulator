@@ -63,6 +63,64 @@
 #encounter-remaining {
   visibility: hidden;
 }
+#hud[data-chess] > :not(#chess-controls) {
+  display: none;
+}
+#chess-controls {
+  position: absolute;
+  inset: clamp(12px, 3vw, 28px) clamp(12px, 3vw, 28px) auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  color: #fffaf0;
+  pointer-events: none;
+}
+.chess-readout {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #242520e8;
+}
+#chess-status,
+#chess-hint {
+  margin: 0;
+}
+#chess-status {
+  font-size: 16px;
+  font-weight: 700;
+}
+#chess-hint {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #f2edd8;
+}
+#chess-controls button {
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #f8f1dc;
+  color: #27271d;
+  pointer-events: auto;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#chess-stand kbd {
+  margin-left: 5px;
+  color: #575347;
+  font-size: 11px;
+}
+#chess-promotion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+@media (pointer: coarse) {
+  #chess-stand kbd {
+    display: none;
+  }
+}
 #toast {
   position: absolute;
   left: 50%;

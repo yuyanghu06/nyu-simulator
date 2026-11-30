@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createCharacter, poseSeated } from "./characters.js";
+import { CHESS_SEAT_Z, createChessBoard } from "./chess-board.js";
 
 const palette = new Map();
 function mat(color) {
@@ -130,9 +131,14 @@ function createCafe(root, characters, { color = "#8ba979" } = {}) {
   characters.push(customer);
 }
 
-function createChess(root, characters) {
+function chessFurniture(root) {
   cylinder(root, 0.16, 0.82, "#777b71", 0, 0.41, 0);
   box(root, 1.25, 0.13, 1.25, "#c7c2ad", 0, 0.91, 0);
+  for (const z of [-CHESS_SEAT_Z, CHESS_SEAT_Z]) stool(root, 0, z);
+}
+
+function createChess(root, characters) {
+  chessFurniture(root);
   const square = 0.13;
   for (let x = 0; x < 8; x++)
     for (let z = 0; z < 8; z++) {
@@ -173,20 +179,14 @@ function createChess(root, characters) {
         );
       }
     }
-  for (const z of [-1, 1]) stool(root, 0, z);
-  const a = character(
-    root,
-    {
-      shirt: "#767057",
-      hair: "#a4a09a",
-      pants: "#484b47",
-      hat: "beanie",
-      hairStyle: "crop",
-    },
-    0,
-    -1,
-    0,
-  );
+  const host = {
+    shirt: "#767057",
+    hair: "#a4a09a",
+    pants: "#484b47",
+    hat: "beanie",
+    hairStyle: "crop",
+  };
+  const a = character(root, host, 0, -CHESS_SEAT_Z);
   const b = character(
     root,
     {
@@ -197,15 +197,23 @@ function createChess(root, characters) {
       outfit: "sweater",
     },
     0,
-    1,
+    CHESS_SEAT_Z,
     Math.PI,
   );
-  poseSeated(a);
-  poseSeated(b);
-  a.userData.activity = "chess";
-  b.userData.activity = "chess";
-  characters.push(a, b);
   box(root, 0.7, 0.6, 0.45, "#635e53", -1.9, 0.3, -0.6);
+
+  const table = new THREE.Group();
+  table.name = "Play chess table";
+  table.position.x = 2.65;
+  root.add(table);
+  chessFurniture(table);
+  const opponent = character(table, host, 0, -CHESS_SEAT_Z);
+  for (const person of [a, b, opponent]) {
+    poseSeated(person);
+    person.userData.activity = "chess";
+    characters.push(person);
+  }
+  return { root: table, board: createChessBoard(table), opponent };
 }
 
 function createPerformers(root, characters) {

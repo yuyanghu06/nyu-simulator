@@ -267,6 +267,36 @@ test("pause stops movement immediately and resuming does not reuse held inputs",
   );
 });
 
+test("repeated chess seating restores the walking rig and the approach position", () => {
+  const { player, advance } = makePlayer();
+  const approach = player.position.toArray();
+  const yaw = player.yaw;
+  const leg = player.avatar.userData.leftLeg;
+  const [thigh, shoe] = leg.children;
+  const shoePosition = shoe.position.clone();
+
+  for (let match = 0; match < 2; match++) {
+    player.setActive(false);
+    player.sit([23, 0.76, -22], 0.4);
+    advance(0.5);
+    assert.deepEqual(player.position.toArray(), [23, 0.76, -22]);
+    assert.equal(leg.rotation.x, -1.4);
+    assert.equal(shoe.parent.parent, leg);
+
+    player.stand();
+    assert.deepEqual(player.position.toArray(), approach);
+    assert.equal(player.yaw, yaw);
+    assert.deepEqual(leg.children, [thigh, shoe]);
+    assert.equal(thigh.scale.y, 1);
+    assert.ok(shoe.position.equals(shoePosition));
+  }
+
+  player.setActive(true);
+  player.input("KeyW", true);
+  advance(0.5);
+  assert.ok(player.position.z < approach[2] - 1);
+});
+
 test("captured mouse turns the view without a held button and unlock clears movement", () => {
   const { player, canvas, document, advance } = makePlayer();
   canvas.dispatchEvent(

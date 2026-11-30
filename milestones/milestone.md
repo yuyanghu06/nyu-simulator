@@ -27,6 +27,12 @@ canopy, mesh, planters, stairs and railings meet the revised grade. The
 final Chrome comparison and seven walking routes passed. Both map arrivals,
 the campus race, 66 tests and the production build passed as well.
 
+The user requested a push to GitHub. The release branch combines the plaza
+and campus art work with the park chess version already on GitHub main.
+The combined build passed independent Chrome checks for chess, restored
+walking, the Stern map arrival and the Pigeon Man. All 69 tests and the
+production build passed. Independent review accepted the release.
+
 [Scope](gould-plaza-renovation/info.md)
 [Scoped the Gould Plaza renovation](history/2026-11-30_16-14-37-814445-orchestrator-scoped-the-plaza-renovation.md)
 [Checked the four plaza photos](history/2026-11-30_16-18-05-309004-researcher-checked-the-four-plaza-photos.md)
@@ -50,6 +56,10 @@ the campus race, 66 tests and the production build passed as well.
 [Checked the lower ramp and door approaches](history/2026-11-30_16-46-34-175165-tester-checked-the-lowered-ramp-and-doors.md)
 [Accepted the lower West Fourth slope](history/2026-11-30_16-47-03-593636-evaluator-accepted-the-lower-west-fourth-slope.md)
 [Delivered the lower West Fourth slope](history/2026-11-30_16-47-03-627316-orchestrator-delivered-the-lower-west-fourth-slope.md)
+[Planned the release with current GitHub main](history/2026-11-30_16-51-39-424984-planner-planned-the-release-with-current-main.md)
+[Integrated park chess with the local update](history/2026-11-30_16-51-39-457703-orchestrator-integrated-park-chess-for-the-push.md)
+[Verified the combined chess and plaza build](history/2026-11-30_16-52-55-541113-tester-verified-the-combined-chess-and-plaza-build.md)
+[Accepted the combined release to main](history/2026-11-30_16-53-32-541709-evaluator-accepted-the-combined-release-to-main.md)
 
 ---
 
@@ -87,6 +97,27 @@ camera repairs. The local production preview runs on port 5299.
 [Verified the final game and minimap](history/2026-11-30_15-09-02-943555-tester-verified-the-final-game-and-map.md)
 [Accepted the visual and campus play update](history/2026-11-30_15-09-02-990724-evaluator-accepted-the-visual-and-play-update.md)
 [Delivered the local campus overhaul](history/2026-11-30_15-09-03-036140-orchestrator-delivered-the-local-overhaul.md)
+
+---
+
+# In-world chess mini-game
+
+The original two chess regulars stay seated at their existing northwest plaza table.
+A third regular offers a game at an adjacent table. The player takes that table’s
+empty stool and plays White against a basic local opponent.
+The camera looks straight down at the real board. Standing returns to campus play.
+
+Complete locally. Desktop and 390 px touch checks passed for arrival, seating,
+legal play, opponent replies, checkmate, and return to walking. Focused desktop
+Chrome confirmed mouse capture pauses during chess and returns after standing.
+Formatting, all 61 tests and the production build passed. Independent review accepted the result.
+
+[Scope](chess-mini-game/info.md) · [Research](history/2026-11-30_14-46-40-858625-researcher-compared-chess-rules-and-browser-ai.md) · [Plan](history/2026-11-30_14-46-40-859934-planner-scoped-seated-chess-play.md) · [Second-table plan](history/2026-11-30_14-51-21-172242-planner-kept-the-original-chess-table.md) · [Implementation](history/2026-11-30_14-52-37-880310-coder-built-seated-park-chess.md) · [Chrome verification](history/2026-11-30_14-56-13-399143-tester-verified-the-seated-chess-flow.md) · [Independent review](history/2026-11-30_14-56-13-399143-evaluator-accepted-seated-park-chess.md) · [Final checks](history/2026-11-30_14-57-06-695807-orchestrator-completed-park-chess.md) · [Focused desktop retest](history/2026-11-30_14-57-47-006201-tester-confirmed-chess-exit-and-checkmate.md)
+
+
+The release checkout also passed all 63 tests and the build on the current GitHub
+main with the public art and weather changes. Independent Chrome desktop and
+touch play passed again. [Release integration](history/2026-11-30_15-01-52-576769-orchestrator-integrated-chess-with-latest-main.md) · [Release review](history/2026-11-30_15-02-27-805947-evaluator-accepted-combined-chess-release.md)
 
 ---
 

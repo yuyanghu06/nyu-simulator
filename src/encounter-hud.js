@@ -3,7 +3,13 @@ import { keyLabel } from "./game-settings.js";
 
 const $ = (id) => document.getElementById(id);
 
-export function createEncounterHUD({ player, scenes, camera, settings }) {
+export function createEncounterHUD({
+  player,
+  scenes,
+  camera,
+  settings,
+  chess,
+}) {
   const hud = $("hud");
   const encounterText = $("encounter-text");
   const encounterCopy = $("encounter-copy");
@@ -16,9 +22,16 @@ export function createEncounterHUD({ player, scenes, camera, settings }) {
   let speech;
 
   function interact() {
-    if (document.querySelector("dialog[open]")) return;
+    if (chess.active || document.querySelector("dialog[open]")) return;
     const nearby = scenes.nearby(player.position);
     if (!nearby || speech?.id === nearby.id) return;
+    if (nearby.id === "chess") {
+      speech = undefined;
+      encounterText.hidden = true;
+      $("toast").hidden = true;
+      chess.start();
+      return;
+    }
     const result = scenes.interact(player.position);
     if (!result) return;
     const startedAt = performance.now();
@@ -32,7 +45,7 @@ export function createEncounterHUD({ player, scenes, camera, settings }) {
     };
   }
   function updateEncounterText(now) {
-    if (hud.hidden) return;
+    if (hud.hidden || chess.active) return;
     const nearby = scenes.nearby(player.position);
     if (speech && (speech.id !== nearby?.id || now >= speech.endsAt))
       speech = undefined;
@@ -62,7 +75,11 @@ export function createEncounterHUD({ player, scenes, camera, settings }) {
     const instruction = touchControls.matches
       ? "Tap Talk to"
       : `Press ${keyLabel(settings.bindings.KeyE)} to`;
-    const action = nearby.id === "pigeons" ? "call the pigeons" : "say hello";
+    const action =
+      {
+        chess: "play chess",
+        pigeons: "call the pigeons",
+      }[nearby.id] ?? "say hello";
     const text = speech?.text ?? `${instruction} ${action}`;
     const length = speech?.typingInterval
       ? 1 +

@@ -1,5 +1,9 @@
 import * as THREE from "three";
-import { createCampusAvatar, setCharacterShirt } from "./characters.js";
+import {
+  createCampusAvatar,
+  poseSeated,
+  setCharacterShirt,
+} from "./characters.js";
 import { createPlayerInput } from "./player-input.js";
 import { createPlayerAnimation } from "./player-animation.js";
 import { createPlayerCamera } from "./player-camera.js";
@@ -67,6 +71,7 @@ export function createPlayer(
   const bikeSpot = new THREE.Vector3();
   avatar.position.copy(position);
   let active = false;
+  let seat;
   let yaw = 0;
   let facing = Math.PI;
   let velocityY = 0;
@@ -395,7 +400,7 @@ export function createPlayer(
     getPose() {
       return {
         x: position.x,
-        y: mode === "walk" ? avatar.position.y : position.y,
+        y: mode === "walk" && !seat ? avatar.position.y : position.y,
         z: position.z,
         facing: avatar.rotation.y,
         speed: movementSpeed,
@@ -416,7 +421,23 @@ export function createPlayer(
     input: controls.input,
     setAnalog: controls.setAnalog,
     teleport,
+    sit(p, angle) {
+      if (seat) return;
+      const arrival = position.toArray();
+      const arrivalYaw = yaw;
+      teleport(p, angle);
+      avatar.visible = true;
+      const restorePose = poseSeated(avatar);
+      seat = { arrival, arrivalYaw, restorePose };
+    },
+    stand() {
+      if (!seat) return;
+      seat.restorePose();
+      teleport(seat.arrival, seat.arrivalYaw);
+      seat = undefined;
+    },
     update(dt, time) {
+      if (seat) return;
       const oldX = position.x;
       const oldZ = position.z;
       if (active) {

@@ -91,3 +91,7 @@
 
 - November 30, 2026. The user asked to make the West Fourth slope lower.
   Lower the ramp and frontage, then tie the courtyard back into the doors.
+
+- User requested in-world chess from directly over the board, with the player
+  sitting in the empty seat and a basic AI opponent. Keep the two original
+  regulars seated together and duplicate a third regular at the playable table.

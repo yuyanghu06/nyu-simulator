@@ -317,27 +317,50 @@ export function setCharacterAppearance(character, value) {
 }
 
 export function poseSeated(character) {
+  const { leftLeg, rightLeg, leftArm, rightArm } = character.userData;
+  const standingY = character.position.y;
+  const leftArmAngle = leftArm.rotation.x;
+  const rightArmAngle = rightArm.rotation.x;
   character.position.y -= 0.18;
-  for (const name of ["leftLeg", "rightLeg"]) {
-    const leg = character.userData[name];
+  const resetLegs = [leftLeg, rightLeg].map((leg) => {
     const [thigh, shoe] = leg.children;
-    thigh.scale.y = 0.34 / 0.62;
+    const thighY = thigh.position.y;
+    const thighScale = thigh.scale.y;
+    const shoePosition = shoe.position.clone();
+    const legAngle = leg.rotation.x;
+    thigh.scale.y *= 0.34 / 0.62;
     thigh.position.y = -0.17;
     leg.rotation.x = -1.4;
     const knee = new THREE.Group();
     knee.position.y = -0.34;
     knee.rotation.x = 1.4;
-    addCharacterPart(
+    const shin = addCharacterPart(
       knee,
       "limb",
       [0.174, 0.39, 0.183],
       [0, -0.195, 0],
       thigh.material.color.getStyle(),
     );
+    shin.castShadow = thigh.castShadow;
     shoe.position.set(0, -0.43, 0.055);
     knee.add(shoe);
     leg.add(knee);
-  }
-  character.userData.leftArm.rotation.x = -0.6;
-  character.userData.rightArm.rotation.x = -0.6;
+    return () => {
+      leg.remove(knee);
+      leg.add(shoe);
+      shoe.position.copy(shoePosition);
+      thigh.position.y = thighY;
+      thigh.scale.y = thighScale;
+      leg.rotation.x = legAngle;
+      shin.geometry.dispose();
+    };
+  });
+  leftArm.rotation.x = -0.6;
+  rightArm.rotation.x = -0.6;
+  return () => {
+    for (const reset of resetLegs) reset();
+    character.position.y = standingY;
+    leftArm.rotation.x = leftArmAngle;
+    rightArm.rotation.x = rightArmAngle;
+  };
 }

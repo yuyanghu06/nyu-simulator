@@ -22,6 +22,11 @@ It does not render WebGL and cannot establish visual quality. Actual Chrome chec
 and screenshot evidence are recorded in `docs/verification.md`.
 
 `player-motion.test.js` checks player motion and input with isolated DOM/collision fixtures. Browser checks establish visible animation quality and native mouse capture.
+It also checks that sitting twice and then standing restores the avatar’s walking
+pose and the position from which the player approached the table.
+
+`chess-ai.test.js` checks that the park opponent proposes a legal move without
+changing the board or move history, takes immediate mate, and stops at game end.
 
 `neighborhood.test.js` loads the actual campus and checks fitted glazing, modeled
 doors against the wall mesh, same-grade open sidewalk approaches (including

@@ -55,6 +55,10 @@ New York sunrise, sunset and sun direction are calculated locally using
 [SunCalc 2.1.4](https://github.com/mourner/suncalc/tree/v2.1.4), distributed
 under the [BSD 2-Clause license](https://github.com/mourner/suncalc/blob/v2.1.4/LICENSE).
 
+Park chess uses original modeled pieces and the existing table and character
+designs. [Chess.js 1.4.0](https://github.com/jhlywa/chess.js/tree/v1.4.0) provides
+the rules under its [BSD 2-Clause license](../public/chess-js-license.txt).
+
 ## Loader behavior
 
 The loader applies the existing Bobst transform, constructs the replacement arch at its
