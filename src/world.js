@@ -27,7 +27,14 @@ import {
 } from "./landmarks/courant-stern.js";
 import { freezeStaticSubtree } from "./landmarks/map-resources.js";
 import { createCollision } from "./collision.js";
-import { enhanceParkFoliage, createLeafCanopies } from "./foliage.js";
+import { enhanceParkFoliage, createBlockCanopies } from "./foliage.js";
+import { buildContextFacades } from "./architecture/context-facades.js";
+import { enhanceNyuFacade } from "./architecture/nyu-facades.js";
+import { buildCampusEntries } from "./architecture/campus-entries.js";
+import {
+  colorMappedWalls,
+  getFacadeProfile,
+} from "./architecture/facade-profiles.js";
 
 export const CAMPUS_BOUNDS = { minX: -290, maxX: 330, minZ: -190, maxZ: 365 };
 const url = (name) => `/campus/${name}`;
@@ -185,8 +192,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
   const campus = new THREE.Group();
   campus.name = "Washington Square campus";
   scene.add(campus);
-  const reports = {};
-  function add(id, root, isGround = false) {
+  const reports = { contextFacades: {}, nyuFacades: {} };
+  const contextTiles = [];
+  function add(id, root, isGround = false, castShadow = true) {
     root.name = id;
     root.userData.landmark = id;
     if (isGround)
@@ -196,7 +204,7 @@ export async function loadCampus(scene, onProgress = () => {}) {
     root.traverse((m) => {
       if (m.isMesh) {
         m.receiveShadow = true;
-        m.castShadow = true;
+        m.castShadow = castShadow;
       }
     });
     freezeStaticSubtree(root, { keepRootDynamic: false });
@@ -243,8 +251,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
         reports.global = removeGlobalCenterGeometry(root);
       }
       clip(root);
-      // Preserve the source tile vertex colors; color-stripping compaction is
-      // intentionally omitted for this material.
+      const styleAt = getFacadeProfile(task.id);
+      const colorMatches = colorMappedWalls(root, styleAt);
+      contextTiles.push({ id: task.id, root, styleAt, colorMatches });
     } else if (task.id === "bobst-library") {
       const placement = placements.bobstLibrary,
         container = new THREE.Group();
@@ -260,15 +269,24 @@ export async function loadCampus(scene, onProgress = () => {}) {
       await enhanceSternAsync(root);
     else if (task.id === "streets-parks" || task.id === "park-vegetation")
       clip(root);
+    if (task.id === "bobst-library" || task.id === "lipton-hall") {
+      enhanceNyuFacade(root, task.id);
+      reports.nyuFacades[task.id] = root.userData.nyuFacade;
+    }
     if (task.id === "washington-square-trees") {
       const foliage = enhanceParkFoliage(root);
       reports.foliage = foliage.userData;
-      add("leafy-canopies", foliage);
+      add("park-block-canopies", foliage);
     }
     if (task.id === "park-vegetation") {
       const foliage = enhanceParkFoliage(root, { merged: true });
       reports.supplementalFoliage = foliage.userData;
-      add("leafy-supplemental-canopies", foliage);
+      add("supplemental-block-canopies", foliage);
+    }
+    if (task.id === "courant-garden") {
+      const foliage = enhanceParkFoliage(root);
+      reports.courantFoliage = foliage.userData;
+      add("courant-block-canopies", foliage);
     }
     add(task.id, root, task.id === "streets-parks");
     loaded++;
@@ -277,9 +295,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
   for (let i = 0; i < jobs.length; i += 4)
     await Promise.all(jobs.slice(i, i + 4).map(job));
   const plaza = createGouldPlaza();
-  const plazaFoliage = createLeafCanopies(plaza.userData.planting.crowns);
+  const plazaFoliage = createBlockCanopies(plaza.userData.planting.crowns);
   reports.plazaFoliage = plazaFoliage.userData;
-  add("leafy-plaza-canopies", plazaFoliage);
+  add("plaza-block-canopies", plazaFoliage);
   add("gould-plaza", plaza, true);
   campus.updateMatrixWorld(true);
   // Fountain basin and the two arch piers have walk-around collision. The arch
@@ -309,6 +327,22 @@ export async function loadCampus(scene, onProgress = () => {}) {
       d.clone().lerp(c, lo).toArray(),
     ]);
   const collision = createCollision(footprints, groundMeshes, CAMPUS_BOUNDS);
+  for (const { id, root, styleAt, colorMatches } of contextTiles) {
+    const detail = buildContextFacades(root, {
+      bounds: CAMPUS_BOUNDS,
+      styleAt,
+      sampleGround: collision.sampleGround,
+    });
+    reports.contextFacades[id] = {
+      ...detail.userData.facades,
+      profileIds: detail.userData.facadeProfileIds,
+      colorMatches,
+    };
+    add(`facades-${id}`, detail, false, false);
+  }
+  const entries = buildCampusEntries(contextTiles, collision.sampleGround);
+  reports.campusEntries = entries.userData.identified;
+  add("campus-entry-plaques", entries, false, false);
   const landmarks = places.map(([id, name, position, spawn, description]) => ({
     id,
     name,

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 // Original tree locations and trunks come from the NYU map. Only the simplified
-// crown meshes are exchanged for clusters of individual, cutout leaves.
+// crown meshes are exchanged for stepped groups of solid foliage blocks.
 function random(seed) {
   let n = seed;
   return () => {
@@ -9,64 +9,6 @@ function random(seed) {
     n ^= n + Math.imul(n ^ (n >>> 7), 61 | n);
     return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-function leafTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  const rand = random(1979);
-  ctx.lineCap = "round";
-  // Branchlets are drawn first so they stay visible between small leaf groups.
-  for (let twig = 0; twig < 24; twig++) {
-    const angle = rand() * Math.PI * 2;
-    const reach = 110 + rand() * 125;
-    const x = 256 + Math.cos(angle) * reach;
-    const y = 256 + Math.sin(angle) * reach;
-    ctx.strokeStyle = "#6f7650";
-    ctx.lineWidth = 1.8 + rand();
-    ctx.beginPath();
-    ctx.moveTo(256, 280);
-    ctx.quadraticCurveTo((x + 256) / 2, y + 24, x, y);
-    ctx.stroke();
-    for (let leaf = 0; leaf < 40; leaf++) {
-      const along = 0.15 + rand() * 0.9;
-      const spread = 10 + (1 - along) * 32;
-      const lx = 256 + (x - 256) * along + (rand() - 0.5) * spread * 2;
-      const ly = 280 + (y - 280) * along + (rand() - 0.5) * spread * 2;
-      const length = 9 + rand() * 13;
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(angle + (rand() - 0.5) * 2.8);
-      const tone = 112 + Math.floor(rand() * 65);
-      ctx.fillStyle = `rgb(${tone - 13},${tone + 24},${Math.floor(tone * 0.55)})`;
-      // Pointed leaves, rather than circles, keep a leafy edge on every card.
-      ctx.beginPath();
-      ctx.moveTo(-length, 0);
-      ctx.bezierCurveTo(
-        -length * 0.35,
-        -length * 0.56,
-        length * 0.5,
-        -length * 0.45,
-        length,
-        0,
-      );
-      ctx.bezierCurveTo(
-        length * 0.42,
-        length * 0.5,
-        -length * 0.4,
-        length * 0.42,
-        -length,
-        0,
-      );
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
 }
 
 export function enhanceParkFoliage(treeRoot, { merged = false } = {}) {
@@ -118,92 +60,84 @@ export function enhanceParkFoliage(treeRoot, { merged = false } = {}) {
     mesh.visible = false;
     mesh.castShadow = false;
   });
-  return createLeafCanopies(crowns, { mature: !merged });
+  return createBlockCanopies(crowns);
 }
 
-// Explicit crown positions also let small courtyard trees share the same leaf
-// treatment without enlarging them to the mature park-tree dimensions.
-export function createLeafCanopies(crowns, { mature = false } = {}) {
-  const cardsPerCrown = 128;
-  const texture = leafTexture();
-  const material = new THREE.MeshStandardMaterial({
-    map: texture,
-    alphaTest: 0.45,
-    side: THREE.DoubleSide,
-    roughness: 1,
-    metalness: 0,
-  });
-  const leaves = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(1, 1),
-    material,
-    crowns.length * cardsPerCrown,
+// Lower lobes and an offset top break up the outline while each tree remains
+// a small group of blocks. Dimensions are fractions of the original crown.
+const lobes = [
+  [0, -0.05, 0, 0.61, 0.6, 0.62],
+  [-0.28, -0.08, -0.1, 0.38, 0.44, 0.5],
+  [0.26, -0.1, 0.11, 0.4, 0.46, 0.43],
+  [0.13, -0.1, -0.29, 0.47, 0.4, 0.38],
+  [-0.14, -0.02, 0.27, 0.49, 0.44, 0.42],
+  [-0.17, 0.27, -0.16, 0.42, 0.37, 0.43],
+  [0.16, 0.28, 0.13, 0.44, 0.39, 0.43],
+  [0.05, 0.4, -0.04, 0.36, 0.2, 0.38],
+  [-0.17, -0.29, 0.11, 0.43, 0.32, 0.37],
+  [0.19, 0.12, -0.2, 0.37, 0.4, 0.41],
+  [-0.23, 0.11, 0.18, 0.42, 0.4, 0.43],
+];
+
+const greens = ["#617849", "#6c8544", "#50683c", "#7e8b48", "#779351"];
+
+export function createBlockCanopies(crowns) {
+  const blocks = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ roughness: 0.92 }),
+    crowns.length * lobes.length,
   );
-  leaves.name = "Layered broadleaf canopies";
-  leaves.castShadow = true;
-  leaves.receiveShadow = true;
-  leaves.customDepthMaterial = new THREE.MeshDepthMaterial({
-    depthPacking: THREE.RGBADepthPacking,
-    map: texture,
-    alphaTest: 0.45,
-    side: THREE.DoubleSide,
-  });
+  blocks.name = "Stepped block canopies";
+  blocks.castShadow = true;
+  blocks.receiveShadow = true;
   const dummy = new THREE.Object3D();
-  const palette = ["#efffdf", "#d4efb5", "#d9eab9", "#c3dca4", "#f3edc7"].map(
-    (c) => new THREE.Color(c),
-  );
+  const palette = greens.map((color) => new THREE.Color(color));
+  const tint = new THREE.Color();
   let index = 0;
-  for (let tree = 0; tree < crowns.length; tree++) {
-    const entry = crowns[tree];
+  for (const entry of crowns) {
     const center = entry.center.isVector3
       ? entry.center
       : new THREE.Vector3().fromArray(entry.center);
     const size = entry.size.isVector3
       ? entry.size
       : new THREE.Vector3().fromArray(entry.size);
-    const rand = random(tree * 479 + 1731);
-    // Mature original park crowns retain their natural dimensions, while the
-    // smaller supplemental trees keep their own existing proportions.
-    const crownWidth = mature
-      ? Math.max(8, Math.min(13, size.x * 1.06))
-      : size.x;
-    const crownDepth = mature
-      ? Math.max(8, Math.min(13, size.z * 1.06))
-      : size.z;
-    for (let i = 0; i < cardsPerCrown; i++) {
-      // A full crown with many overlapping leaf clusters, edge gaps and an
-      // uneven silhouette. Three-dimensional cards remain leafy from the ground.
-      const theta = i * 2.399963 + rand() * 0.9;
-      const v = 1 - (2 * (i + 0.5)) / cardsPerCrown;
-      const horizontal = Math.sqrt(1 - v * v);
-      const radial = 0.52 + rand() * 0.35;
+    const seed = Math.round(center.x * 387 + center.z * 541 + 21317);
+    const rand = random(seed);
+    const treeShade = palette[Math.floor(rand() * palette.length)];
+    const heading = -0.55 + (rand() - 0.5) * 0.8;
+    const cosine = Math.cos(heading);
+    const sine = Math.sin(heading);
+    const mirror = rand() < 0.5 ? -1 : 1;
+    for (const [x, y, z, width, height, depth] of lobes) {
+      const offsetX = x * size.x * mirror;
+      const offsetZ = z * size.z;
       dummy.position.set(
-        center.x + Math.cos(theta) * horizontal * crownWidth * radial * 0.5,
-        center.y + v * size.y * 0.42 + (rand() - 0.5) * 0.6,
-        center.z + Math.sin(theta) * horizontal * crownDepth * radial * 0.5,
+        center.x + offsetX * cosine + offsetZ * sine,
+        center.y + y * size.y,
+        center.z - offsetX * sine + offsetZ * cosine,
       );
-      dummy.rotation.set(
-        (rand() - 0.5) * 1.1,
-        -theta + Math.PI / 2,
-        (rand() - 0.5) * 1.1,
+      dummy.rotation.y = heading;
+      const spread = 0.87 + rand() * 0.16;
+      dummy.scale.set(
+        width * size.x * spread,
+        height * size.y * spread,
+        depth * size.z * spread,
       );
-      const span = Math.min(crownWidth, crownDepth) * (0.48 + rand() * 0.24);
-      dummy.scale.set(span * (0.85 + rand() * 0.35), span, 1);
       dummy.updateMatrix();
-      leaves.setMatrixAt(index, dummy.matrix);
-      leaves.setColorAt(index, palette[Math.floor(rand() * palette.length)]);
+      blocks.setMatrixAt(index, dummy.matrix);
+      const shade = 0.85 + rand() * 0.15 + (y + 0.29) * 0.22;
+      blocks.setColorAt(index, tint.copy(treeShade).multiplyScalar(shade));
       index++;
     }
   }
-  leaves.instanceMatrix.needsUpdate = true;
-  if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
-  leaves.computeBoundingBox();
-  leaves.computeBoundingSphere();
+  blocks.computeBoundingBox();
+  blocks.computeBoundingSphere();
   const root = new THREE.Group();
-  root.name = "Leafy Washington Square trees";
-  root.add(leaves);
+  root.name = "Block-style tree crowns";
+  root.add(blocks);
   root.userData = {
     treeCount: crowns.length,
-    leafCards: index,
+    canopyBlocks: index,
     foliageDrawCalls: 1,
   };
   return root;

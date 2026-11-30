@@ -74,6 +74,178 @@ function advance(player, seconds, time = 0) {
   for (let i = 0; i < seconds * 60; i++) player.update(1 / 60, time + i / 60);
 }
 
+test("all retained city tiles have windows fitted directly on mapped walls", async () => {
+  const tiles = JSON.parse(
+    await readFile(new URL("../public/campus/tiles.json", import.meta.url)),
+  );
+  for (const { file } of tiles) {
+    const walls = world.root.getObjectByName(file).getObjectByName("wall");
+    const report = world.reports.contextFacades[file];
+    if (!walls.geometry.index.count) continue;
+    const details = world.root.getObjectByName(`facades-${file}`);
+    const windows = details.getObjectByName("Windows, entries and cornices");
+    assert.ok(report.surfaces > 0 && report.windows > 0 && windows, file);
+    const mapped = new THREE.Box3()
+      .setFromObject(walls, true)
+      .expandByScalar(0.2);
+    const fitted = new THREE.Box3().setFromObject(details, true);
+    assert.ok(mapped.containsBox(fitted), `${file} detail escaped the walls`);
+
+    const { position, normal } = windows.geometry.attributes;
+    const { index } = windows.geometry;
+    for (const percentile of [0.2, 0.5, 0.8]) {
+      const triangle = 3 * Math.floor((index.count / 3 - 1) * percentile);
+      const vertex = index.getX(triangle);
+      const point = new THREE.Vector3()
+        .fromBufferAttribute(position, vertex)
+        .add(
+          new THREE.Vector3().fromBufferAttribute(
+            position,
+            index.getX(triangle + 1),
+          ),
+        )
+        .add(
+          new THREE.Vector3().fromBufferAttribute(
+            position,
+            index.getX(triangle + 2),
+          ),
+        )
+        .divideScalar(3);
+      const outward = new THREE.Vector3().fromBufferAttribute(normal, vertex);
+      const ray = new THREE.Raycaster(
+        point.addScaledVector(outward, 0.06),
+        outward.negate(),
+        0,
+        0.22,
+      );
+      assert.ok(
+        ray.intersectObject(walls).length,
+        `${file} has detached detail`,
+      );
+    }
+  }
+});
+
+test("rendered street doors sit near real sidewalk height", () => {
+  let inspected = 0;
+  for (const [file, report] of Object.entries(world.reports.contextFacades)) {
+    if (!report.entries) continue;
+    const glazing = world.root
+      .getObjectByName(`facades-${file}`)
+      .getObjectByName("Windows, entries and cornices");
+    const { position, normal, uv } = glazing.geometry.attributes;
+    const { width, height } = glazing.material.map.image;
+    const left = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    const front = new THREE.Vector3();
+    const sample = new THREE.Vector3();
+    let doors = 0;
+    for (let i = 0; i < position.count; i += 4) {
+      // The atlas uses dedicated campus and arched door art. The commercial
+      // slot also paints wider shop windows, so only count the narrow quads.
+      const slot = Math.floor((uv.getX(i) * width) / height);
+      if (slot !== 7 && slot !== 8 && slot !== 15) continue;
+      left.fromBufferAttribute(position, i);
+      right.fromBufferAttribute(position, i + 1);
+      if (slot === 7 && left.distanceTo(right) > 1.45) continue;
+      const bottom = left.lerp(right, 0.5);
+      front.fromBufferAttribute(normal, i);
+      let nearSidewalk = false;
+      for (let distance = 0.25; distance <= 3.5; distance += 0.25) {
+        sample.copy(bottom).addScaledVector(front, distance);
+        const hit = world.collision.sampleGround(sample.x, sample.z);
+        if (
+          hit &&
+          /walk|paving/i.test(hit.name) &&
+          Math.abs(bottom.y - hit.y) < 0.65
+        ) {
+          nearSidewalk = true;
+          break;
+        }
+      }
+      assert.ok(
+        nearSidewalk,
+        `${file} door at ${bottom.toArray()} is above its sidewalk`,
+      );
+      doors++;
+    }
+    assert.equal(doors, report.entries, `${file} rendered door count`);
+    inspected += doors;
+  }
+  assert.ok(inspected > 20, "Street frontages should still have visible doors");
+});
+
+test("Bobst and Lipton detail stays with each building and campus plaques are reachable", () => {
+  for (const id of ["bobst-library", "lipton-hall"]) {
+    const building = world.root.getObjectByName(id);
+    const trim = building.getObjectByName(`${id} fitted facade detail`);
+    const sourceBounds = new THREE.Box3();
+    for (const child of building.children)
+      if (child !== trim) sourceBounds.expandByObject(child, true);
+    const detailBounds = new THREE.Box3().setFromObject(trim, true);
+    const { windows, entryBays } = world.reports.nyuFacades[id];
+    assert.ok(windows > 100 && entryBays > 0, `${id} lost its street detail`);
+    sourceBounds.min.y = Math.min(sourceBounds.min.y, 0);
+    assert.ok(
+      sourceBounds.expandByScalar(0.5).containsBox(detailBounds),
+      `${id} trim extends past its mapped building`,
+    );
+    assert.ok(detailBounds.min.y < 0.5, `${id} street trim is floating`);
+  }
+
+  const markers = world.root.getObjectByName("campus-entry-plaques")
+    .children[0];
+  const { position, normal } = markers.geometry.attributes;
+  const names = world.reports.campusEntries;
+  assert.ok(
+    names.includes("Vanderbilt Hall") && names.includes("Goddard Hall"),
+  );
+  assert.equal(position.count, names.length * 4);
+  for (const [i, name] of names.entries()) {
+    const corner = new THREE.Vector3().fromBufferAttribute(position, i * 4);
+    const outward = new THREE.Vector3().fromBufferAttribute(normal, i * 4);
+    const approach = [1, 1.6, 2.3, 3.4].some((distance) => {
+      const { x, z } = corner.clone().addScaledVector(outward, distance);
+      const ground = world.collision.sampleGround(x, z);
+      return (
+        ground &&
+        Math.abs(corner.y - ground.y - 2.65) < 0.65 &&
+        !world.collision.isBlocked(x, z, 0.42)
+      );
+    });
+    assert.ok(approach, `${name} plaque has no walkable approach`);
+  }
+});
+
+test("park, plaza and garden canopies are solid blocks at their mapped locations", () => {
+  const patches = [
+    ["park-block-canopies", "foliage", "washington-square-trees"],
+    ["supplemental-block-canopies", "supplementalFoliage", "park-vegetation"],
+    ["courant-block-canopies", "courantFoliage", "courant-garden"],
+    ["plaza-block-canopies", "plazaFoliage", "gould-plaza"],
+  ];
+  for (const [id, report, original] of patches) {
+    const [blocks] = world.root.getObjectByName(id).children;
+    const stats = world.reports[report];
+    assert.ok(stats.treeCount > 0 && blocks.count > stats.treeCount, id);
+    assert.equal(blocks.geometry.type, "BoxGeometry");
+    assert.equal(blocks.material.alphaTest, 0);
+    assert.equal(blocks.material.transparent, false);
+    const mapped = new THREE.Box3()
+      .setFromObject(world.root.getObjectByName(original), true)
+      .expandByScalar(3);
+    assert.ok(mapped.containsBox(new THREE.Box3().setFromObject(blocks)), id);
+    const transform = new THREE.Matrix4();
+    const center = new THREE.Vector3();
+    for (let i = 0; i < blocks.count; i++) {
+      blocks.getMatrixAt(i, transform);
+      center.setFromMatrixPosition(transform).applyMatrix4(blocks.matrixWorld);
+      const floor = world.collision.groundHeight(center.x, center.z);
+      assert.ok(center.y > floor, `${id} block center is below its surface`);
+    }
+  }
+});
+
 test("campus loading preserves walkable landmark arrivals, arch passage, and actual raised ground", () => {
   for (const place of world.landmarks) {
     assert.equal(

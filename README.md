@@ -43,10 +43,11 @@ Arch. It does not include the wider Manhattan campus. The existing model’s
 positions, shapes, landmark materials and city vertex colors are retained; warm
 lighting changes the atmosphere rather than painting all buildings one color.
 
-The source models include photo-informed architectural approximations. They are
-not a surveyed or photorealistic reconstruction. Trees retain mapped positions
-and use newly generated leafy canopies with cutout leaves and shadows. Characters
-and props are original stylized geometry. Building interiors are not modeled.
+Trees have stepped block-style canopies at mapped locations. The surrounding
+buildings have masonry, windows and doors fitted to their mapped walls. Selected
+buildings use materials from architectural references, and Bobst and Lipton have
+individually modeled trim and entrances. The remaining façades have approximate
+colors and window layouts. Characters and props use original stylized geometry.
 
 Everything runs in the browser. The only saved preference is a shirt color in
 browser storage. No Flock backend, member data, credentials or live services are

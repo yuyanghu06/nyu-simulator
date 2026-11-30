@@ -15,3 +15,7 @@
 - Completed local playable version with independent browser checks and review. Run `npm run dev`; see README.md and docs/verification.md for controls and limits.
 
 - User later requested a public repository and Vercel production deployment. [Public source](https://github.com/yuyanghu06/nyu-simulator) and [live game](https://nyu-simulator.vercel.app/).
+
+- User requested modeled walls and windows for each surrounding building, more
+  detail for the NYU buildings, and stylized blocky trees. The blocky crowns
+  replace the earlier leafy canopy styling.

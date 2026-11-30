@@ -12,5 +12,5 @@ Tree crown styling is handled separately by ../foliage.js; these modules retain
 the original building shapes and materials.
 
 Gould Plaza exposes its four original tree crown centers in planting metadata.
-Its trunks, planters and shrubs stay merged; world.js adds the shared leafy crown
+Its trunks, planters and shrubs stay merged; world.js adds the shared block-style crown
 style at the original small courtyard-tree scale.

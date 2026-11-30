@@ -269,21 +269,21 @@ function treeBed(plot) {
       ),
       "#72604a",
     );
-    for (let k = 0; k < 22; k++) {
-      const tip = new THREE.IcosahedronGeometry(0.21 + rand() * 0.1, 0);
-      tip.scale(1, 0.58, 1);
-      part(
-        tip,
-        ["#5b7749", "#6e8550", "#819856", "#a7a665"][(i + k) % 4],
-        [
-          x * 0.68 + (rand() - 0.5) * 1.16,
-          2.82 + rand() * 1.35,
-          z * 0.68 + (rand() - 0.5) * 1.16,
-        ],
-        "leaves",
-      );
-    }
+    const colors = ["#698449", "#78924e", "#586f3f", "#909750", "#687d46"];
+    const width = 0.85 + rand() * 0.32;
+    part(
+      new THREE.BoxGeometry(width, 0.65, width * 0.88),
+      colors[i],
+      [x * 0.73, 3.18 + rand() * 0.22, z * 0.73],
+      "leaves",
+    );
   }
+  part(
+    new THREE.BoxGeometry(0.91, 0.7, 0.98),
+    "#7e9550",
+    [0.11, 3.68, -0.12],
+    "leaves",
+  );
   planting(plot, 0.49, false);
 }
 

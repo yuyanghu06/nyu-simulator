@@ -4,7 +4,8 @@
 - player.js handles walking, jumping, flying and first/third-person cameras.
 - world.js imports only the bounded static campus; collision.js stops the player at buildings and samples ground heights.
 - landmarks/ preserves the original map’s detailed building constructors.
-- foliage.js keeps actual tree locations and replaces faceted crowns with locally generated cutout leaves.
+- architecture/ fits façades and entrances to the CityGML walls and named landmark models.
+- foliage.js keeps actual tree locations and replaces faceted crowns with stepped block-style canopies.
 - characters.js defines original people; street-scenes.js and scene-props.js provide fictional street encounters and props.
 - atmosphere.js provides warm lighting without changing building material colors.
 - map-ui.js draws the map and lists searchable destinations.

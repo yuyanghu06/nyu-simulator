@@ -53,22 +53,49 @@ identity. All source GLBs remain unchanged on disk. Collision uses saved buildin
 footprints and a spatial grid of loaded ground triangles to determine what is
 under each step. All sampling takes place in the browser.
 
-## Full leafy park trees
+## Block-style trees
 
-The 88 original Washington Square tree positions, heights and trunks are retained.
-Only their simplified faceted crowns are hidden. A local canvas texture draws
-individual pointed leaves with transparent gaps, then 128 overlapping cards per
-tree form an uneven broadleaf crown. A single instanced mesh renders the canopies,
-with the same leaf cutouts in its shadow material. Supplemental merged tree crowns
-use the same leaf treatment in one additional instanced mesh; their trunks and
-low shrubs stay intact. No third-party tree textures,
-code or image-generation service is used. Native city vertex colors and landmark
-materials are preserved; warm color comes from scene lighting.
+The original park trees, supplemental trees, Courant garden trees and four small
+Gould Plaza trees retain their source positions and trunks. Stepped clusters of
+solid, instanced cuboids replace the canopy meshes. The small sidewalk trees use
+the same blocky style at their existing scale. The canopy blocks cast ordinary
+solid shadows and require no foliage textures.
 
-The four small Gould Plaza planter trees use this same leafy treatment in a third
-instanced mesh. Their exact existing world positions, trunks and planters are
-preserved. They keep approximately four-meter crowns, without the mature park
-trees’ minimum size; low shrubs remain in the original merged plaza geometry.
+## Building façades
+
+The existing CityGML building geometry supplies the planes, footprints, roof
+profiles and heights. Wall finishes, window groups, sills and ground-level
+openings are fitted to the clipped wall triangles and batched per map tile.
+Street entrances use the height of the adjacent mapped sidewalk. Tall windows on the Judson buildings follow their historic church character.
+Short service walls, narrow setbacks and clipped surfaces keep their masonry
+where an opening does not fit.
+
+The [NYC Property Address Directory](https://data.cityofnewyork.us/d/bc8t-ecyu)
+connects building numbers to the matching CityGML shapes for named profiles.
+The [NYC Municipal Archives](https://www.archives.nyc/blog/2019/5/10/greenwich-village-and-the-square)
+describes Washington Square North’s red brick townhouses.
+[Village Preservation](https://villagepreservation.org/2011/07/15/recladding-reevaluating/)
+documents the pale tower and red brick wing of 2 Fifth Avenue, and the
+[Landmarks Preservation Commission](https://s-media.nyc.gov/agencies/lpc/lp/0196.pdf)
+documents Judson's buff brick, terra cotta and tall windows. The
+[One Fifth Avenue materials reference](https://media.villagepreservation.org/wp-content/uploads/2021/02/14231830/16-Fifth-Avenue_2021-02-16_CB2-again-Presentation_Full.pdf)
+shows buff masonry and dark window frames. NYU’s
+[law campus tour](https://www.law.nyu.edu/operations/nyulawcampus),
+[Weinstein residence page](https://meet.nyu.edu/locations/weinstein-residence-hall/),
+[Steinhardt tour](https://steinhardt.nyu.edu/admissions/visit-and-information-sessions/graduate-admissions-campus-tours)
+and [Brown Building history](https://meet.nyu.edu/life/city-life/nyus-buildings-and-their-incredible-histories/)
+inform the selected campus profiles.
+
+Bobst and Lipton geometry keeps its existing bays and materials. The new
+details follow the [NYU Bobst exterior](https://library.nyu.edu/locations/elmer-holmes-bobst-library/)
+and the [Lipton renovation architects’ reference](https://www.mad-nyc.com/projects/lipton-residence-hall).
+The sandstone seams, mullions, entrance work and small campus plaques are
+original models. The reference pages are credited for their architectural
+information. Their photographs are not bundled with the game.
+
+Colors outside the reference-matched profiles use the source map’s local
+masonry palette. Individual windows and trim on those buildings are approximations
+fitted to the source shapes.
 
 ## Street-level details
 

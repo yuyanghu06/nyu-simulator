@@ -1,6 +1,8 @@
 # NYU campus simulator
 
-Latest release: [Public Vercel release](vercel-release/info.md). The simulator is live at [nyu-simulator.vercel.app](https://nyu-simulator.vercel.app/), and the [GitHub repository](https://github.com/yuyanghu06/nyu-simulator) is public. Vercel built commit `1b898fb`. Chrome verified public loading and walking in the park. [Release record](history/2026-11-30_10-27-21-759399-orchestrator-public-vercel-release.md).
+Active pass: [Building façades and block-style trees](building-facades/info.md). Buildings now have windows that follow their mapped walls, and trees have solid block crowns. The façade builder uses the height of the nearby sidewalk to place doors. Independent Chrome checks, all 12 tests and the local production build passed. The evaluator accepted the changes. Production release is pending.
+
+Latest release: [Public Vercel release](vercel-release/info.md). The simulator is live at [nyu-simulator.vercel.app](https://nyu-simulator.vercel.app/), and the [GitHub repository](https://github.com/yuyanghu06/nyu-simulator) is public. Vercel first built commit `1b898fb` for this release. Chrome verified public loading and walking in the park. [Release record](history/2026-11-30_10-27-21-759399-orchestrator-public-vercel-release.md).
 
 Latest completed milestone: [Street-level detail](street-level-detail/info.md). The park and streets now have textured pavement and grass, tree bark, mapped crosswalks, lamps, benches, planters and street fixtures. The fountain spray and ripples move, and both matcha carts face paved approaches. The ground sampler indexes the loaded triangles, and sun shadows are reused until lighting changes.
 
@@ -12,11 +14,13 @@ Status: COMPLETE — independent tester PASS and evaluator ACCEPT.
 
 ## Implemented
 
+- The façade pass adds masonry and fitted openings across 16 mapped tiles, detailed Bobst and Lipton entrances and window trim, and four NYU street plaques. The 23 reference color matches use published building materials. Other walls use the map’s local palette.
+
 - A bounded static campus with 16 clipped city tiles, nine landmark destinations, real streets/park paths and source building positions, shapes and native colors.
 - Warm lighting separate from building materials; afternoon, golden-hour and blue-hour presets.
 - Walking, running, jumping, drag camera, first/third-person views, flying, map/search/travel, touch buttons and saved shirt color.
 - Seven fictional encounters with 13 characters: two matcha carts, unhoused chess players, a corner resident, Stern finance students, park performers and Pigeon Man’s 22 animated birds.
-- Fuller cutout leaf canopies at 120 source tree positions, including four small Gould Plaza trees. Three instanced canopy meshes preserve trunks, planters and other plaza geometry.
+- Stepped block canopies at 127 mapped park, garden and plaza tree positions, with matching small sidewalk trees.
 - Overhead park boundary and 69 path centerlines from the same source data as the 3D world.
 
 ## Decisions and data boundaries
@@ -31,7 +35,7 @@ Both review findings are resolved: guessed map geometry replaced with exact save
 
 ## Limits and next action
 
-The source buildings include photo-informed approximations and simple surrounding massing, not surveyed or photorealistic reconstruction. Observed Chrome performance was 24–29 fps; physical touch hardware and other browsers remain untested. The production bundle has the normal large Three.js chunk warning. Map and model credits are included in the public release. Fonts load from Google Fonts.
+The source buildings and new exterior details are architectural approximations. The original browser pass reported 24–29 fps. Each settled view in the later facade pass reported 60 fps on the test Mac. Physical touch hardware and other browsers remain untested. The production bundle has the normal large Three.js chunk warning. Map and model credits are included in the public release. Fonts load from Google Fonts.
 
 Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for QA is stopped after verification. The later public release is linked above.
 
@@ -56,3 +60,10 @@ Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for 
 - [Street detail tester result](history/2026-11-30_09-53-01-895090-tester-street-walkthrough-passed.md)
 - [Street detail evaluator result](history/2026-11-30_09-53-01-895091-evaluator-street-detail-accepted.md)
 - [Street detail orchestrator result](history/2026-11-30_09-53-01-895092-orchestrator-street-detail-integrated.md)
+
+- [Building façade planner pass](history/2026-11-30_10-39-22-704520-planner-building-source-plan.md)
+- [Building façade coder pass](history/2026-11-30_10-39-22-704521-coder-complete-facade-and-tree-pass.md)
+- [Review finding on door height](history/2026-11-30_10-41-38-208807-evaluator-review-found-raised-entries.md)
+- [Door-height correction](history/2026-11-30_10-43-24-858123-coder-align-context-doors-to-sidewalk.md)
+- [Building and tree verification passed](history/2026-11-30_10-44-41-927206-tester-building-and-tree-checks-passed.md)
+- [Accepted the corrected building and tree pass](history/2026-11-30_10-44-41-927207-evaluator-accepted-building-and-tree-pass.md)
