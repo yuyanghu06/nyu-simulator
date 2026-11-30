@@ -221,3 +221,11 @@
 - [x] Verify two browser sessions, title motion, distance and departure.
 - [x] Review the changes and capture the screenshot for delivery.
 - [x] Pass the full release checks for GitHub main.
+
+## Campus memory
+
+- [x] Measure a normal Chrome play session and identify what stays in memory.
+- [x] Separate this work from the ongoing street packing and multiplayer changes.
+- [x] Pack the ground lookup data and keep indexed arch vertices.
+- [x] Compare ground results, arch geometry, walking, travel, and browser memory.
+- [x] Complete the full project checks and independent review.

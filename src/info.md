@@ -13,6 +13,8 @@
 - world.js loads the campus and the distant Fifth Avenue scenery. campus-extent.js
   defines the walking area and the extra portion of the avenue visible to the
   north. collision.js stops the player at buildings and samples ground heights.
+- ground-sampler.js stores ground triangles in a compact numeric array and looks up
+  nearby triangles by grid cell to find the surface under a player or prop.
 - south-sidewalk.js connects the sidewalk to the raised park paving on
   Washington Square South and fits the concrete face around the original ramp.
 - fifth-avenue-sidewalk.js fills the gap between the existing sidewalk and

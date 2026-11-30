@@ -6,14 +6,17 @@ export function stoneBuilder() {
   const pieces = [];
   const add = (geometry, color = "#e7e4dd", matrix) => {
     if (matrix) geometry.applyMatrix4(matrix);
-    const g = geometry.index ? geometry.toNonIndexed() : geometry;
-    if (g !== geometry) geometry.dispose();
-    g.deleteAttribute("uv");
-    const c = new THREE.Color(color),
-      a = new Float32Array(g.attributes.position.count * 3);
-    for (let i = 0; i < a.length; i += 3) c.toArray(a, i);
-    g.setAttribute("color", new THREE.BufferAttribute(a, 3));
-    pieces.push(g);
+    const vertexCount = geometry.attributes.position.count;
+    // The merge requires every piece to use indices. Keep the shared vertices
+    // on curved pieces and preserve the order of already unindexed triangles.
+    if (!geometry.index)
+      geometry.setIndex(Array.from({ length: vertexCount }, (_, i) => i));
+    geometry.deleteAttribute("uv");
+    const tint = new THREE.Color(color);
+    const colors = new Float32Array(vertexCount * 3);
+    for (let i = 0; i < colors.length; i += 3) tint.toArray(colors, i);
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    pieces.push(geometry);
   };
   const transform = (position, rotation = [0, 0, 0], scale = [1, 1, 1]) =>
     new THREE.Matrix4().compose(

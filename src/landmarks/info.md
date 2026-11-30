@@ -20,7 +20,7 @@ style at the original small courtyard-tree scale.
 
 ## Original Washington Square Arch
 
-washington-arch.js replaces the coarse imported arch at its existing map transform. arch-kit.js batches stone geometry and draws subtle inscription textures; arch-sculpture.js builds original simplified carvings and statue groups. NYC Parks dimensions determine the opening and overall proportions. Both visible base rectangles supply walking obstacles. The 95 coffered ceiling panels are modeled geometry. Fine relief and sculptures are approximations; see ../../docs/arch-reference.md.
+washington-arch.js replaces the coarse imported arch at its existing map transform. arch-kit.js batches stone geometry, shares vertices within each primitive through triangle indices, and draws subtle inscription textures; arch-sculpture.js builds original simplified carvings and statue groups. NYC Parks dimensions determine the opening and overall proportions. Both visible base rectangles supply walking obstacles. The 95 coffered ceiling panels are modeled geometry. Fine relief and sculptures are approximations; see ../../docs/arch-reference.md.
 
 christmas-tree.js creates the original festive evergreen as a sibling of the arch. The tree uses layered branch geometry, warm emissive lights, ornaments and a star; its ground placement and side passages are verified separately from the bare masonry.
 
