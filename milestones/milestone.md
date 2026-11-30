@@ -1,3 +1,22 @@
+# Campus memory
+
+Complete locally. Chrome retained 13.55 MB less JavaScript heap and array backing storage on the matched route. Ground heights and arch geometry were independently verified.
+
+[Scope](campus-memory/info.md)
+[Scoped campus memory work](history/2026-11-30_14-00-51-335124-orchestrator-scoped-campus-memory.md)
+[Checked Chrome memory and map buffers](history/2026-11-30_14-00-51-515092-researcher-checked-chrome-memory-and-map-buffers.md)
+[Selected the ground lookup and arch indices](history/2026-11-30_14-00-51-599610-planner-selected-ground-lookup-and-arch-indices.md)
+[Packed the ground lookup](history/2026-11-30_14-02-31-983688-coder-packed-the-ground-lookup.md)
+[Retained the arch indices](history/2026-11-30_14-02-32-100202-coder-retained-arch-indices.md)
+[Compared memory in the same Chrome walkthrough](history/2026-11-30_14-02-32-156532-orchestrator-compared-matched-chrome-memory.md)
+[Verified walking in the production build](history/2026-11-30_14-03-51-329907-orchestrator-verified-production-walking-and-travel.md)
+[Measured the savings after the Fifth Avenue release](history/2026-11-30_14-05-39-911809-orchestrator-measured-savings-after-the-fifth-avenue-release.md)
+[Verified the same ground and arch geometry](history/2026-11-30_14-06-11-620265-tester-verified-exact-ground-and-arch-parity.md)
+[Accepted the campus memory changes](history/2026-11-30_14-07-07-130947-evaluator-accepted-campus-memory-changes.md)
+[Saved the verified memory changes locally](history/2026-11-30_14-07-57-508520-orchestrator-integrator-saved-verified-campus-memory-locally.md)
+
+---
+
 # Sidewalk, Fifth Avenue, and performance
 
 Complete and live in GitHub commit 08b17a3.

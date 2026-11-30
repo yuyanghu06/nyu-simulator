@@ -212,3 +212,11 @@
 - [x] Measure and reduce the cost of loading and rendering the map.
 - [x] Verify both map fixes and compare performance in Chrome.
 - [x] Review the results and share the screenshots.
+
+## Campus memory
+
+- [x] Measure a normal Chrome play session and identify what stays in memory.
+- [x] Separate this work from the ongoing street packing and multiplayer changes.
+- [x] Pack the ground lookup data and keep indexed arch vertices.
+- [x] Compare ground results, arch geometry, walking, travel, and browser memory.
+- [x] Complete the full project checks and independent review.
