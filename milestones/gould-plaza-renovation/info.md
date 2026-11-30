@@ -21,3 +21,6 @@ Complete locally. The frontage, court, furnishings and three plaza-facing
 building faces were checked in Chrome and independently accepted. All 65
 tests and the production build passed. See
 [reference and verification details](../../docs/gould-plaza-reference.md).
+
+The follow-up replaced the tall face next to the West Fourth ramp with
+black mesh. Matched Chrome views and both street approaches passed.

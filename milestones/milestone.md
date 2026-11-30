@@ -6,8 +6,9 @@ existing New York clock.
 
 The new courtyard has pale staggered paving, young planted trees, pavers
 with subtle circular bands, outdoor chairs and nine illuminated seats.
-The West Fourth Street frontage has a timber canopy, perforated screens,
-a planted granite wall, cable rails, a walking ramp and stairs. Tisch Hall
+The West Fourth Street frontage has a timber canopy, black mesh, cable
+rails, a walking ramp and stairs. The tall face beside the ramp now has
+23 black perforated panels following the ramp's slope. Tisch Hall
 has a broad glass entrance and four frosted bays. New upper glass follows
 the Kaufman rotunda and the plaza side of Warren Weaver Hall.
 
@@ -18,7 +19,8 @@ routes and all nine seat footprints worked. The campus race route still
 reached Courant. All 65 tests, the build and independent review passed.
 
 The glow is an estimate from the user’s description. The existing game map
-sets the taller street-to-plaza rise. The update is ready in local preview.
+sets the taller street-to-plaza rise. The corrected mesh was reviewed in
+matched sidewalk views. All seven walking routes and 65 tests passed again.
 
 [Scope](gould-plaza-renovation/info.md)
 [Scoped the Gould Plaza renovation](history/2026-11-30_16-14-37-814445-orchestrator-scoped-the-plaza-renovation.md)
@@ -33,6 +35,11 @@ sets the taller street-to-plaza rise. The update is ready in local preview.
 [Verified the renovated plaza in Chrome](history/2026-11-30_16-28-59-207788-tester-verified-the-renovated-plaza-in-chrome.md)
 [Accepted the finished plaza renovation](history/2026-11-30_16-28-59-243299-evaluator-accepted-the-plaza-renovation.md)
 [Delivered the local plaza renovation](history/2026-11-30_16-28-59-277211-orchestrator-delivered-the-local-plaza-renovation.md)
+[Located the wall in the user screenshot](history/2026-11-30_16-33-30-121436-planner-located-the-wall-in-the-user-screenshot.md)
+[Installed the black mesh beside the ramp](history/2026-11-30_16-34-54-313374-orchestrator-installed-the-black-mesh-wall.md)
+[Checked the mesh and routes in Chrome](history/2026-11-30_16-35-39-723333-tester-checked-mesh-and-plaza-routes.md)
+[Accepted the black mesh correction](history/2026-11-30_16-35-39-755893-evaluator-accepted-the-black-mesh-correction.md)
+[Delivered the black mesh wall](history/2026-11-30_16-35-39-789836-orchestrator-delivered-the-black-mesh-wall.md)
 
 ---
 

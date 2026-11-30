@@ -7,8 +7,6 @@ const materialsByName = {
   black: { color: "#292928", metalness: 0.31, roughness: 0.51 },
   concrete: { color: "#99989a", roughness: 0.94 },
   steps: { color: "#c6c2b9", roughness: 0.89 },
-  red: { color: "#8b5142", roughness: 0.86 },
-  coping: { color: "#a66c56", roughness: 0.86 },
   soil: { color: "#443931", roughness: 1 },
   leaf: { color: "#65734e", roughness: 1 },
   newLeaf: { color: "#819263", roughness: 1 },
@@ -31,7 +29,7 @@ function tileTexture(pixel, colorSpace = THREE.NoColorSpace) {
   return texture;
 }
 
-function screenMaterial() {
+function screenMaterial(opening = 0.32) {
   const pattern = tileTexture((u, v) => {
     const row = Math.round(v * 8);
     const offset = (row % 2) * 0.5;
@@ -39,11 +37,11 @@ function screenMaterial() {
     const dx = x - Math.round(x);
     const dy = v * 8 - row;
     const grain = Math.sin((dx + dy) * 5) * 0.028;
-    const hole = Math.hypot(dx * 1.06, dy) < 0.32 + grain;
+    const hole = Math.hypot(dx * 1.06, dy) < opening + grain;
     return [230, 224, 213, hole ? 0 : 255];
   });
   return new THREE.MeshStandardMaterial({
-    color: "#302c28",
+    color: "#232322",
     metalness: 0.44,
     roughness: 0.49,
     map: pattern,
@@ -64,20 +62,6 @@ function woodMaterials() {
   return ["#99643d", "#956039", "#86532f", "#a96e42"].map(
     (color) =>
       new THREE.MeshStandardMaterial({ color, map: grain, roughness: 0.77 }),
-  );
-}
-
-function graniteMaterials() {
-  const flecks = tileTexture((u, v) => {
-    const seed = Math.sin(u * 1675 + v * 4523) * 31831;
-    const grains = seed - Math.floor(seed);
-    const seams = Math.sin((v * 3 - u) * Math.PI * 2 + Math.sin(u * 6) * 0.9);
-    const tone = 221 + grains * 28 + seams * 6;
-    return [tone, tone, tone, 255];
-  }, THREE.SRGBColorSpace);
-  return ["#a26656", "#986457", "#a36a59", "#9c5c4c", "#a46e5f"].map(
-    (color) =>
-      new THREE.MeshStandardMaterial({ color, map: flecks, roughness: 0.91 }),
   );
 }
 
@@ -371,37 +355,54 @@ export function createGouldFrontage({ frame, elevation }) {
       "ramp return rail",
     );
 
-  // West Fourth Street retaining wall rises above the ramp and carries the long bed.
-  for (let x = 12.4; x < 47.7; x += 2.48) {
-    const x1 = Math.min(47.7, x + 2.465);
-    concreteBlock(x, x1, -1.16, 0.27, (p) => elevation(p) + 0.48, metals.red, {
-      block: "granite planting walls",
-    });
+  // The black mesh follows the ramp below the shallow planter. The actual
+  // plaza slab is set back, leaving depth visible through the perforations.
+  const mesh = screenMaterial(0.39);
+  const meshZ = -1.165;
+  const pitch = (47.7 - 12.4) / 23;
+  function meshPost(x) {
+    box(
+      x - 0.028,
+      meshZ - 0.032,
+      0.056,
+      0.064,
+      deckAt(x),
+      elevation(x) + 0.49,
+      metals.black,
+      { relative: false },
+    );
   }
-  const stone = graniteMaterials();
-  const panelWidth = 2.48;
-  const stoneCourses = [-3.75, -3.05, -2.37, -1.69, -1.01, -0.33, 0.47];
-  for (let row = 1; row < stoneCourses.length; row++) {
-    const top = stoneCourses[row];
-    const bottom = stoneCourses[row - 1] + 0.015;
-    const height = top - bottom;
-    const offset = (row % 2) * panelWidth * 0.5;
-    for (let index = 0; index * panelWidth - offset < 35.3; index++) {
-      const x = 12.4 + index * panelWidth - offset;
-      const start = Math.max(12.4, x + 0.013);
-      const end = Math.min(47.7, x + panelWidth - 0.013);
-      const panel = new THREE.PlaneGeometry(end - start, height);
-      panel.rotateY(Math.PI);
-      panel.translate((start + end) / 2, bottom + height / 2, -1.18);
-      const color = stone[(index * 7 + row * 3) % stone.length];
-      add(panel, color);
-    }
+  for (let i = 0; i < 23; i++) {
+    const x = 12.4 + i * pitch;
+    const a = x + 0.025;
+    const b = x + pitch - 0.025;
+    const corners = [
+      [a, deckAt(a), meshZ],
+      [a, elevation(a) + 0.46, meshZ],
+      [b, elevation(b) + 0.46, meshZ],
+      [b, deckAt(b), meshZ],
+    ];
+    const vertices = [0, 1, 2, 0, 2, 3].map((j) => corners[j]);
+    const panel = new THREE.BufferGeometry();
+    panel.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(vertices.flat(), 3),
+    );
+    panel.setAttribute(
+      "uv",
+      new THREE.Float32BufferAttribute(
+        vertices.flatMap(([u, v]) => [u * 1.35, v * 1.35]),
+        2,
+      ),
+    );
+    add(panel, mesh, { relative: false, block: "street-facing black mesh" });
+    meshPost(x);
   }
-  box(12.32, -1.26, 35.45, 0.19, 0.415, 0.482, metals.red);
-  box(12.3, -1.3, 35.49, 0.24, 0.48, 0.555, metals.coping);
-  box(12.3, 0.128, 35.49, 0.2, 0.48, 0.555, metals.coping);
-  for (const x of [12.3, 47.55])
-    box(x, -1.24, 0.24, 1.5, 0.48, 0.555, metals.coping);
+  meshPost(47.7);
+  box(12.37, meshZ - 0.036, 35.36, 0.113, 0.425, 0.525, metals.black);
+  box(12.37, 0.128, 35.36, 0.2, 0.44, 0.525, metals.black);
+  for (const x of [12.37, 47.61])
+    box(x, meshZ, 0.12, 1.49, 0.44, 0.525, metals.black);
   box(12.45, -1.06, 35.22, 1.2, 0.48, 0.493, metals.soil);
   for (let i = 0; i < 116; i++) {
     const x = 12.6 + i * 0.3;

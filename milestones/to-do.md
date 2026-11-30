@@ -270,3 +270,4 @@
 - [x] Correct the old Tisch window overlap and fit the glass on the nearby buildings.
 - [x] Compare day and night in Chrome and verify walking and travel.
 - [x] Obtain independent review and save the accepted changes.
+- [x] Replace the brick-colored face beside the West Fourth ramp with black mesh and verify the result.

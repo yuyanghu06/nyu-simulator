@@ -85,3 +85,6 @@
   plaza and noted that the white pieces in front of Tisch glow at night.
   Use the photos for the West Fourth Street frontage, the courtyard, seating
   and Tisch Hall. [Gould Plaza renovation](milestones/gould-plaza-renovation/info.md).
+
+- November 30, 2026. The user clarified that the tall wall alongside the
+  West Fourth ramp at Gould Plaza is black mesh.
