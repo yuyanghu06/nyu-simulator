@@ -8,6 +8,10 @@ walking camera, talks to all fictional street scenes, and summons/lands pigeons.
 including a sunset on the following UTC day. It also checks that one open scene
 can change from daylight to night and back.
 
+`remote-players.test.js` checks that an online avatar starts at its current
+position, moves smoothly, jumps to map destinations, and releases its geometry
+when the player leaves. Real multiplayer is checked in two Chrome sessions.
+
 The Node fixture supplies a no-op 2D canvas context for signs and foliage textures.
 It does not render WebGL and cannot establish visual quality. Actual Chrome checks
 and screenshot evidence are recorded in `docs/verification.md`.

@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import { loadCampus } from "./world.js";
+import { CAMPUS_BOUNDS, loadCampus } from "./world.js";
 import { createStreetScenes } from "./street-scenes.js";
 import { createParkCrowd } from "./park-crowd.js";
 import { createPlayer, PLAYER_HEIGHT, PLAYER_RADIUS } from "./player.js";
+import { joinCampus } from "./multiplayer.js";
+import { createRemotePlayers } from "./remote-players.js";
 import { createAtmosphere } from "./atmosphere.js";
 import { createCampusNightLighting } from "./night-lighting.js";
 import { createMapUI } from "./map-ui.js";
@@ -22,6 +24,7 @@ const $ = (id) => document.getElementById(id);
 const canvas = $("world");
 const titleScreen = $("title-screen");
 const hud = $("hud");
+const multiplayerStatus = $("multiplayer-status");
 let game = false,
   player,
   scenes,
@@ -30,7 +33,9 @@ let game = false,
   world,
   fountain,
   playerShadow,
-  campusNight;
+  campusNight,
+  multiplayer,
+  remotePlayers;
 let frameMs = 16.7;
 let elapsed = 0,
   lastTime = performance.now(),
@@ -144,6 +149,37 @@ $("play").addEventListener("click", async () => {
   hud.hidden = false;
   syncActivity();
   canvas.focus({ preventScroll: true });
+  startMultiplayer();
+});
+function startMultiplayer() {
+  remotePlayers = createRemotePlayers(scene);
+  multiplayer = joinCampus({
+    bounds: CAMPUS_BOUNDS,
+    getPose: player.getPose,
+    onPose: remotePlayers.receivePose,
+    onLeave: remotePlayers.remove,
+    onStatus({ state, peers }) {
+      multiplayerStatus.hidden = state === "disabled";
+      multiplayerStatus.dataset.state = state;
+      multiplayerStatus.dataset.peers = String(peers);
+      const label =
+        state === "online"
+          ? `${peers + 1} online`
+          : state === "connecting"
+            ? "Connecting…"
+            : "Playing solo";
+      if (multiplayerStatus.textContent !== label)
+        multiplayerStatus.textContent = label;
+    },
+  });
+}
+window.addEventListener("pagehide", () => {
+  multiplayer?.close();
+  remotePlayers?.dispose();
+  multiplayer = remotePlayers = undefined;
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && !hud.hidden) startMultiplayer();
 });
 $("minimap-button").addEventListener("click", () => openDialog("map-dialog"));
 $("return-title").addEventListener("click", () => {
@@ -231,6 +267,8 @@ function frame(now) {
     camera.lookAt(10, 9, 38);
   }
   if (scenes) scenes.update(dt, elapsed, player.position);
+  multiplayer?.tick(now);
+  remotePlayers?.update(dt, elapsed);
   parkCrowd?.update(elapsed);
   fountain?.update(elapsed);
   playerShadow?.update(player, game);

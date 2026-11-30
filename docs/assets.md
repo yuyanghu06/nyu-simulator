@@ -43,6 +43,9 @@ The simulator’s code is original except for the explicitly imported NYU landma
 modules. Neither Stanford Simulator’s nor Berkeley Simulator’s shipped code,
 artwork or campus data is copied. Those sites are interaction references only.
 Three.js is distributed under its MIT license by its npm package.
+The simulator uses the official Supabase Realtime JavaScript client to connect
+players to the same campus. The client is distributed under the MIT license.
+[Supabase Realtime JS](https://github.com/supabase/supabase-js/tree/master/packages/core/realtime-js)
 
 The title screen uses the purple torch PNG supplied by the user, stored at
 `public/nyu-torch.png`. The browser tab icon embeds that image inside a rounded

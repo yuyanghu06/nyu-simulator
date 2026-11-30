@@ -44,6 +44,7 @@ export function createPlayer(scene, camera, canvas, collision) {
   const animation = createPlayerAnimation(avatar);
   const footClearance = createFootClearance(avatar, collision);
   const position = new THREE.Vector3(19, 0.76, -23);
+  avatar.position.copy(position);
   const velocity = new THREE.Vector3();
   const desired = new THREE.Vector3();
   const target = new THREE.Vector3();
@@ -53,6 +54,7 @@ export function createPlayer(scene, camera, canvas, collision) {
     facing = Math.PI;
   let velocityY = 0,
     grounded = true,
+    movementSpeed = 0,
     distance = 4.4;
   let unlockHandler = () => {};
   avatar.rotation.y = facing;
@@ -137,9 +139,11 @@ export function createPlayer(scene, camera, canvas, collision) {
     position.y = collision.groundHeight(position.x, position.z);
     yaw = angle;
     facing = yaw + Math.PI;
+    avatar.position.copy(position);
     avatar.rotation.y = facing;
     velocityY = 0;
     grounded = true;
+    movementSpeed = 0;
     controls.clear();
     animation.reset();
   }
@@ -148,6 +152,19 @@ export function createPlayer(scene, camera, canvas, collision) {
     avatar,
     get yaw() {
       return yaw;
+    },
+    getPose() {
+      const { x, y, z } = avatar.position;
+      return {
+        x,
+        y,
+        z,
+        facing: avatar.rotation.y,
+        speed: movementSpeed,
+        grounded,
+        velocityY,
+        shirt: avatar.userData.shirt,
+      };
     },
     setActive(value) {
       active = value;
@@ -196,6 +213,7 @@ export function createPlayer(scene, camera, canvas, collision) {
         );
       }
       const traveled = Math.hypot(position.x - oldX, position.z - oldZ);
+      movementSpeed = traveled / Math.max(dt, 0.001);
       if (traveled > 0.00001)
         facing = Math.atan2(position.x - oldX, position.z - oldZ);
       const angle = Math.atan2(
@@ -205,7 +223,7 @@ export function createPlayer(scene, camera, canvas, collision) {
       avatar.rotation.y += angle * (1 - Math.exp(-14 * dt));
       avatar.position.copy(position);
       animation.update(dt, time, {
-        speed: traveled / Math.max(dt, 0.001),
+        speed: movementSpeed,
         traveled,
         grounded,
         velocityY,

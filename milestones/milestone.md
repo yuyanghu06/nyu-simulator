@@ -1,3 +1,9 @@
+# Campus multiplayer
+
+[Current milestone](campus-multiplayer/info.md). Complete locally. Jump in automatically joins the shared campus. Two Chrome sessions verified seeing, moving, traveling, reconnecting and leaving. Solo play and the server-key boundary passed. The configured preview runs on port 5187. [Completed local campus multiplayer](history/2026-11-30_13-42-48-187401-orchestrator-completed-local-campus-multiplayer.md).
+
+---
+
 # Building release to GitHub
 
 The building release contains the four ground-floor entrance updates and

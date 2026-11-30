@@ -54,8 +54,22 @@ individually modeled trim and entrances. The remaining façades have approximate
 colors and window layouts. Characters and props use original stylized geometry.
 
 Everything runs in the browser. The only saved preference is a shirt color in
-browser storage. No Flock backend, member data, credentials or live services are
-used. There is no multiplayer. Fonts load from Google Fonts.
+browser storage. The simulator uses its own Supabase project for live multiplayer.
+Fonts load from Google Fonts.
+
+## Multiplayer
+
+**Jump in** automatically connects you to the shared campus when Supabase is
+configured. Other players appear in the park as they move. The game opens
+right away and remains playable if the connection drops.
+
+For local setup, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the ignored
+`.env` file using the names in `.env.example`. Only those two values enter the
+browser build. Keep `SUPABASE_SECRET_KEY` server-side.
+
+The dev server uses a separate room from built copies. Open two dev sessions
+or two built sessions with the same Supabase project to meet in the game.
+Realtime carries temporary session membership and live movement.
 
 ## Checks and records
 

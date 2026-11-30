@@ -1,3 +1,15 @@
+#multiplayer-status {
+  position: absolute;
+  top: 22px;
+  right: clamp(12px, 3vw, 24px);
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #302739e8;
+  color: #fff7e9;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
 kbd {
   font-family: inherit;
   font-size: 10px;

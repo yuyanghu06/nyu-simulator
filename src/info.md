@@ -1,6 +1,10 @@
 # Simulator source
 
 - main.js starts the scene and connects interface actions to game state.
+- multiplayer.js connects to Supabase after Jump in. It tracks who is in the
+  room and sends short updates when a player moves.
+- remote-players.js draws and animates other players using the same voxel
+  character model as the local player.
 - player.js handles eased walking/running, smooth facing, jumping and the over-the-shoulder camera.
 - player-input.js captures/releases the desktop mouse and preserves touch dragging; player-animation.js blends idle, walk/run, airborne and landing motion using the existing voxel pieces.
 - world.js imports only the bounded static campus; collision.js stops the player at buildings and samples ground heights.
