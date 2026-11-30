@@ -49,6 +49,10 @@ import {
 import { createFountainStone } from "./fountain-stone.js";
 import { enhanceParkFoliage, createBlockCanopies } from "./foliage.js";
 import { buildContextFacades } from "./architecture/context-facades.js";
+import {
+  finishBuilding,
+  finishBuildingMaterial,
+} from "./architecture/building-art.js";
 import { enhanceNyuFacade } from "./architecture/nyu-facades.js";
 import { buildCampusEntries } from "./architecture/campus-entries.js";
 import {
@@ -59,6 +63,18 @@ import {
 export { CAMPUS_BOUNDS };
 
 const fifthAvenueBackground = ["tile-0_-3.glb", "tile-1_-3.glb"];
+const modeledBuildings = new Set([
+  "bobst-library",
+  "courant-institute",
+  "elab",
+  "global",
+  "kimmel",
+  "lipton-hall",
+  "plaza-building-foundations",
+  "silver",
+  "stern-school-of-business",
+  "washington-square-arch",
+]);
 const url = (name) => `/campus/${name}`;
 const json = async (name) => {
   const response = await fetch(url(name));
@@ -175,6 +191,7 @@ export async function loadCampus(scene, onProgress = () => {}) {
     roughness: 1,
     side: THREE.DoubleSide,
   });
+  const buildingContext = finishBuildingMaterial(context.clone());
   const campus = new THREE.Group();
   campus.name = "Washington Square campus";
   scene.add(campus);
@@ -197,6 +214,8 @@ export async function loadCampus(scene, onProgress = () => {}) {
         m.castShadow = castShadow;
       }
     });
+    if (modeledBuildings.has(id) || id.startsWith("facades-"))
+      finishBuilding(root);
     freezeStaticSubtree(root, { keepRootDynamic: false });
     campus.add(root);
     roots.set(id, root);
@@ -227,7 +246,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
     let root = (await loader.loadAsync(url(task.path))).scene;
     if (task.tile) {
       root.traverse((m) => {
-        if (m.isMesh) m.material = context;
+        if (m.isMesh)
+          m.material =
+            m.name === "wall" || m.name === "roof" ? buildingContext : context;
       });
       if (task.id === silverCenterReplacement.tile) {
         add("silver", createSilverCenterModel(root));

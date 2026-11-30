@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { createCharacter } from "./characters.js";
+import { addCharacterPart, characterShape } from "./character-shapes.js";
 import { createParkCrowdLayout } from "./park-crowd-layout.js";
 import { poseParkVisitor, poseParkWalker } from "./park-crowd-poses.js";
-import { box } from "./scene-props.js";
 
 const coats = [
   "#914b49",
@@ -35,18 +35,32 @@ function makeVisitor(activity, i) {
     skin: skinTones[(i * 5 + Math.floor(i / 3)) % skinTones.length],
     hair: hairColors[i % hairColors.length],
     pants: trousers[(i * 3) % trousers.length],
-    hat: i % 5 === 0 || i % 7 === 0,
+    hat: i % 5 === 0 ? "beanie" : i % 7 === 0 ? "cap" : false,
+    hairStyle: ["crop", "bob", "swept"][Math.floor(i / 2) % 3],
+    outfit: ["jacket", "sweater", "hoodie"][i % 3],
+    backpack: activity === "walk" && i % 3 === 0,
+    crowd: true,
   });
   person.scale.setScalar(0.94 + ((i * 7) % 13) * 0.01);
   person.userData.activity = activity;
-  if (activity === "walk" && i % 3 === 0) {
-    box(person, 0.33, 0.39, 0.2, "#414750", 0, 1.12, -0.22);
-    box(person, 0.25, 0.13, 0.045, "#575761", 0, 1.05, -0.322);
-  }
   if (activity === "photo" || activity === "phone") {
     const hand = person.userData.rightArm;
-    box(hand, 0.115, 0.035, 0.17, "#252934", 0, -0.555, 0.033);
-    box(hand, 0.085, 0.008, 0.125, "#8cacae", 0, -0.535, 0.036);
+    addCharacterPart(
+      hand,
+      "round",
+      [0.115, 0.035, 0.17],
+      [0, -0.555, 0.033],
+      "#252934",
+      true,
+    );
+    addCharacterPart(
+      hand,
+      "round",
+      [0.085, 0.008, 0.125],
+      [0, -0.535, 0.036],
+      "#8cacae",
+      true,
+    );
   }
   return person;
 }
@@ -101,20 +115,20 @@ export function createParkCrowd(collision) {
   const root = new THREE.Group();
   root.name = "Washington Square Park visitors";
 
-  // Keep the same character pieces as the player, and draw the entire crowd
-  // as two shared meshes. The individual rigs only supply poses and colors.
-  const boxes = [];
-  const heads = [];
+  // Draw the same shapes and colors as the main characters in shared batches.
+  const forms = new Map();
   for (const person of people) {
     person.traverse((part) => {
       if (!part.isMesh) return;
-      const { width, height, depth, radius } = part.geometry.parameters;
-      if (radius)
-        heads.push({ part, scale: new THREE.Vector3(radius, radius, radius) });
-      else boxes.push({ part, scale: new THREE.Vector3(width, height, depth) });
+      const { form, dimensions } = part.userData;
+      if (!forms.has(form)) forms.set(form, []);
+      forms.get(form).push({ part, scale: new THREE.Vector3(...dimensions) });
     });
   }
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.88 });
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.88,
+  });
   const bounds = new THREE.Box3();
   for (const { route, floor } of layout) {
     if (route) for (const point of route.samples) bounds.expandByPoint(point);
@@ -122,11 +136,12 @@ export function createParkCrowd(collision) {
   }
   bounds.expandByScalar(2.2);
   const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-  const batches = [
-    [new THREE.BoxGeometry(), boxes],
-    [new THREE.SphereGeometry(1, 10, 8), heads],
-  ].map(([geometry, items]) => {
-    const mesh = new THREE.InstancedMesh(geometry, material, items.length);
+  const batches = Array.from(forms, ([form, items]) => {
+    const mesh = new THREE.InstancedMesh(
+      characterShape(form),
+      material,
+      items.length,
+    );
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.boundingSphere = sphere;
     items.forEach(({ part }, i) => mesh.setColorAt(i, part.material.color));

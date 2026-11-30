@@ -8,8 +8,9 @@ No Flock application, service or private-data dependencies are present.
 
 See ../../docs/assets.md for source and attribution boundaries.
 
-Tree crown styling is handled separately by ../foliage.js; these modules retain
-the original building shapes and materials.
+Tree crown styling lives in ../foliage.js. The building constructors supply
+the original shapes and materials. The world loader applies the shared wall
+and window finish from ../architecture/building-art.js.
 
 Kimmel and Global Center provide positions for LED strips fitted to their
 existing entrances. The nighttime lighting module places and switches them.

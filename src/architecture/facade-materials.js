@@ -14,10 +14,10 @@ export function masonryMaterial(brick) {
     const stagger = (x) => x + (row % 2) * 16;
     for (let x = 0; x < size; x++) {
       const sx = stagger(x);
-      const mortar = y % rowHeight < 2 || sx % 32 < 2;
+      const mortar = y % rowHeight < 1 || sx % 32 < 1;
       const shade = mortar
-        ? 203 + 16 * grain(x, y)
-        : 238 + 10 * grain(Math.floor(sx / 32), row) + 7 * grain(x, y);
+        ? 225 + 6 * grain(Math.floor(sx / 8), row)
+        : 232 + 21 * grain(Math.floor(sx / 32), row) + 2 * grain(x, y);
       const i = (y * size + x) * 4;
       texels[i] = texels[i + 1] = texels[i + 2] = shade;
       texels[i + 3] = 255;

@@ -1,3 +1,32 @@
+# NYU campus art
+
+Redesign the look of the campus buildings, park visitors, encounter characters
+and playable avatars. Use Stanford Simulator as a reference for simple, readable
+forms and colors while creating original NYU art from the existing campus.
+
+The art redesign has its own worktree at 2247445. The separate park polish and
+live-weather chat owns the sky, foliage, grass and weather files.
+
+The new wall and glass finish covers mapped tiles, distant Fifth Avenue, named
+building models, and the Arch. The new character art covers the local and
+online player, encounter characters, and the park crowd. The building geometry
+and map arrivals matched the baseline. Independent Chrome checks and review
+passed. The combined art, park and weather build passed all 60 tests and
+played correctly in the compiled Chrome preview.
+
+[Scope](nyu-campus-art/info.md)
+[Isolated the NYU art redesign](history/2026-11-30_14-32-12-140364-orchestrator-isolated-the-art-redesign.md)
+[Reviewed the Stanford art reference](history/2026-11-30_14-32-12-175739-researcher-reviewed-stanford-art.md)
+[Planned the building and character changes](history/2026-11-30_14-32-12-212090-planner-planned-the-art-pass.md)
+[Captured the original buildings and characters](history/2026-11-30_14-33-35-228940-tester-captured-the-original-art.md)
+[Restyled the campus buildings](history/2026-11-30_14-38-38-406926-coder-restyled-campus-buildings.md)
+[Redrew the player and campus people](history/2026-11-30_14-38-38-485874-coder-redrew-the-campus-people.md)
+[Verified the redesigned buildings and people in Chrome](history/2026-11-30_14-39-45-264247-tester-verified-redesigned-buildings-and-people.md)
+[Accepted the new campus art](history/2026-11-30_14-39-45-298156-evaluator-accepted-the-new-campus-art.md)
+[Checked the art with live weather](history/2026-11-30_14-41-38-486295-orchestrator-checked-the-combined-art-build.md)
+
+---
+
 # Campus visual polish
 
 Bring the visual finish of Washington Square Park and the surrounding NYU

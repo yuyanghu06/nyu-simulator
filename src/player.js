@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createCharacter, setCharacterShirt } from "./characters.js";
+import { createCampusAvatar, setCharacterShirt } from "./characters.js";
 import { createPlayerInput } from "./player-input.js";
 import { createPlayerAnimation } from "./player-animation.js";
 import { PLAYER_HEIGHT } from "./collision.js";
@@ -39,7 +39,7 @@ function createFootClearance(avatar, collision) {
 }
 
 export function createPlayer(scene, camera, canvas, collision) {
-  const avatar = createCharacter({ shirt: "#7a43d1" });
+  const avatar = createCampusAvatar();
   scene.add(avatar);
   const animation = createPlayerAnimation(avatar);
   const footClearance = createFootClearance(avatar, collision);

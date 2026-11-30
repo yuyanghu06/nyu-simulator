@@ -96,7 +96,13 @@ function createCafe(root, characters, { color = "#8ba979" } = {}) {
   for (const x of [-1, -0.45, 0.1]) cup(root, x, 1.47, 0.15);
   const barista = character(
     root,
-    { shirt: "#a5bd87", pants: "#e8dfce", hat: true },
+    {
+      shirt: "#a5bd87",
+      pants: "#e8dfce",
+      hat: "cap",
+      outfit: "apron",
+      hairStyle: "crop",
+    },
     0.5,
     -1.2,
     0,
@@ -104,7 +110,13 @@ function createCafe(root, characters, { color = "#8ba979" } = {}) {
   characters.push(barista);
   const customer = character(
     root,
-    { shirt: "#e9c2ae", hair: "#6c4433", pants: "#ddd6c7" },
+    {
+      shirt: "#e9c2ae",
+      hair: "#6c4433",
+      pants: "#ddd6c7",
+      hairStyle: "bob",
+      outfit: "sweater",
+    },
     1,
     2.1,
     Math.PI,
@@ -159,14 +171,26 @@ function createChess(root, characters) {
   for (const z of [-1, 1]) stool(root, 0, z);
   const a = character(
     root,
-    { shirt: "#767057", hair: "#a4a09a", pants: "#484b47", hat: true },
+    {
+      shirt: "#767057",
+      hair: "#a4a09a",
+      pants: "#484b47",
+      hat: "beanie",
+      hairStyle: "crop",
+    },
     0,
     -1,
     0,
   );
   const b = character(
     root,
-    { shirt: "#887b80", skin: "#724c37", hair: "#c5bcb2", pants: "#3b4541" },
+    {
+      shirt: "#887b80",
+      skin: "#724c37",
+      hair: "#c5bcb2",
+      pants: "#3b4541",
+      outfit: "sweater",
+    },
     0,
     1,
     Math.PI,
@@ -182,7 +206,13 @@ function createChess(root, characters) {
 function createPerformers(root, characters) {
   const guitarist = character(
     root,
-    { shirt: "#d6a66c", pants: "#875d6a", hair: "#795334", hat: true },
+    {
+      shirt: "#d6a66c",
+      pants: "#875d6a",
+      hair: "#795334",
+      hat: "cap",
+      hairStyle: "bob",
+    },
     -1,
     0,
     0.3,
@@ -211,7 +241,14 @@ function createPerformers(root, characters) {
   characters.push(guitarist);
   const dancer = character(
     root,
-    { shirt: "#aa7ac5", pants: "#d18a68", skin: "#9a6144", hair: "#30252b" },
+    {
+      shirt: "#aa7ac5",
+      pants: "#d18a68",
+      skin: "#9a6144",
+      hair: "#30252b",
+      outfit: "sweater",
+      hairStyle: "bob",
+    },
     1.2,
     0.2,
     -0.5,
@@ -257,6 +294,7 @@ function createFinance(root, characters) {
         skin: ["#bd8b68", "#80533d", "#e2ad8c"][i],
         suit: true,
         hair: "#30282a",
+        hairStyle: ["crop", "swept", "bob"][i],
       },
       x * 1.2,
       i % 2,
@@ -270,7 +308,13 @@ function createFinance(root, characters) {
 function createResident(root, characters) {
   const person = character(
     root,
-    { shirt: "#81887b", pants: "#655d54", hair: "#9b9990", hat: true },
+    {
+      shirt: "#81887b",
+      pants: "#655d54",
+      hair: "#9b9990",
+      hat: "beanie",
+      outfit: "hoodie",
+    },
     0,
     0,
     0.45,

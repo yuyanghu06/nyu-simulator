@@ -7,11 +7,23 @@ export function windowTile(style, variation) {
 }
 
 const glassColors = [
-  [44, 58, 65],
-  [52, 72, 81],
-  [62, 75, 74],
-  [56, 66, 79],
+  [37, 56, 70],
+  [44, 67, 83],
+  [56, 72, 73],
+  [43, 57, 77],
 ];
+
+export function paintedPane(x, y, variant, base) {
+  const slope = variant % 2 === 0 ? 0.32 : -0.24;
+  const projectedHeight = y + (x - 32) * slope;
+  const horizon = 22 + (variant % 4) * 4;
+  const sky = Math.min(1, Math.max(0, (projectedHeight - horizon) / 15));
+  const reflectedRoof =
+    projectedHeight > horizon - 2 && projectedHeight < horizon + 5;
+  const [r, g, b] = base;
+  if (reflectedRoof) return [r + 10, g + 11, b + 13];
+  return [r + 37 * sky, g + 41 * sky, b + 45 * sky];
+}
 
 export function windowTexel(x, y, tile) {
   const family = Math.floor((tile - 32) / 8);
@@ -44,13 +56,8 @@ export function windowTexel(x, y, tile) {
     return { rgb: [145 + (x % 4) * 6, 132 + (x % 4) * 5, 110 + (x % 4) * 3] };
   if (variant === 6 && y > meetingRail)
     return { rgb: [102 + y * 0.7, 82 + y * 0.5, 60 + y * 0.3], open: true };
-  const gradient = Math.max(0, y - 24) * 0.48;
-  const reflection = Math.max(0, 11 - Math.abs(x - y * 0.47 - 12)) * 1.75;
-  const horizon = y > 20 + x * 0.1 ? 9 : 0;
   return {
-    rgb: glassColors[variant % glassColors.length].map(
-      (channel) => channel + gradient + reflection + horizon,
-    ),
+    rgb: paintedPane(x, y, variant, glassColors[variant % glassColors.length]),
     open: true,
   };
 }

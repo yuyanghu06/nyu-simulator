@@ -242,3 +242,13 @@
 - [x] Confirm the live weather source, use limits, and attribution.
 - [x] Implement and verify live campus weather while keeping New York time.
 - [x] Compare the finished fountain and weather scenes and review the combined release.
+
+## NYU campus art
+
+- [x] Isolate art work and review the visual references.
+- [x] Agree on building and character changes.
+- [x] Restyle the mapped blocks and named campus buildings.
+- [x] Redraw the shared character model, clothes and crowd.
+- [x] Compare the buildings and characters in Chrome and check gameplay.
+- [x] Review the changes independently and commit them.
+- [ ] Push the combined release to GitHub main and verify the public game.

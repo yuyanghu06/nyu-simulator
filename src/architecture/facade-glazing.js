@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { windowTexel } from "./window-art.js";
+import { paintedPane, windowTexel } from "./window-art.js";
 
 export const dayTiles = 56;
 export const atlasTiles = dayTiles * 2;
@@ -59,9 +59,9 @@ export function glazingMaterial() {
   const metal = [75, 73, 68];
   const charcoal = [37, 41, 41];
   const panes = [
-    [50, 64, 70],
-    [62, 76, 80],
-    [65, 70, 68],
+    [44, 61, 72],
+    [54, 72, 82],
+    [58, 71, 73],
   ];
   for (let y = 0; y < size; y++) {
     for (let tile = 0; tile < dayTiles; tile++) {
@@ -102,10 +102,6 @@ export function glazingMaterial() {
           (rowhouse && x >= 31 && x <= 33) ||
           (y >= (shop ? 45 : modern ? 43 : 31) &&
             y <= (shop ? 47 : modern ? 44 : 33));
-        const reflection =
-          5 +
-          Math.max(0, 7 - Math.abs(x - y * 0.46 - 13)) * 1.9 +
-          (y / size) * 12;
         const tone =
           tile === 8 ? [66, 68, 61] : panes[(tile - 1) % panes.length];
         const curtain =
@@ -134,7 +130,7 @@ export function glazingMaterial() {
                     : metal
                 : rail
                   ? metal
-                  : tone.map((value) => value + reflection);
+                  : paintedPane(x, y, tile, tone);
         pixels[index] = color[0];
         pixels[index + 1] = color[1];
         pixels[index + 2] = color[2];

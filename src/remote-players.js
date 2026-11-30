@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createCharacter, setCharacterShirt } from "./characters.js";
+import { createCampusAvatar, setCharacterShirt } from "./characters.js";
 import { createPlayerAnimation } from "./player-animation.js";
 import { addFloatingText } from "./scene-props.js";
 
@@ -16,7 +16,7 @@ export function createRemotePlayers(scene) {
   function receivePose(id, pose) {
     let peer = peers.get(id);
     if (!peer) {
-      const avatar = createCharacter({ shirt: pose.shirt });
+      const avatar = createCampusAvatar(pose.shirt);
       avatar.traverse((object) => {
         if (!object.isMesh) return;
         object.castShadow = false;

@@ -4,12 +4,12 @@
   instructions and spoken lines beside the speaker on screen.
 - multiplayer.js connects to Supabase after Jump in. It tracks who is in the
   room and sends short updates when a player moves.
-- remote-players.js draws and animates other players using the same voxel
-  character model as the local player. It uses the shared floating text for
+- remote-players.js draws and animates other players using the same faceted
+  hoodie, backpack and sneakers as the local player. It uses the shared floating text for
   numbered titles above other players, keeps connected avatars eligible for
   drawing, and frees their title textures when they leave.
 - player.js handles eased walking/running, smooth facing, jumping and the over-the-shoulder camera.
-- player-input.js captures/releases the desktop mouse and preserves touch dragging; player-animation.js blends idle, walk/run, airborne and landing motion using the existing voxel pieces.
+- player-input.js captures/releases the desktop mouse and preserves touch dragging; player-animation.js blends idle, walk/run, airborne and landing motion using the same arm and leg joints.
 - world.js loads the campus and the distant Fifth Avenue scenery. campus-extent.js
   defines the walking area and the extra portion of the avenue visible to the
   north. collision.js stops the player at buildings and samples ground heights.
@@ -23,13 +23,15 @@
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
 - foliage.js keeps each mapped tree location and trunk, with three layered,
   block-shaped crowns and a palette that lightens toward the tips.
-- characters.js defines original people. street-scenes.js places the fictional
+- characters.js defines campus outfits and how their parts move.
+  character-shapes.js makes the faceted pieces and supplies the shared shapes
+  for the park crowd. street-scenes.js places the fictional
   encounters, supplies their labels and dialogue, and identifies the closest
   speaker in reach. scene-props.js builds the props and draws overhead text
   that faces the camera and has no walking obstacle.
   The Chess Regulars use the paved northwest junction by the paired park lamps.
 - park-crowd-layout.js places park visitors on clear paving. park-crowd.js
-  animates the visitors and draws their shared meshes. park-crowd-poses.js
+  animates the visitors and draws five groups of shared shapes with moving foot shadows. park-crowd-poses.js
   defines walking, social gestures, and motion for the park's performers and
   chess players.
 - campus-sun.js calculates sunrise, sunset, and sun direction from the current
