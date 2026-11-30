@@ -55,6 +55,36 @@ Courant's new door assembly and the measured Stern approach.
 
 ---
 
+# Tall grass in Washington Square Park
+
+Ready for release. Independent browser testing and evaluation passed.
+
+Washington Square Park has 78 tall grass patches on the lawns. The release
+includes the 32 previously verified park visitors and the new performer and
+chess animations. The exact release passed formatting, all 54 tests and build.
+
+Publish the GitHub main commit and verify the public build.
+
+[Scope](park-grass/info.md) · [Selected clear lawn patches for tall grass](history/2026-11-30_13-17-59-273919-planner-park-grass-plan.md) · [Captured the lawns before tall grass](history/2026-11-30_13-19-58-272353-tester-park-grass-baseline.md) · [Added tall grass to the existing lawns](history/2026-11-30_13-19-58-272817-coder-park-grass-implementation.md) · [Verified tall grass and clear paths in Chrome](history/2026-11-30_13-21-12-412002-tester-park-grass-verified.md) · [Accepted tall grass and scoped release](history/2026-11-30_13-21-38-510720-evaluator-park-grass-accepted.md) · [Prepared grass and crowd for the main branch](history/2026-11-30_13-21-38-511490-orchestrator-park-grass-release-prepared.md)
+
+---
+
+# Livelier Washington Square Park
+
+Complete. Independent Chrome testing and review passed.
+
+Washington Square has 32 additional visitors. Eighteen walk the paths;
+others talk, watch, applaud, check a phone, or take photos. The guitarist
+strums, the hoop spins and tilts, and the chess players reach in turn.
+The fountain arrival view is clear. All 54 tests and the build passed.
+
+The crowd is included in the tall-grass release. Matched pictures and motion
+previews are in artifacts/park-crowd and artifacts/park-crowd-independent.
+
+[Scope](park-crowd/info.md) · [Planned visitors and park animations](history/2026-11-30_13-00-10-561882-planner-park-crowd-plan.md) · [Checked park paving for visitors](history/2026-11-30_13-01-32-042714-planner-park-crowd-paving.md) · [Captured the earlier park in Chrome](history/2026-11-30_13-01-32-043384-tester-park-crowd-browser-baseline.md) · [Added moving visitors and animated performers](history/2026-11-30_13-05-27-450659-coder-park-crowd-implemented.md) · [Checked visitor motion and spotted a blocked view](history/2026-11-30_13-08-06-888171-tester-park-crowd-first-walkthrough.md) · [Moved the fountain group beside the arrival](history/2026-11-30_13-08-06-889403-coder-park-crowd-fountain-framing.md) · [Verified the corrected park in Chrome](history/2026-11-30_13-09-27-236697-tester-park-crowd-final-browser.md) · [Accepted the new crowd and animations](history/2026-11-30_13-09-27-237436-evaluator-park-crowd-accepted.md) · [Delivered livelier Washington Square Park](history/2026-11-30_13-09-27-237909-orchestrator-park-crowd-delivered.md)
+
+---
+
 # Completed audit: NYU buildings
 
 Audited eight dedicated NYU models and 35 NYU-tagged map buildings. All 43 loaded

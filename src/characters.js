@@ -51,18 +51,20 @@ export function createCharacter({
   box(leftArm, [0.14, 0.17, 0.15], [0, -0.48, 0], skin);
   box(rightArm, [0.14, 0.17, 0.15], [0, -0.48, 0], skin);
   box(root, [0.14, 0.13, 0.14], [0, 1.43, 0], skin);
+  const face = new THREE.Group();
+  face.position.y = 1.62;
+  root.add(face);
   const head = new THREE.Mesh(
     new THREE.SphereGeometry(0.205, 10, 8),
     material(skin),
   );
   head.scale.set(0.87, 1, 0.85);
-  head.position.y = 1.62;
   head.castShadow = true;
-  root.add(head);
-  box(root, [0.33, 0.15, 0.29], [0, 1.76, -0.015], hair);
-  box(root, [0.33, 0.16, 0.08], [0, 1.65, -0.14], hair);
+  face.add(head);
+  box(face, [0.33, 0.15, 0.29], [0, 0.14, -0.015], hair);
+  box(face, [0.33, 0.16, 0.08], [0, 0.03, -0.14], hair);
   for (const x of [-0.065, 0.065]) {
-    box(root, [0.024, 0.025, 0.013], [x, 1.64, 0.172], "#201e26");
+    box(face, [0.024, 0.025, 0.013], [x, 0.02, 0.172], "#201e26");
   }
   if (suit) {
     box(root, [0.13, 0.37, 0.025], [0, 1.18, 0.16], "#f9f5ee");
@@ -72,10 +74,10 @@ export function createCharacter({
     box(rightArm, [0.13, 0.06, 0.05], [0, -0.54, 0], "#9b8c78");
   }
   if (hat) {
-    box(root, [0.42, 0.07, 0.43], [0, 1.81, 0.03], shirt);
-    box(root, [0.31, 0.14, 0.29], [0, 1.89, -0.01], shirt);
+    box(face, [0.42, 0.07, 0.43], [0, 0.19, 0.03], shirt);
+    box(face, [0.31, 0.14, 0.29], [0, 0.27, -0.01], shirt);
   }
-  root.userData = { leftLeg, rightLeg, leftArm, rightArm, torso, shirt };
+  root.userData = { leftLeg, rightLeg, leftArm, rightArm, torso, face, shirt };
   return root;
 }
 

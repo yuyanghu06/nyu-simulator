@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { loadCampus } from "./world.js";
 import { createStreetScenes } from "./street-scenes.js";
+import { createParkCrowd } from "./park-crowd.js";
 import { createPlayer, PLAYER_HEIGHT, PLAYER_RADIUS } from "./player.js";
 import { createAtmosphere } from "./atmosphere.js";
 import { createCampusNightLighting } from "./night-lighting.js";
 import { createMapUI } from "./map-ui.js";
 import { createStreetDressing } from "./street-dressing.js";
 import { createParkFences } from "./park-fences.js";
+import { createParkGrass } from "./park-grass.js";
 import { addBarkDetail, addSurfaceDetail } from "./surface-detail.js";
 import { createStreetMarkings } from "./street-markings.js";
 import { createFountainDetail } from "./fountain-detail.js";
@@ -23,6 +25,7 @@ const hud = $("hud");
 let game = false,
   player,
   scenes,
+  parkCrowd,
   mapUI,
   world,
   fountain,
@@ -228,6 +231,7 @@ function frame(now) {
     camera.lookAt(10, 9, 38);
   }
   if (scenes) scenes.update(dt, elapsed, player.position);
+  parkCrowd?.update(elapsed);
   fountain?.update(elapsed);
   playerShadow?.update(player, game);
   hudTimer += dt;
@@ -266,6 +270,9 @@ try {
   const fences = createParkFences(world);
   world.collision.addObstacles(fences.obstacles, { camera: false });
   scene.add(fences.root);
+  scene.add(createParkGrass(world.collision, fences.metadata.segments));
+  parkCrowd = createParkCrowd(world.collision);
+  scene.add(parkCrowd.root);
   player = createPlayer(scene, camera, canvas, world.collision);
   player.setUnlockHandler(() => {
     if (game && !document.querySelector("dialog[open]"))

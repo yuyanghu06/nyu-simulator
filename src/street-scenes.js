@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { boxObstacle, circleObstacle } from "./prop-obstacle.js";
+import { animateStreetCharacter } from "./park-crowd-poses.js";
 import {
   createCafe,
   createChess,
@@ -191,15 +192,9 @@ export function createStreetScenes(scene, collision) {
     },
     update(dt, time) {
       flockTime = Math.max(0, flockTime - dt);
-      characters.forEach((person, i) => {
-        const motion = Math.sin(time * 1.7 + i * 0.9);
-        person.userData.torso.rotation.z = motion * 0.018;
-        if (person.userData.performer) {
-          person.userData.leftArm.rotation.z = -0.8 + motion * 0.25;
-          person.userData.rightArm.rotation.z = 0.8 + motion * 0.25;
-          person.rotation.y = -0.5 + Math.sin(time * 0.8) * 0.4;
-        }
-      });
+      characters.forEach((person, i) =>
+        animateStreetCharacter(person, time, i),
+      );
       birds.forEach((bird, i) => {
         const flight = Math.min(1, flockTime / 2, (14 - flockTime) / 1.2);
         const flying = flockTime > 0;

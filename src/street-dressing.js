@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import layout from "./data/street-dressing.json" with { type: "json" };
 import { boxObstacle } from "./prop-obstacle.js";
 import { createSidewalkDetails } from "./sidewalk-details.js";
+import { grassBlade } from "./grass-blade.js";
 
 const iron = "#354139";
 const black = "#2d3531";
@@ -189,31 +190,6 @@ function rack({ part, box }) {
     for (const z of [-0.32, 0.32])
       box([0.117, 0.032, 0.16], [x, 0.022, z], black);
   }
-}
-
-function grassBlade(height, thickness, bend) {
-  const geometry = new THREE.BufferGeometry();
-  const v = [
-    -thickness,
-    0,
-    0,
-    thickness,
-    0,
-    0,
-    -thickness * 0.67,
-    height * 0.55,
-    bend * 0.29,
-    thickness * 0.67,
-    height * 0.55,
-    bend * 0.29,
-    0,
-    height,
-    bend,
-  ];
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-  geometry.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]);
-  geometry.computeVertexNormals();
-  return geometry;
 }
 
 function planting({ part, rand }, scale = 1, flowers = true) {

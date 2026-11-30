@@ -178,6 +178,8 @@ function createChess(root, characters) {
   );
   poseSeated(a);
   poseSeated(b);
+  a.userData.activity = "chess";
+  b.userData.activity = "chess";
   characters.push(a, b);
   box(root, 1.7, 0.04, 0.8, "#8c8169", 2.1, 0.04, 0);
   sign(root, ["CHESS IN THE PARK", "STILL UNDEFEATED", "Pull up a chair."], {
@@ -199,8 +201,9 @@ function createPerformers(root, characters) {
     0,
     0.3,
   );
-  guitarist.userData.rightArm.rotation.x = -0.8;
-  guitarist.userData.leftArm.rotation.x = -0.7;
+  guitarist.userData.activity = "guitar";
+  guitarist.userData.rightArm.rotation.set(-1.51, 0, -0.16);
+  guitarist.userData.leftArm.rotation.set(-0.82, 0, 0.33);
   const guitar = new THREE.Group();
   guitar.position.set(0, 0.9, 0.36);
   guitar.rotation.z = -0.45;
@@ -228,6 +231,7 @@ function createPerformers(root, characters) {
     -0.5,
   );
   dancer.userData.performer = true;
+  dancer.userData.activity = "hoop";
   characters.push(dancer);
   const hoop = new THREE.Mesh(
     new THREE.TorusGeometry(0.62, 0.025, 5, 40),
@@ -235,7 +239,16 @@ function createPerformers(root, characters) {
   );
   hoop.rotation.x = Math.PI / 2;
   hoop.position.y = 0.94;
+  for (const angle of [0, 2.1, 4.2]) {
+    const stripe = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.027, 5, 4, 0.28),
+      mat("#965076"),
+    );
+    stripe.rotation.z = angle;
+    hoop.add(stripe);
+  }
   dancer.add(hoop);
+  dancer.userData.hoop = hoop;
   box(root, 0.8, 0.12, 0.5, "#4d4546", -0.4, 0.1, 1.8);
   for (let i = 0; i < 5; i++)
     cylinder(

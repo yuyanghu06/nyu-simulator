@@ -8,6 +8,10 @@
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
 - foliage.js keeps actual tree locations and replaces faceted crowns with stepped block-style canopies.
 - characters.js defines original people; street-scenes.js and scene-props.js provide fictional street encounters and props.
+- park-crowd-layout.js places park visitors on clear paving. park-crowd.js
+  animates the visitors and draws their shared meshes. park-crowd-poses.js
+  defines walking, social gestures, and motion for the park's performers and
+  chess players.
 - campus-sun.js calculates sunrise, sunset, and sun direction from the current
   time at Washington Square. atmosphere.js uses them to update the sky, sunlight,
   fog, and night fill without changing the underlying building colors.
@@ -31,6 +35,10 @@ fountain-stone.js builds the basin, stepped rim and walkable apron.
 fountain-water.js draws the moving water and spray, and fountain-detail.js
 places and animates them. ground-sampler.js finds the surfaces under the player's
 feet. player-shadow.js follows the avatar while the world uses cached sun shadows.
+
+park-grass.js places tall grass clumps on visible park lawns and checks for
+paths and solid fixtures. grass-blade.js supplies the bent blade shape used
+by lawn grass and the existing planters.
 
 park-fences.js finds visible path–lawn borders in the mapped paving and adds low metal fences, with matching walking obstacles. landmarks/washington-arch.js creates the detailed original arch at its saved map position.
 

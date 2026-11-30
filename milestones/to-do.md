@@ -145,6 +145,20 @@
 - [x] Pass formatting, tests and build, then obtain independent review.
 - [x] Record and show the finished street-level images.
 
+## Tall grass in Washington Square Park
+
+- [x] Select clear lawn areas and capture earlier park views.
+- [x] Add tall grass patches to existing lawns.
+- [x] Verify placement, game views and walking independently.
+- [ ] Push the grass and crowd update and verify the live game.
+
+## Livelier Washington Square Park
+
+- [x] Plan additional visitors and animations around the park.
+- [x] Add visitors to clear paving and animate the performers and regulars.
+- [x] Verify routes, animations, interactions and the game build independently.
+- [x] Review the results and provide in-game pictures and a motion preview.
+
 ## All building bases QA
 
 - [x] Check the dedicated buildings and all 16 city map tiles for visible wall-to-ground gaps.
