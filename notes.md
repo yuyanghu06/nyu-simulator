@@ -80,3 +80,8 @@
   local update has layered trees, refined people, a campus flyover and the
   violet map, plus the guest movement and activity features. See
   [Campus play and art](milestones/campus-play-and-art/info.md).
+
+- November 30, 2026. The user supplied four photos of the renovated Stern
+  plaza and noted that the white pieces in front of Tisch glow at night.
+  Use the photos for the West Fourth Street frontage, the courtyard, seating
+  and Tisch Hall. [Gould Plaza renovation](milestones/gould-plaza-renovation/info.md).

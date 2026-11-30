@@ -23,3 +23,6 @@ street-height images and the approach checks for Kimmel, Bobst, Stern and Couran
 
 `building-ground-qa.md` records the full-map building-base survey, measured
 ground contact, public walking routes and before-and-after images.
+
+`gould-plaza-reference.md` records the four renovation photos, nearby building
+references, and how the white seats light up after sunset.

@@ -6,6 +6,7 @@ import { loadCampus, CAMPUS_BOUNDS } from "../src/world.js";
 import { createStreetScenes } from "../src/street-scenes.js";
 import { createStreetDressing } from "../src/street-dressing.js";
 import { createStreetMarkings } from "../src/street-markings.js";
+import { createCampusNightLighting } from "../src/night-lighting.js";
 import { createPlayer, PLAYER_HEIGHT, PLAYER_RADIUS } from "../src/player.js";
 
 const context = new Proxy(
@@ -474,4 +475,39 @@ test("crosswalk paint follows roads and crossing ramps without floating", () => 
       `Stripe height ${surfaceY} does not follow ground height ${hit.y}`,
     );
   }
+});
+
+test("Tisch seating stays on the Gould Plaza paving and lights only at night", () => {
+  const plaza = world.root.getObjectByName("gould-plaza");
+  const fixtures = plaza.getObjectByName("Renovated Gould Plaza furnishings");
+  const shells = fixtures.getObjectByName(
+    "Gould Plaza illuminated triangular seats",
+  );
+  const seats = plaza.userData.obstacles.filter(
+    ({ source }) => source === "Gould Plaza: illuminated seats",
+  );
+  assert.equal(seats.length, 9);
+  for (const { polygon, bottom, top } of seats) {
+    const [x, z] = polygon.reduce(
+      ([a, b], [x, z]) => [a + x / polygon.length, b + z / polygon.length],
+      [0, 0],
+    );
+    const paving = world.collision.sampleGround(x, z);
+    assert.equal(paving?.name, "Gould Plaza paving");
+    assert.ok(Math.abs(paving.y - bottom) < 0.08, "Seat base meets its paving");
+    assert.ok(world.collision.isBlocked(x, z, PLAYER_RADIUS, { bottom, top }));
+  }
+
+  const lighting = createCampusNightLighting(world, dressing);
+  const light = lighting.root.getObjectByName(
+    "Soft light on the paving at Gould Plaza",
+  );
+  assert.equal(shells.material.emissiveIntensity, 0);
+  assert.equal(light.parent.visible, false);
+  lighting.setNight(true);
+  assert.ok(shells.material.emissiveIntensity > 1);
+  assert.equal(light.parent.visible, true);
+  lighting.setNight(false);
+  assert.equal(shells.material.emissiveIntensity, 0);
+  assert.equal(light.parent.visible, false);
 });

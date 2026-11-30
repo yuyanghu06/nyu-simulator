@@ -261,3 +261,12 @@
 - [x] Add guest names, wardrobe sharing and opt-in two-player tag.
 - [x] Verify the final play and art changes independently and commit the result.
 - [ ] Shared race records and service-judged tag remain separate hosted work.
+
+## Gould Plaza renovation
+
+- [x] Compare all four photos with the mapped Stern plaza and pin the baseline.
+- [x] Rebuild the West Fourth Street frontage, plaza surfaces and circulation.
+- [x] Model the new Tisch entrance, planters, chairs and illuminated seating.
+- [x] Correct the old Tisch window overlap and fit the glass on the nearby buildings.
+- [x] Compare day and night in Chrome and verify walking and travel.
+- [x] Obtain independent review and save the accepted changes.

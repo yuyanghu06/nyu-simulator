@@ -22,7 +22,14 @@ function lampGlowTexture() {
   return texture;
 }
 
-function createLampPools(lampPools, sampleGround) {
+function createLampPools(
+  lampPools,
+  sampleGround,
+  {
+    color = "#ffbc70",
+    name = "Warm pools under the street and park lamps",
+  } = {},
+) {
   const patches = lampPools.map(({ x, z, radius }) => {
     const geometry = new THREE.PlaneGeometry(radius * 2, radius * 2, 6, 6);
     geometry.rotateX(-Math.PI / 2);
@@ -37,7 +44,7 @@ function createLampPools(lampPools, sampleGround) {
   const geometry = mergeGeometries(patches, false);
   patches.forEach((patch) => patch.dispose());
   const material = new THREE.MeshBasicMaterial({
-    color: "#ffbc70",
+    color,
     map: lampGlowTexture(),
     transparent: true,
     blending: THREE.AdditiveBlending,
@@ -45,7 +52,7 @@ function createLampPools(lampPools, sampleGround) {
     toneMapped: false,
   });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = "Warm pools under the street and park lamps";
+  mesh.name = name;
   return mesh;
 }
 
@@ -87,14 +94,23 @@ export function createCampusNightLighting(world, dressing) {
   root.add(effects);
 
   const materials = new Set();
+  const plazaPools = [];
   for (const model of [world.root, dressing.root]) {
     model.traverse((object) => {
       if (object.material?.userData?.nightEmission)
         materials.add(object.material);
+      plazaPools.push(...(object.userData.nightPools ?? []));
       for (const accent of object.userData.nightAccents ?? [])
         effects.add(createLedStrip(accent));
     });
   }
+  if (plazaPools.length)
+    effects.add(
+      createLampPools(plazaPools, world.collision.sampleGround, {
+        color: "#ffe7c4",
+        name: "Soft light on the paving at Gould Plaza",
+      }),
+    );
   const arch = world.root.getObjectByName("washington-square-arch");
   const uplights = createArchLights(root, arch);
   let isNight = false;

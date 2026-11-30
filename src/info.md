@@ -55,7 +55,8 @@
   draws rain or snow near the camera and hides the particles when reduced
   motion is enabled.
 - night-lighting.js switches lit windows, lamp lenses and ground light, the
-  arch uplights, and colored entrance strips on at sunset and off at sunrise.
+  arch uplights, colored entrance strips, and the glowing seats on Gould Plaza
+  on at sunset and off at sunrise.
 - map-ui.js draws the campus and violet-framed minimap, lists searchable
   destinations, and places temporary travel pins and activity markers.
 - style.css, hud.css, responsive.css and dialogs.css style the title, game and dialogs.

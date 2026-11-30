@@ -1,3 +1,41 @@
+# Gould Plaza renovation
+
+Update the Stern plaza to match the four photos the user supplied. The
+white seating outside Tisch Hall should illuminate after sunset using the
+existing New York clock.
+
+The new courtyard has pale staggered paving, young planted trees, pavers
+with subtle circular bands, outdoor chairs and nine illuminated seats.
+The West Fourth Street frontage has a timber canopy, perforated screens,
+a planted granite wall, cable rails, a walking ramp and stairs. Tisch Hall
+has a broad glass entrance and four frosted bays. New upper glass follows
+the Kaufman rotunda and the plaza side of Warren Weaver Hall.
+
+The updated Tisch doorway covers the old window trim and fits walking
+barriers to the visible jambs. Chrome checked the four photo angles,
+daylight, night and the next morning. Both map arrivals, seven walking
+routes and all nine seat footprints worked. The campus race route still
+reached Courant. All 65 tests, the build and independent review passed.
+
+The glow is an estimate from the user’s description. The existing game map
+sets the taller street-to-plaza rise. The update is ready in local preview.
+
+[Scope](gould-plaza-renovation/info.md)
+[Scoped the Gould Plaza renovation](history/2026-11-30_16-14-37-814445-orchestrator-scoped-the-plaza-renovation.md)
+[Checked the four plaza photos](history/2026-11-30_16-18-05-309004-researcher-checked-the-four-plaza-photos.md)
+[Fitted the plaza plan to the map](history/2026-11-30_16-18-05-341099-planner-fitted-the-plaza-to-the-map.md)
+[Captured the old courtyard in Chrome](history/2026-11-30_16-18-05-380225-tester-captured-the-old-courtyard.md)
+[Modeled white seating and plaza lights](history/2026-11-30_16-18-05-416594-orchestrator-modeled-seats-and-night-pools.md)
+[Built the street frontage and paving](history/2026-11-30_16-27-34-117595-coder-built-the-street-frontage.md)
+[Rebuilt the Tisch Hall frontage](history/2026-11-30_16-27-34-193129-coder-rebuilt-the-tisch-front.md)
+[Found and rechecked the Tisch overlap](history/2026-11-30_16-27-34-283067-tester-found-and-rechecked-the-window-overlap.md)
+[Fitted the surrounding glass and seating light](history/2026-11-30_16-27-34-381957-orchestrator-fitted-adjacent-facades.md)
+[Verified the renovated plaza in Chrome](history/2026-11-30_16-28-59-207788-tester-verified-the-renovated-plaza-in-chrome.md)
+[Accepted the finished plaza renovation](history/2026-11-30_16-28-59-243299-evaluator-accepted-the-plaza-renovation.md)
+[Delivered the local plaza renovation](history/2026-11-30_16-28-59-277211-orchestrator-delivered-the-local-plaza-renovation.md)
+
+---
+
 # Campus play and art
 
 Expand NYU campus play using the public Stanford Simulator as a

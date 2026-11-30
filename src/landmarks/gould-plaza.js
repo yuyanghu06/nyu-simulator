@@ -1,10 +1,117 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { boxObstacle } from "../prop-obstacle.js";
+import { createGouldFrontage } from "./gould-plaza-frontage.js";
+import { createGouldFurnishings } from "./gould-plaza-furnishings.js";
+import { createTischPlazaFront } from "./tisch-plaza-front.js";
 
-// Photo-informed permanent plaza layout, not a survey or a 2026 renovation model.
-// Replaces the entire exported Gould GLB. Identity root, Washington Square meters.
-// Reference derivation and dated photographs: docs/gould-plaza-reference.md.
+const southApron = new THREE.Color("#d3d1cc");
+const circle = new THREE.Color("#bcbdbb");
+const courtyard = new THREE.Color("#b4a99a");
+const pergolaPaving = new THREE.Color("#90908d");
+
+function stoneTone(x, z, col, row, tone) {
+  const inApron =
+    THREE.MathUtils.smoothstep(x, 12.5, 15.2) *
+    (1 - THREE.MathUtils.smoothstep(x, 45.1, 48.0)) *
+    THREE.MathUtils.smoothstep(z, 12.9, 15.45);
+  const underPergola =
+    THREE.MathUtils.smoothstep(x, 6.7, 7.25) *
+    (1 - THREE.MathUtils.smoothstep(x, 56.5, 57.2)) *
+    (1 - THREE.MathUtils.smoothstep(z, 8.1, 9.1));
+  const ringRadius = Math.hypot(x - 33.2, z - 26.1);
+  const outsideBand = Math.abs(ringRadius - 11.5);
+  const insideBand = Math.abs(ringRadius - 6.2);
+  const ringColor =
+    0.57 * (1 - THREE.MathUtils.smoothstep(outsideBand, 0.17, 0.61)) +
+    0.36 * (1 - THREE.MathUtils.smoothstep(insideBand, 0.09, 0.43));
+  const seed = Math.imul(col, 92837111) ^ Math.imul(row, 689287499);
+  const variation =
+    ((Math.imul(seed ^ (seed >>> 13), 15485863) >>> 0) / 2 ** 32) * 0.12;
+
+  return tone
+    .copy(courtyard)
+    .lerp(southApron, inApron)
+    .lerp(circle, inApron * ringColor)
+    .lerp(pergolaPaving, underPergola)
+    .multiplyScalar(0.94 + variation);
+}
+
+function graniteTexture() {
+  const size = 128;
+  const specks = new Uint8Array(size * size * 4);
+  let state = 0x9d1b98cf;
+  for (let i = 0; i < specks.length; i += 4) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const sample = state >>> 24;
+    const tone = sample < 37 ? 196 + sample : 230 + sample * 0.09;
+    specks.set([tone, tone, tone, 255], i);
+  }
+  const texture = new THREE.DataTexture(specks, size, size);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function createPavers({ inside, elevation, frame }) {
+  const positions = [];
+  const colors = [];
+  const uv = [];
+  const tone = new THREE.Color();
+  const pitchX = 0.92;
+  const pitchZ = 0.455;
+  const joint = 0.014;
+  const width = pitchX - joint;
+  const depth = pitchZ - joint;
+  let pavers = 0;
+
+  for (let row = 0; row * pitchZ < 62.3; row++) {
+    const z = joint + row * pitchZ;
+    for (let col = 0; col * pitchX < 58.7; col++) {
+      const x = 0.31 + (col - (row % 3) / 3) * pitchX;
+      const corners = [
+        [x, z],
+        [x, z + depth],
+        [x + width, z + depth],
+        [x + width, z],
+      ];
+      if (!corners.every(([a, b]) => inside(a, b))) continue;
+      stoneTone(x + width / 2, z + depth / 2, col, row, tone);
+      for (const i of [0, 1, 2, 0, 2, 3]) {
+        const [a, b] = corners[i];
+        positions.push(a, elevation(a) + 0.009, b);
+        colors.push(tone.r, tone.g, tone.b);
+        uv.push(a * 1.08, b * 1.08);
+      }
+      pavers++;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3),
+  );
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.computeVertexNormals();
+  geometry.applyMatrix4(frame);
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      map: graniteTexture(),
+      roughness: 0.94,
+    }),
+  );
+  mesh.name = "Gould Plaza paving";
+  return { mesh, pavers };
+}
+
+// Original reconstruction of the renovation from four courtyard photographs.
 export function createGouldPlaza() {
   const origin = new THREE.Vector3(98.137, 0, 174.033);
   const east = new THREE.Vector3(0.84055, 0, 0.54173).normalize();
@@ -72,21 +179,6 @@ export function createGouldPlaza() {
       .map(([x, z]) => [x + 0.3, z]),
     [0.3, 13.2],
   ];
-  const colors = {
-    base: "#9b968a",
-    paving: "#bcb8aa",
-    light: "#d3d1c3",
-    red: "#987261",
-    glass: "#789c98",
-    frame: "#58645f",
-    wood: "#756955",
-    metal: "#6b7370",
-    soil: "#514837",
-    leaf: "#68844e",
-    leafLight: "#8da36a",
-  };
-  const batches = new Map();
-  const groundMeshes = [];
   const obstacles = [];
   const elevation = (x) => 2.93 + (x / 60) * (3.752 - 2.89);
   function inside(x, z) {
@@ -99,74 +191,6 @@ export function createGouldPlaza() {
     }
     return result;
   }
-  function add(
-    geometry,
-    material,
-    { relative = true, walkable = false, obstacle } = {},
-  ) {
-    let plain = geometry.index ? geometry.toNonIndexed() : geometry;
-    if (plain !== geometry) geometry.dispose();
-    plain.deleteAttribute("uv");
-    const positions = plain.getAttribute("position");
-    if (relative)
-      for (let i = 0; i < positions.count; i++)
-        positions.setY(i, positions.getY(i) + elevation(positions.getX(i)));
-    if (obstacle) {
-      plain.computeBoundingBox();
-      obstacles.push(
-        boxObstacle(plain.boundingBox, frame, {
-          source: `Gould Plaza: ${obstacle}`,
-        }),
-      );
-    }
-    plain.computeVertexNormals();
-    plain.applyMatrix4(frame);
-    const key = `${material}:${walkable}`;
-    if (!batches.has(key)) batches.set(key, { material, walkable, meshes: [] });
-    batches.get(key).meshes.push(plain);
-  }
-  function box(x, z, w, d, bottom, top, material, options) {
-    const geometry = new THREE.BoxGeometry(w, top - bottom, d);
-    geometry.translate(x + w / 2, (bottom + top) / 2, z + d / 2);
-    add(geometry, material, options);
-  }
-  function surface(x, z, w, d, height, material) {
-    const geometry = new THREE.PlaneGeometry(w, d);
-    geometry.rotateX(-Math.PI / 2);
-    geometry.translate(x + w / 2, height, z + d / 2);
-    add(geometry, material, { walkable: true });
-  }
-  function groundedBox(x, z, w, d, top, material, obstacle) {
-    const geometry = new THREE.BoxGeometry(w, 1, d);
-    geometry.translate(x + w / 2, 0, z + d / 2);
-    const positions = geometry.attributes.position;
-    for (let i = 0; i < positions.count; i++)
-      positions.setY(
-        i,
-        positions.getY(i) < 0 ? -0.12 : elevation(positions.getX(i)) + top,
-      );
-    add(geometry, material, { relative: false, walkable: !obstacle, obstacle });
-  }
-  function rod(a, b, radius, material = "metal") {
-    const from = new THREE.Vector3(a[0], a[1], a[2]);
-    const to = new THREE.Vector3(b[0], b[1], b[2]);
-    const delta = to.clone().sub(from);
-    const geometry = new THREE.CylinderGeometry(
-      radius,
-      radius,
-      delta.length(),
-      8,
-    );
-    geometry.applyQuaternion(
-      new THREE.Quaternion().setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        delta.normalize(),
-      ),
-    );
-    geometry.translate(...from.add(to).multiplyScalar(0.5).toArray());
-    add(geometry, material, { obstacle: "railings" });
-  }
-
   function slabEdge([ax, az], [bx, bz]) {
     const span = Math.hypot(bx - ax, bz - az);
     const sections = Math.ceil(span / 3);
@@ -195,10 +219,10 @@ export function createGouldPlaza() {
     }
   }
 
-  // Leave the central stepped entrance open. The other slab faces are solid
-  // walls below the walking surface and don't extend into the upper court.
-  slabEdge(outline[0], [6, 0]);
-  slabEdge([53, 0], outline[1]);
+  // Solid slab edges leave the staircase and west ramp landings open.
+  slabEdge(outline[0], [7.8, 0]);
+  slabEdge([10.5, 0], [49.35, 0]);
+  slabEdge([57.1, 0], outline[1]);
   for (let i = 1; i < outline.length; i++)
     slabEdge(outline[i], outline[(i + 1) % outline.length]);
 
@@ -215,249 +239,44 @@ export function createGouldPlaza() {
   const pos = slab.attributes.position;
   for (let i = 0; i < pos.count; i++)
     pos.setY(i, pos.getY(i) < 0.5 ? -0.12 : elevation(pos.getX(i)));
-  add(slab, "base", { relative: false, walkable: true });
+  slab.computeVertexNormals();
+  slab.applyMatrix4(frame);
+  const base = new THREE.Mesh(
+    slab,
+    new THREE.MeshStandardMaterial({ color: "#9d9890", roughness: 0.98 }),
+  );
+  base.name = "Gould Plaza paving";
 
-  const skylights = [
-    { x: 29, z: 9, w: 10.6, d: 8.4 },
-    { x: 42, z: 9, w: 10.6, d: 8.4 },
-  ];
-  let pavers = 0;
-  // Small concrete squares and pale crossing bands with red granite junctions,
-  // as seen in NYU's pre-renovation photographs. No photographic texture is used.
-  const pitch = 0.56;
-  for (let col = 0; col < 105; col++)
-    for (let row = 0; row < 112; row++) {
-      const x = 0.32 + col * pitch,
-        z = 0.02 + row * pitch;
-      const w = pitch - 0.025,
-        d = pitch - 0.025;
-      if (
-        ![
-          [x, z],
-          [x + w, z],
-          [x, z + d],
-          [x + w, z + d],
-        ].every(([a, b]) => inside(a, b))
-      )
-        continue;
-      const cx = x + w / 2,
-        cz = z + d / 2;
-      if (
-        skylights.some(
-          (s) =>
-            cx > s.x - 0.1 &&
-            cx < s.x + s.w + 0.1 &&
-            cz > s.z - 0.1 &&
-            cz < s.z + s.d + 0.1,
-        )
-      )
-        continue;
-      const bandX = col % 10 === 0;
-      const bandZ = row % 10 === 0;
-      surface(
-        x,
-        z,
-        w,
-        d,
-        0.015,
-        bandX && bandZ ? "red" : bandX || bandZ ? "light" : "paving",
-      );
-      pavers++;
-    }
-  for (const s of skylights) {
-    box(s.x - 0.09, s.z - 0.09, s.w + 0.18, s.d + 0.18, 0.012, 0.045, "frame", {
-      walkable: true,
-    });
-    const columns = 8,
-      rows = 7;
-    for (let i = 0; i < columns; i++)
-      for (let j = 0; j < rows; j++)
-        surface(
-          s.x + (i * s.w) / columns + 0.035,
-          s.z + (j * s.d) / rows + 0.035,
-          s.w / columns - 0.07,
-          s.d / rows - 0.07,
-          0.055,
-          "glass",
-        );
-  }
-  // The six front risers and red stone cheek walls are visible in the official
-  // admissions photograph. They remain within the plaza frontage, not a road.
-  for (let step = 0; step < 6; step++)
-    groundedBox(
-      6,
-      -2.7 + step * 0.45,
-      47,
-      (6 - step) * 0.45,
-      -0.9 + step * 0.18,
-      "light",
-    );
-  // Datum reconciliation, not a photographed feature: the exported scene has
-  // flat ground roughly 2m below the real surrounding sidewalk. A lower flight
-  // connects that ground to the six reference risers without a vertical curb.
-  for (let step = 0; step < 14; step++) {
-    const geometry = new THREE.BoxGeometry(47, 1, (14 - step) * 0.28);
-    geometry.translate(29.5, 0, -6.62 + step * 0.28 + (14 - step) * 0.14);
-    const positions = geometry.attributes.position;
-    for (let i = 0; i < positions.count; i++) {
-      const top =
-        -0.12 + ((elevation(positions.getX(i)) - 0.9 + 0.12) * (step + 1)) / 15;
-      positions.setY(i, positions.getY(i) < 0 ? -0.12 : top);
-    }
-    add(geometry, "light", { relative: false, walkable: true });
-  }
-  for (const [x, w] of [
-    [0.4, 5.3],
-    [53.35, 5.05],
-  ]) {
-    groundedBox(x, -2.7, w, 2.8, 0.75, "red", "cheek walls");
-    box(x - 0.03, -2.73, w + 0.06, 2.86, 0.75, 0.83, "red", {
-      obstacle: "cheek walls",
-    });
-  }
-  for (const x of [6.2, 29.5, 52.8]) {
-    for (const z of [-2.5, -1.3, -0.1]) {
-      const bottom = -0.9 + Math.floor((z + 2.7) / 0.45) * 0.18;
-      rod([x, bottom, z], [x, bottom + 0.95, z], 0.045);
-    }
-    rod([x, 0.01, -2.6], [x, 0.91, 0], 0.055);
-  }
-  // Eight slatted benches form the seating zone beside Tisch Hall; circulation
-  // remains open between both Stern entrances, the skylights and Courant.
-  const benches = [
-    [23, 29],
-    [28, 29],
-    [33, 29],
-    [38, 29],
-    [23, 33],
-    [28, 33],
-    [33, 33],
-    [38, 33],
-  ];
-  const benchObstacle = { obstacle: "benches" };
-  for (const [x, z] of benches) {
-    for (const legX of [x + 0.25, x + 2.05]) {
-      box(legX, z + 0.06, 0.1, 0.48, 0, 0.47, "metal", benchObstacle);
-      box(legX, z + 0.5, 0.1, 0.08, 0.38, 0.98, "metal", benchObstacle);
-    }
-    for (let i = 0; i < 5; i++)
-      box(x, z + i * 0.1, 2.4, 0.08, 0.45, 0.52, "wood", benchObstacle);
-    for (let i = 0; i < 4; i++)
-      box(
-        x,
-        z + 0.53,
-        2.4,
-        0.07,
-        0.61 + i * 0.105,
-        0.685 + i * 0.105,
-        "wood",
-        benchObstacle,
-      );
-  }
-  // Memorial roundel in the paving, represented without invented inscription.
-  const medallion = new THREE.CylinderGeometry(1.25, 1.25, 0.025, 48);
-  medallion.translate(19, 0.03, 21);
-  add(medallion, "red", { walkable: true });
-  for (const [x, z] of [
-    [13, 13],
-    [17, 29],
-    [44, 28],
-    [55, 21],
-  ]) {
-    const bin = new THREE.CylinderGeometry(0.22, 0.22, 0.82, 12);
-    bin.translate(x, 0.41, z);
-    add(bin, "metal", { obstacle: "bins" });
-  }
-  // User-requested planting proposal. Edge planters leave the skylights,
-  // rotunda, central court and both building approaches clear.
-  const trees = [
-    [15, 5],
-    [15, 24],
-    [46, 25],
-    [54.5, 30],
-  ];
-  for (const [x, z] of trees) {
-    box(x - 1.05, z - 1.05, 2.1, 2.1, 0.025, 0.58, "base", {
-      obstacle: "tree planters",
-    });
-    box(x - 0.9, z - 0.9, 1.8, 1.8, 0.58, 0.61, "soil", {
-      obstacle: "tree planters",
-    });
-    const trunk = new THREE.CylinderGeometry(0.11, 0.18, 3.9, 7);
-    trunk.translate(x, 2.55, z);
-    add(trunk, "wood", { obstacle: "tree trunks" });
-    // Leafy crowns are built separately from these exact world-space tree
-    // locations. Keep trunks and planters in the merged plaza geometry.
-  }
-  const planters = [
-    [20, 34.5, 5, 1],
-    [42, 32, 4, 1],
-    [54, 19, 1, 4],
-  ];
-  for (const [x, z, w, d] of planters) {
-    box(x, z, w, d, 0.025, 0.48, "base", { obstacle: "shrub planters" });
-    box(x + 0.12, z + 0.12, w - 0.24, d - 0.24, 0.48, 0.5, "soil", {
-      obstacle: "shrub planters",
-    });
-    for (let i = 0; i < 5; i++) {
-      const shrub = new THREE.IcosahedronGeometry(0.46, 1);
-      shrub.scale(1, 0.85, 1);
-      shrub.translate(
-        x + (w > d ? (w * (i + 0.5)) / 5 : w / 2),
-        0.85,
-        z + (d > w ? (d * (i + 0.5)) / 5 : d / 2),
-      );
-      add(shrub, i % 2 ? "leaf" : "leafLight", {
-        obstacle: "shrub planters",
-      });
-    }
-  }
+  const paving = createPavers({ inside, elevation, frame });
+  const frontage = createGouldFrontage({ frame, elevation });
+  const furnishings = createGouldFurnishings({ frame, elevation });
+  const tisch = createTischPlazaFront({ frame, elevation });
   const group = new THREE.Group();
   group.name = "Gould Plaza";
-  for (const {
-    material: key,
-    walkable,
-    meshes: geometries,
-  } of batches.values()) {
-    const merged = mergeGeometries(geometries, false);
-    geometries.forEach((g) => g.dispose());
-    const material = new THREE.MeshStandardMaterial({
-      color: colors[key],
-      roughness: key === "glass" ? 0.28 : key === "metal" ? 0.52 : 0.92,
-      metalness: key === "metal" ? 0.35 : 0,
-      side: THREE.DoubleSide,
-    });
-    const mesh = new THREE.Mesh(merged, material);
-    mesh.name = `Gould Plaza ${key}`;
-    if (walkable) groundMeshes.push(mesh);
-    group.add(mesh);
-  }
+  group.add(base, paving.mesh, frontage.root, furnishings.root, tisch.root);
   group.userData = {
-    groundMeshes,
-    obstacles,
+    groundMeshes: [
+      base,
+      paving.mesh,
+      ...frontage.groundMeshes,
+      ...tisch.groundMeshes,
+    ],
+    obstacles: [
+      ...obstacles,
+      ...frontage.obstacles,
+      ...furnishings.obstacles,
+      ...tisch.obstacles,
+    ],
     coordinateSpace: "Washington Square map meters; identity transform",
-    modelFidelity:
-      "Photo-informed pre-renovation permanent plaza layout; not a survey of current access or 2026 works.",
+    modelFidelity: "Photo-informed reconstruction of the renovated plaza",
     architecture: {
-      pavers,
-      skylights: 2,
-      benches: benches.length,
-      frontSteps: 6,
+      pavers: paving.pavers,
+      ...frontage.architecture,
+      ...furnishings.architecture,
       mainCourtMeters: [58.7, 36.8],
       reference: "docs/gould-plaza-reference.md",
     },
-  };
-  group.userData.planting = {
-    trees: trees.length,
-    crowns: trees.map(([x, z]) => ({
-      center: new THREE.Vector3(x, elevation(x) + 4.85, z)
-        .applyMatrix4(frame)
-        .toArray(),
-      size: [3.9, 3.9, 3.9],
-    })),
-    shrubPlanters: planters.length,
-    provenance:
-      "User-requested planting proposal, not surveyed existing vegetation",
+    planting: furnishings.planting,
   };
   return group;
 }

@@ -15,9 +15,13 @@ and window finish from ../architecture/building-art.js.
 Kimmel and Global Center provide positions for LED strips fitted to their
 existing entrances. The nighttime lighting module places and switches them.
 
-Gould Plaza exposes its four original tree crown centers in planting metadata.
-Its trunks, planters and shrubs stay merged; world.js adds the shared block-style crown
-style at the original small courtyard-tree scale.
+`gould-plaza.js` keeps the mapped courtyard and its height. The frontage module
+adds the timber canopy, screen, street ramp and stairs. The furnishings module
+builds the new planting beds, small trees, chairs, poles and glowing seats.
+`tisch-plaza-front.js` adds the new ground-floor frontage to the mapped Tisch
+Hall. `gould-plaza-building-faces.js` fits the tall Warren Weaver glass bays
+and the sloped upper Kaufman glass to the existing buildings.
+See [Gould Plaza references](../../docs/gould-plaza-reference.md).
 
 ## Original Washington Square Arch
 

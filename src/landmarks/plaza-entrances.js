@@ -1,5 +1,10 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {
+  dressCourantTower,
+  dressKaufmanRotunda,
+  isOldRotundaPane,
+} from "./gould-plaza-building-faces.js";
 
 // The doors meet Gould Plaza in the same west-to-east frame as its raised paving.
 const east = new THREE.Vector3(0.84055, 0, 0.54173).normalize();
@@ -123,21 +128,23 @@ function makeEntrance(root, name) {
   return { box, face, cylinder, letter, finish };
 }
 
-// The opaque rotunda wrapper is a distinct band in the source. Keep its
-// triangular faces and their original finish from the soffit up. Reopen only
-// the part hiding the glazed ground-floor vestibule.
+// Open the vestibule and clear away the old upper glass fins.
 function openSternBase(source) {
   const geometry = source.geometry.index
     ? source.geometry.toNonIndexed()
     : source.geometry.clone();
   const position = geometry.attributes.position;
+  const colors = geometry.attributes.color;
   const localToPlaza = toPlaza.clone().multiply(source.matrixWorld);
   const plazaToLocal = localToPlaza.clone().invert();
   const points = Array.from({ length: 3 }, () => new THREE.Vector3());
   const edge = new Map();
+  const retained = [];
   const base = 2.89;
   const ceiling = 22.03;
   for (let i = 0; i < position.count; i += 3) {
+    if ([i, i + 1, i + 2].every((j) => isOldRotundaPane(colors, j))) continue;
+    retained.push(i, i + 1, i + 2);
     for (let j = 0; j < 3; j++) {
       points[j].fromBufferAttribute(position, i + j).applyMatrix4(localToPlaza);
     }
@@ -157,6 +164,7 @@ function openSternBase(source) {
       position.setXYZ(i + j, upper.x, upper.y, upper.z);
     }
   }
+  geometry.setIndex(retained);
   const curve = [...edge.values()].sort((a, b) => a[1] - b[1]);
   if (curve.length < 30 || curve.at(-1)[1] - curve[0][1] < 17.8) {
     geometry.dispose();
@@ -302,6 +310,7 @@ export function polishSternEntrance(root) {
   const front = (z) => curveX(curve, z);
   const make = makeEntrance(root, "Stern plaza entrance");
   sternDoors(make, front);
+  dressKaufmanRotunda(make, curve, front);
   const curvedBand = (low, high, offset, color) => {
     for (let i = 1; i < curve.length; i++) {
       const [xa, za] = curve[i - 1];
@@ -486,5 +495,6 @@ export function polishCourantEntrance(root) {
     box(x, 6.986, z, 0.11, 0.11, 1.71, brick);
     box(x - 0.031, 5.045, z, 0.17, 0.1, 1.72, trim);
   }
+  dressCourantTower(make);
   make.finish();
 }
