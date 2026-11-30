@@ -11,3 +11,5 @@
 - style.css, hud.css, responsive.css and dialogs.css style the title, game and dialogs.
 
 All content is local browser code. No Flock service, credential, contact or member data is imported.
+
+Street-level art lives in surface-detail.js (pavement, grass and bark), street-dressing.js (park and curb furniture), street-markings.js (crossings), and fountain-detail.js (ripples and spray). ground-sampler.js finds actual surface heights using the campus ground model. player-shadow.js follows the avatar while the world uses its cached sun shadows.

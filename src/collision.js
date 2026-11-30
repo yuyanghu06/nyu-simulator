@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { createGroundSampler } from "./ground-sampler.js";
 
 function inside(x, z, polygon) {
   let hit = false;
@@ -30,7 +30,7 @@ function touches(x, z, radius, polygon) {
 export function createCollision(footprints, groundMeshes, bounds) {
   const grid = new Map(),
     cellSize = 24;
-  for (const polygon of footprints) {
+  function indexPolygon(polygon) {
     const xs = polygon.map((p) => p[0]),
       zs = polygon.map((p) => p[1]);
     for (
@@ -49,11 +49,14 @@ export function createCollision(footprints, groundMeshes, bounds) {
       }
     }
   }
-  const ray = new THREE.Raycaster(),
-    groundCache = new Map();
-  ray.ray.direction.set(0, -1, 0);
+  for (const polygon of footprints) indexPolygon(polygon);
+  const sampleGround = createGroundSampler(groundMeshes);
   return {
     footprints,
+    sampleGround,
+    addObstacles(polygons) {
+      for (const polygon of polygons) indexPolygon(polygon);
+    },
     isBlocked(x, z, radius = 0.45) {
       if (
         x - radius < bounds.minX ||
@@ -79,15 +82,8 @@ export function createCollision(footprints, groundMeshes, bounds) {
       return [...candidates].some((p) => touches(x, z, radius, p));
     },
     groundHeight(x, z) {
-      const key = `${Math.round(x * 2)}:${Math.round(z * 2)}`;
-      if (groundCache.has(key)) return groundCache.get(key);
-      ray.ray.origin.set(x, 8, z);
-      ray.near = 0;
-      ray.far = 9;
-      const hit = ray.intersectObjects(groundMeshes, false)[0];
-      const y = hit ? Math.max(0.02, hit.point.y) : 0.16;
-      groundCache.set(key, y);
-      return y;
+      const ground = sampleGround(x, z);
+      return ground ? Math.max(0.02, ground.y) : 0.16;
     },
   };
 }

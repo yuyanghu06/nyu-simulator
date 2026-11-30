@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import * as THREE from "three";
 import { loadCampus, CAMPUS_BOUNDS } from "../src/world.js";
 import { createStreetScenes } from "../src/street-scenes.js";
+import { createStreetDressing } from "../src/street-dressing.js";
+import { createStreetMarkings } from "../src/street-markings.js";
 import { createPlayer } from "../src/player.js";
 
 const context = new Proxy(
@@ -49,6 +51,13 @@ globalThis.fetch = async (input) => {
 const scene = new THREE.Scene();
 const world = await loadCampus(scene);
 const stories = createStreetScenes(scene, world.collision);
+const mapFootprints = world.collision.footprints.length;
+const dressing = createStreetDressing(
+  world,
+  world.collision.sampleGround,
+  stories.points,
+);
+world.collision.addObstacles(dressing.obstacles);
 
 function makePlayer() {
   const camera = new THREE.PerspectiveCamera(58, 1.6, 0.1, 3000);
@@ -234,4 +243,82 @@ test("Pigeon Man summons birds into flight, then the flock lands", () => {
     pigeons.every((p) => p.position.y < 0.1),
     "Birds did not land",
   );
+});
+
+test("the ground index finds the same walking surfaces as the loaded mesh", () => {
+  const fixtures = [
+    { x: 19, z: -23, surface: "Park_paving" },
+    { x: 70.03, z: 140.01, surface: "Mapped_walk_surface" },
+    { x: 21.88, z: -71.71, surface: "Mapped_crossing_surface" },
+    { x: 115, z: 195, surface: "Gould Plaza paving" },
+  ];
+  const ray = new THREE.Raycaster(undefined, new THREE.Vector3(0, -1, 0), 0, 9);
+  for (const { x, z, surface } of fixtures) {
+    ray.ray.origin.set(x, 8, z);
+    const [meshHit] = ray.intersectObjects(world.groundMeshes, false);
+    assert.ok(meshHit, `No ground mesh hit at ${x}, ${z}`);
+    const hit = world.collision.sampleGround(x, z);
+    assert.equal(hit.name, surface);
+    assert.ok(Math.abs(hit.y - meshHit.point.y) < 0.001);
+  }
+});
+
+test("furniture blocks its solid footprint while preserving map geometry and scene approaches", () => {
+  assert.ok(dressing.obstacles.length > 0, "No furniture was placed");
+  assert.equal(world.collision.footprints.length, mapFootprints);
+  for (const obstacle of dressing.obstacles) {
+    const [x, z] = obstacle.reduce(
+      ([cx, cz], [x, z]) => [
+        cx + x / obstacle.length,
+        cz + z / obstacle.length,
+      ],
+      [0, 0],
+    );
+    assert.ok(
+      world.collision.isBlocked(x, z, 0),
+      `Furniture is passable at ${x}, ${z}`,
+    );
+  }
+  for (const point of stories.points) {
+    const arrival = point.spawn ?? [
+      point.position[0] + 2.5,
+      point.position[1],
+      point.position[2] + 2.5,
+    ];
+    assert.equal(
+      world.collision.isBlocked(arrival[0], arrival[2], 0.42),
+      false,
+      `Arrival for ${point.name} is blocked`,
+    );
+    assert.equal(stories.nearby(new THREE.Vector3(...arrival))?.id, point.id);
+    if (point.id.startsWith("matcha")) {
+      const surface = world.collision.sampleGround(arrival[0], arrival[2]);
+      assert.match(
+        surface.name,
+        /walk|paving/i,
+        `${point.name} arrival leaves the sidewalk`,
+      );
+    }
+  }
+});
+
+test("crosswalk paint follows roads and crossing ramps without floating", () => {
+  const paint = createStreetMarkings(world.collision.sampleGround);
+  const positions = paint.geometry.getAttribute("position");
+  assert.ok(positions.count >= 6, "No painted stripes were added");
+  for (let i = 0; i < positions.count; i += 6) {
+    const x = (positions.getX(i) + positions.getX(i + 1)) / 2;
+    const z = (positions.getZ(i) + positions.getZ(i + 1)) / 2;
+    const hit = world.collision.sampleGround(x, z);
+    assert.match(
+      hit?.name ?? "",
+      /road|crossing/i,
+      `Stripe center at ${x}, ${z} leaves pavement`,
+    );
+    const surfaceY = (positions.getY(i) + positions.getY(i + 1)) / 2;
+    assert.ok(
+      surfaceY >= hit.y - 0.001 && surfaceY <= hit.y + 0.03,
+      `Stripe height ${surfaceY} does not follow ground height ${hit.y}`,
+    );
+  }
 });

@@ -4,6 +4,11 @@ import { createStreetScenes } from "./street-scenes.js";
 import { createPlayer } from "./player.js";
 import { createAtmosphere } from "./atmosphere.js";
 import { createMapUI } from "./map-ui.js";
+import { createStreetDressing } from "./street-dressing.js";
+import { addBarkDetail, addSurfaceDetail } from "./surface-detail.js";
+import { createStreetMarkings } from "./street-markings.js";
+import { createFountainDetail } from "./fountain-detail.js";
+import { createPlayerShadow } from "./player-shadow.js";
 import "./style.css";
 import "./hud.css";
 import "./responsive.css";
@@ -15,7 +20,9 @@ let game = false,
   player,
   scenes,
   mapUI,
-  world;
+  world,
+  fountain,
+  playerShadow;
 let frameMs = 16.7;
 let elapsed = 0,
   lastTime = performance.now(),
@@ -39,6 +46,7 @@ try {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 } catch (error) {
   $("loading-copy").textContent =
@@ -63,6 +71,7 @@ function toast(text) {
 }
 function setTime(name) {
   $("time-label").textContent = atmosphere.apply(name);
+  renderer.shadowMap.needsUpdate = true;
   for (const button of document.querySelectorAll("[data-time]"))
     button.classList.toggle("selected", button.dataset.time === name);
 }
@@ -226,6 +235,8 @@ function frame(now) {
     camera.lookAt(10, 9, 38);
   }
   if (scenes) scenes.update(dt, elapsed, player.position);
+  fountain?.update(elapsed);
+  playerShadow?.update(player, game);
   hudTimer += dt;
   if (mapUI && hudTimer > 0.12) {
     updateHUD();
@@ -242,8 +253,26 @@ try {
     $("loading-copy").textContent =
       `Building the neighborhood · ${Math.round(fraction * 100)}%`;
   });
+  addSurfaceDetail(world.groundMeshes);
+  addBarkDetail(world.root);
+  scene.add(createStreetMarkings(world.collision.sampleGround));
+  fountain = createFountainDetail(world);
+  scene.add(fountain.root);
   scenes = createStreetScenes(scene, world.collision);
+  const dressing = createStreetDressing(
+    world,
+    world.collision.sampleGround,
+    scenes.points,
+  );
+  world.collision.addObstacles(dressing.obstacles);
+  scene.add(dressing.root);
   player = createPlayer(scene, camera, canvas, world.collision);
+  player.avatar.traverse((object) => {
+    object.castShadow = false;
+  });
+  playerShadow = createPlayerShadow(world.collision);
+  scene.add(playerShadow.root);
+  renderer.shadowMap.needsUpdate = true;
   try {
     const color = localStorage.getItem("nyu-shirt");
     if (["#7a43d1", "#f2eee5", "#e67352", "#39765a", "#30303d"].includes(color))

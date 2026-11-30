@@ -10,7 +10,11 @@ export function createMapUI({ world, scenes, player, travel }) {
     ...scenes.points.map((p) => ({
       ...p,
       category: "Around the square",
-      spawn: [p.position[0] + 2.5, p.position[1], p.position[2] + 2.5],
+      spawn: p.spawn || [
+        p.position[0] + 2.5,
+        p.position[1],
+        p.position[2] + 2.5,
+      ],
     })),
   ];
   const renderList = () => {

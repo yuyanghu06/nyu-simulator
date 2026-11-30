@@ -219,6 +219,8 @@ export function createPlayer(scene, camera, canvas, collision) {
           target.z + Math.cos(yaw) * d * Math.cos(pitch),
         );
         camera.position.y = Math.max(position.y + 0.45, camera.position.y);
+        target.x -= Math.sin(yaw) * 2.4;
+        target.z -= Math.cos(yaw) * 2.4;
         camera.lookAt(target);
       }
     },

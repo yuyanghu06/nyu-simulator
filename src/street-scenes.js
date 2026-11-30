@@ -17,7 +17,7 @@ export function createStreetScenes(scene, collision) {
   const points = [];
   const roots = new Map();
   const stories = new Map();
-  function add(id, name, position, description, text, build) {
+  function add(id, name, position, description, text, build, facing) {
     const root = new THREE.Group();
     root.name = name;
     if (collision)
@@ -26,17 +26,27 @@ export function createStreetScenes(scene, collision) {
     scene.add(root);
     build(root, characters);
     roots.set(id, root);
-    points.push({ id, name, position, description });
+    const point = { id, name, position, description };
+    if (facing !== undefined) {
+      root.rotation.y = facing;
+      point.spawn = [
+        position[0] + Math.sin(facing) * 3.6,
+        position[1],
+        position[2] + Math.cos(facing) * 3.6,
+      ];
+    }
+    points.push(point);
     stories.set(id, text);
     return root;
   }
   add(
     "matcha",
     "Ceremonial Chaos Matcha",
-    [68, 0.16, 139],
+    [72, 0.16, 137],
     "$12 matcha, plus the oat-milk tax.",
     "“That’s twelve dollars. Oat milk is two more. The tip screen will ask you a very personal question.”",
     createCafe,
+    -0.58,
   );
   add(
     "chess",
@@ -49,7 +59,7 @@ export function createStreetScenes(scene, collision) {
   add(
     "matcha-north",
     "Rent Is Due Matcha",
-    [-108, 0.16, -152],
+    [-106.5, 0.16, -148.5],
     "$14 strawberry matcha. Rent is apparently everyone’s problem.",
     "“Our strawberry cloud matcha is fourteen dollars. You’re paying for the experience of wondering how it costs fourteen dollars.”",
     (root, people) =>
@@ -57,6 +67,7 @@ export function createStreetScenes(scene, collision) {
         color: "#b98d99",
         lines: ["RENT IS DUE", "$14 CLOUD MATCHA", "STRAWBERRY +$3"],
       }),
+    -0.58,
   );
   add(
     "performers",
@@ -111,6 +122,10 @@ export function createStreetScenes(scene, collision) {
   );
   const birds = Array.from({ length: 22 }, (_, i) => {
     const bird = createPigeon();
+    // The flock moves away from its starting positions after the sun shadow is cached.
+    bird.traverse((object) => {
+      object.castShadow = false;
+    });
     bird.userData.angle = i * 2.39996;
     bird.userData.radius = 1.5 + (i % 6) * 0.55;
     pigeonRoot.add(bird);

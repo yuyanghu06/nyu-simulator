@@ -1,5 +1,9 @@
 # NYU campus simulator
 
+Latest completed milestone: [Street-level detail](street-level-detail/info.md). The park and streets now have textured pavement and grass, tree bark, mapped crosswalks, lamps, benches, planters and street fixtures. The fountain spray and ripples move, and both matcha carts face paved approaches. The ground sampler indexes the loaded triangles, and sun shadows are reused until lighting changes.
+
+Final CI passed all eight behavior tests and the production build. Independent Chrome walks and an independent review passed. Final browser spot checks show the corrected grass and unobstructed pigeon flight, with an empty warnings and errors log. See [street-level verification](../docs/street-verification.md). The local preview is open at the fountain. Furniture locations are illustrative. Physical mobile devices and other browsers were outside this pass.
+
 Goal: a playable Washington Square Park and surrounding NYU campus in a separate `Documents/nyu simulator` Git repository.
 Active milestone: [NYU campus simulator](nyu-campus-simulator/info.md).
 Status: COMPLETE — independent tester PASS and evaluator ACCEPT.
@@ -42,3 +46,11 @@ Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for 
 - [2026-11-30_09-12-53-326320-tester-independent-browser-and-behavior-pass](history/2026-11-30_09-12-53-326320-tester-independent-browser-and-behavior-pass.md)
 - [2026-11-30_09-12-53-326321-evaluator-local-simulator-accepted](history/2026-11-30_09-12-53-326321-evaluator-local-simulator-accepted.md)
 - [2026-11-30_09-12-53-326322-orchestrator-local-simulator-integrated](history/2026-11-30_09-12-53-326322-orchestrator-local-simulator-integrated.md)
+
+- [Street-level planner pass](history/2026-11-30_09-51-03-494113-planner-street-level-baseline.md)
+
+- [Street-level coder pass](history/2026-11-30_09-51-03-494114-coder-ground-and-street-detail.md)
+
+- [Street detail tester result](history/2026-11-30_09-53-01-895090-tester-street-walkthrough-passed.md)
+- [Street detail evaluator result](history/2026-11-30_09-53-01-895091-evaluator-street-detail-accepted.md)
+- [Street detail orchestrator result](history/2026-11-30_09-53-01-895092-orchestrator-street-detail-integrated.md)

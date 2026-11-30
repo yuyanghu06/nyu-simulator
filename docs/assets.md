@@ -49,8 +49,8 @@ The loader applies the existing Bobst transform, normalizes the arch to its
 20.5-meter real-world reference height, extracts detailed buildings before
 removing their old tile triangles, and loads the remaining world-space models at
 identity. All source GLBs remain unchanged on disk. Collision uses saved building
-footprints, a small spatial grid and cached downward raycasts against ground
-surfaces; it never calls a remote service.
+footprints and a spatial grid of loaded ground triangles to determine what is
+under each step. All sampling takes place in the browser.
 
 ## Full leafy park trees
 
@@ -68,3 +68,12 @@ The four small Gould Plaza planter trees use this same leafy treatment in a thir
 instanced mesh. Their exact existing world positions, trunks and planters are
 preserved. They keep approximately four-meter crowns, without the mature park
 trees’ minimum size; low shrubs remain in the original merged plaza geometry.
+
+## Street-level details
+
+The existing pavement, lawn and park tree trunks use generated local textures.
+Zebra crossings follow the tagged pedestrian crossings in the original offline
+OpenStreetMap snapshot. Benches, lamps, bins, railings, racks, tree beds and
+planting are original models at illustrative locations checked against the mapped
+ground. Fountain water was animated inside the existing stone model. The matcha
+carts were moved to pedestrian paving and oriented to face their arrival points.
