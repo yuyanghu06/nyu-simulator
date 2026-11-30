@@ -9,17 +9,33 @@ import {
   createResident,
   createPigeon,
   character,
-  sign,
+  addFloatingText,
   box,
 } from "./scene-props.js";
 
+const cafeLabelHeight = 3.85;
+
 /** Fictional neighborhood scenes; no real people or live data are represented. */
-export function createStreetScenes(scene, collision) {
+export function createStreetScenes(
+  scene,
+  collision,
+  { touchControls = false } = {},
+) {
   const characters = [];
   const points = [];
   const obstacles = [];
   const stories = new Map();
-  function add(id, name, position, description, text, build, facing) {
+  const speakers = new Map();
+  const textScale = touchControls ? 0.82 : 1;
+  function add(
+    id,
+    name,
+    position,
+    description,
+    text,
+    build,
+    { facing, lines, labelHeight = 2.57, speakerIndex = 0 } = {},
+  ) {
     const root = new THREE.Group();
     root.name = name;
     if (collision)
@@ -28,6 +44,8 @@ export function createStreetScenes(scene, collision) {
     scene.add(root);
     const firstCharacter = characters.length;
     build(root, characters);
+    speakers.set(id, characters[firstCharacter + speakerIndex].userData.face);
+    if (lines) addFloatingText(root, lines, labelHeight, textScale);
     const point = { id, name, position, description };
     if (facing !== undefined) {
       root.rotation.y = facing;
@@ -39,7 +57,7 @@ export function createStreetScenes(scene, collision) {
     }
     root.updateWorldMatrix(true, true);
     // Children built on characters travel with their body collision, while
-    // the cart canopy, counter and signs keep their individual heights.
+    // the cart canopy and counter keep their individual heights.
     for (const part of root.children) {
       if (!part.isMesh) continue;
       part.geometry.computeBoundingBox();
@@ -75,7 +93,12 @@ export function createStreetScenes(scene, collision) {
     "$12 matcha, plus the oat-milk tax.",
     "“That’s twelve dollars. Oat milk is two more. The tip screen will ask you a very personal question.”",
     createCafe,
-    -0.58,
+    {
+      facing: -0.58,
+      lines: ["CEREMONIAL CHAOS", "$12 MATCHA", "OAT MILK +$2"],
+      labelHeight: cafeLabelHeight,
+      speakerIndex: 1,
+    },
   );
   add(
     "chess",
@@ -84,7 +107,11 @@ export function createStreetScenes(scene, collision) {
     "Two unhoused neighbors, one very serious chess game.",
     "“I don’t have a place of my own right now. I do have mate in three. Sit down if you want a game.”",
     createChess,
-    -1.05,
+    {
+      facing: -1.05,
+      lines: ["CHESS IN THE PARK", "STILL UNDEFEATED", "Pull up a chair."],
+      labelHeight: 2.13,
+    },
   );
   add(
     "matcha-north",
@@ -92,12 +119,13 @@ export function createStreetScenes(scene, collision) {
     [-106.5, 0.16, -148.5],
     "$14 strawberry matcha. Rent is apparently everyone’s problem.",
     "“Our strawberry cloud matcha is fourteen dollars. You’re paying for the experience of wondering how it costs fourteen dollars.”",
-    (root, people) =>
-      createCafe(root, people, {
-        color: "#b98d99",
-        lines: ["RENT IS DUE", "$14 CLOUD MATCHA", "STRAWBERRY +$3"],
-      }),
-    -0.58,
+    (root, people) => createCafe(root, people, { color: "#b98d99" }),
+    {
+      facing: -0.58,
+      lines: ["RENT IS DUE", "$14 CLOUD MATCHA", "STRAWBERRY +$3"],
+      labelHeight: cafeLabelHeight,
+      speakerIndex: 1,
+    },
   );
   add(
     "performers",
@@ -106,6 +134,7 @@ export function createStreetScenes(scene, collision) {
     "A folk guitarist and a hoop dancer making the park their stage.",
     "“The set starts whenever the park says it starts. The pigeon department is our opening act.”",
     createPerformers,
+    { lines: ["PARK FREQUENCY", "NO TICKETS. JUST VIBES."], speakerIndex: 1 },
   );
   add(
     "stern",
@@ -114,6 +143,7 @@ export function createStreetScenes(scene, collision) {
     "Suits, iced coffee, and an urgent networking conversation.",
     "“We should grab coffee and circle back. Are you recruiting? No? Amazing. Let’s connect anyway.”",
     createFinance,
+    { lines: ["STERN NETWORKING", "CIRCLE BACK IRL"], speakerIndex: 2 },
   );
   add(
     "corner",
@@ -139,16 +169,9 @@ export function createStreetScenes(scene, collision) {
           0.6,
         ),
       );
-      sign(root, ["THE PIGEON DEPARTMENT", "NO APPOINTMENT NEEDED"], {
-        x: -2,
-        y: 0.65,
-        z: 0,
-        width: 2.1,
-        color: "#d6d9ca",
-        ink: "#3b5150",
-      });
       box(root, 0.35, 0.45, 0.23, "#b89b71", 0.7, 0.23, 0);
     },
+    { lines: ["THE PIGEON DEPARTMENT", "NO APPOINTMENT NEEDED"] },
   );
   collision?.addObstacles(obstacles);
   const birds = Array.from({ length: 22 }, (_, i) => {
@@ -175,7 +198,7 @@ export function createStreetScenes(scene, collision) {
           id: point.id,
           name: point.name,
           distance,
-          prompt: point.id === "pigeons" ? "Call the pigeons" : "Say hello",
+          speaker: speakers.get(point.id),
         };
     }
     return result;

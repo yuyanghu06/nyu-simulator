@@ -109,21 +109,6 @@ h2 {
   color: #827a84;
   display: block;
 }
-#conversation-dialog {
-  width: 500px;
-}
-#conversation-text {
-  font-size: 16px;
-  line-height: 1.9;
-  margin: 24px 0;
-  color: #6a5c70;
-  white-space: pre-line;
-}
-#conversation-done {
-  background: #6a3594;
-  color: #fff6ea;
-  width: 100%;
-}
 @media (max-width: 760px) {
   dialog {
     padding: 22px;

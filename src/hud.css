@@ -10,21 +10,6 @@
   font-weight: 500;
   pointer-events: none;
 }
-kbd {
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 500;
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  min-height: 19px;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: #6b607711;
-  color: #5b5266;
-  border: 1px solid #68537814;
-  white-space: nowrap;
-}
 .compass {
   position: absolute;
   top: 29px;
@@ -59,28 +44,24 @@ kbd {
   height: auto;
   border-radius: inherit;
 }
-.interaction {
+#encounter-text {
   position: absolute;
-  left: 50%;
-  bottom: 28%;
-  transform: translateX(-50%);
-  border-radius: 10px;
-  background: #fcf8eee8;
-  border: 1px solid #fff8;
-  box-shadow: 0 3px 20px #281f3220;
-  padding: 10px 16px 10px 10px;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  backdrop-filter: blur(12px);
-}
-.interaction kbd {
-  font-size: 13px;
-  min-width: 28px;
-  height: 28px;
-  background: #652b96;
+  right: 12px;
+  max-width: 310px;
+  margin: 0;
+  transform: translateY(-0.65em);
   color: white;
+  font-size: clamp(14px, 2vw, 19px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 3px #0008;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+#encounter-remaining {
+  visibility: hidden;
 }
 #toast {
   position: absolute;

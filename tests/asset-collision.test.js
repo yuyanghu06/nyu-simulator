@@ -226,7 +226,9 @@ test("furniture and characters block at model height and retain their actual sce
     assert.ok(sources.has("Street dressing: " + prop), prop);
   for (const point of stories.points) {
     assert.ok(sources.has("Character: " + point.id), point.name);
-    if (point.id !== "corner")
+    if (point.id === "stern")
+      assert.ok(!sources.has("Scene: " + point.id), point.name);
+    else if (point.id !== "corner")
       assert.ok(sources.has("Scene: " + point.id), point.name);
   }
   assert.ok(

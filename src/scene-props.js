@@ -23,39 +23,43 @@ const box = (p, w, h, d, c, x, y, z) =>
 const cylinder = (p, r, h, c, x, y, z, top = r) =>
   mesh(p, new THREE.CylinderGeometry(top, r, h, 12), c, x, y, z);
 
-function sign(
-  parent,
-  lines,
-  { x = 0, y = 2.6, z = 0, width = 3, color = "#f7f2e4", ink = "#263c31" } = {},
-) {
+function addFloatingText(parent, lines, height, scale) {
+  const lineHeight = 64;
+  const padding = 12;
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 384;
+  canvas.width = 1024;
+  canvas.height = lines.length * lineHeight + padding * 2;
   const context = canvas.getContext("2d");
-  context.fillStyle = color;
-  context.fillRect(0, 0, 768, 384);
-  context.strokeStyle = ink;
-  context.lineWidth = 8;
-  context.strokeRect(14, 14, 740, 356);
-  context.fillStyle = ink;
+  context.fillStyle = "#fff";
   context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.shadowColor = "#000c";
+  context.shadowBlur = 6;
+  context.shadowOffsetY = 2;
   lines.forEach((line, i) => {
-    context.font = `${i === 0 ? "700 55" : "500 43"}px sans-serif`;
-    context.fillText(line, 384, 82 + i * 78);
+    context.font = `${i === 0 ? "700 58" : "500 48"}px sans-serif`;
+    context.fillText(line, canvas.width / 2, padding + (i + 0.5) * lineHeight);
   });
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const panel = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, width / 2),
-    new THREE.MeshStandardMaterial({
+  const text = new THREE.Sprite(
+    new THREE.SpriteMaterial({
       map: texture,
-      side: THREE.DoubleSide,
-      roughness: 1,
+      depthWrite: false,
+      fog: false,
+      toneMapped: false,
     }),
   );
-  panel.position.set(x, y, z);
-  parent.add(panel);
-  return panel;
+  text.center.set(0.5, 0);
+  text.position.y = height;
+  const pixelsPerMeter = 200;
+  text.scale.set(
+    (canvas.width / pixelsPerMeter) * scale,
+    (canvas.height / pixelsPerMeter) * scale,
+    1,
+  );
+  parent.add(text);
+  return text;
 }
 
 function character(parent, options, x, z, rotation = 0, y = 0) {
@@ -75,11 +79,7 @@ function stool(parent, x, z) {
   cylinder(parent, 0.12, 0.5, "#575b57", x, 0.25, z);
 }
 
-function createCafe(root, characters, options = {}) {
-  const {
-    color = "#8ba979",
-    lines = ["CEREMONIAL CHAOS", "$12 MATCHA", "OAT MILK +$2"],
-  } = options;
+function createCafe(root, characters, { color = "#8ba979" } = {}) {
   box(root, 3.8, 1.05, 1.4, color, 0, 0.7, 0);
   box(root, 4, 0.12, 1.65, "#eadcc2", 0, 1.29, 0);
   for (const x of [-1.65, 1.65]) {
@@ -92,11 +92,6 @@ function createCafe(root, characters, options = {}) {
   box(root, 4.5, 0.13, 2.5, "#c9d7a0", 0, 2.9, 0);
   for (let i = 0; i < 9; i++)
     box(root, 0.25, 0.14, 2.55, "#f4f0d9", -2 + i * 0.5, 2.93, 0);
-  sign(root, lines, {
-    y: 2,
-    z: 0.73,
-    width: 2.4,
-  });
   box(root, 0.3, 0.2, 0.18, "#363c38", 1.25, 1.48, 0.2);
   for (const x of [-1, -0.45, 0.1]) cup(root, x, 1.47, 0.15);
   const barista = character(
@@ -181,15 +176,6 @@ function createChess(root, characters) {
   a.userData.activity = "chess";
   b.userData.activity = "chess";
   characters.push(a, b);
-  box(root, 1.7, 0.04, 0.8, "#8c8169", 2.1, 0.04, 0);
-  sign(root, ["CHESS IN THE PARK", "STILL UNDEFEATED", "Pull up a chair."], {
-    x: 2.1,
-    y: 0.7,
-    z: 0,
-    width: 1.65,
-    color: "#c9b48e",
-    ink: "#3a332c",
-  });
   box(root, 0.7, 0.6, 0.45, "#635e53", -1.9, 0.3, -0.6);
 }
 
@@ -260,14 +246,6 @@ function createPerformers(root, characters) {
       0.17,
       1.7 + (i % 2) * 0.15,
     );
-  sign(root, ["PARK FREQUENCY", "NO TICKETS. JUST VIBES."], {
-    x: 0,
-    y: 0.55,
-    z: -1.3,
-    width: 2.3,
-    color: "#dcc7ab",
-    ink: "#553e55",
-  });
 }
 
 function createFinance(root, characters) {
@@ -287,14 +265,6 @@ function createFinance(root, characters) {
     cup(person, -0.33, 0.97, 0.16);
     characters.push(person);
   }
-  sign(root, ["STERN NETWORKING", "CIRCLE BACK IRL"], {
-    x: 3,
-    y: 0.9,
-    z: 0,
-    width: 1.5,
-    color: "#e5ded2",
-    ink: "#34414c",
-  });
 }
 
 function createResident(root, characters) {
@@ -354,6 +324,6 @@ export {
   createResident,
   createPigeon,
   character,
-  sign,
+  addFloatingText,
   box,
 };

@@ -44,9 +44,10 @@
       <section id="hud" hidden aria-label="Game controls">
         <div id="multiplayer-status" role="status" hidden></div>
         <div id="compass" class="compass" aria-label="Compass heading">N</div>
-        <div id="interaction" class="interaction" hidden>
-          <kbd>E</kbd><span id="interaction-copy"></span>
-        </div>
+        <p id="encounter-text" hidden>
+          <span id="encounter-copy"></span
+          ><span id="encounter-remaining" aria-hidden="true"></span>
+        </p>
         <button
           id="minimap-button"
           class="minimap-button"
@@ -95,17 +96,6 @@
             <div id="destinations"></div>
           </div>
         </div>
-      </dialog>
-      <dialog id="conversation-dialog">
-        <div class="dialog-head">
-          <div>
-            <p class="eyebrow">AROUND THE SQUARE</p>
-            <h2 id="conversation-title"></h2>
-          </div>
-          <button class="close" aria-label="Close conversation">×</button>
-        </div>
-        <p id="conversation-text"></p>
-        <button id="conversation-done" class="primary">See you around</button>
       </dialog>
       <div class="attribution" aria-label="Map and model credits">
         <a

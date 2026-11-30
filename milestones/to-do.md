@@ -192,3 +192,14 @@
 - [x] Build the shared campus multiplayer flow.
 - [x] Verify two players, movement, departures and browser key handling.
 - [x] Review and record the finished local integration.
+
+## Floating encounter text
+
+- [x] Plan and replace the six encounter boards and nearby interaction card.
+- [x] Verify the overhead labels, camera turns, action results, and phone fit in Chrome.
+- [x] Superseded prompt placement below the titles at the user's request.
+- [x] Show the action to the right of the speaker and replace it with streamed speech.
+- [x] Verify the side placement, speech, keyboard and touch actions, and no popup.
+- [x] Review and record the final result.
+- [x] Add 8 px of horizontal separation and verify desktop and phone fit.
+- [x] Verify the combined encounter update for the GitHub release.

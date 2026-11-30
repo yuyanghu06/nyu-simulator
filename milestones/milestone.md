@@ -1,3 +1,39 @@
+# Floating encounter text
+
+[Current milestone](floating-encounter-text/info.md). The user requested white
+text facing the player in place of street encounter signs and the interaction
+card. The plan covers six former signs and the shared nearby interaction
+instruction. [Plan](history/2026-11-30_13-29-17-977415-planner-planned-floating-encounter-text.md). Six sign boards and the HUD card are now replaced. Formatting, 55 tests and the build passed. Chrome confirmed the actions and camera-facing text. Raised the café and Corner text and shrank touch text slightly. The revised build passed all 55 tests. [Corrections](history/2026-11-30_13-34-34-696252-coder-cleared-cafe-roofs-and-fitted-phone-text.md). [First browser pass](history/2026-11-30_13-33-45-415787-tester-found-cafe-and-phone-text-fit-issues.md). [Implementation](history/2026-11-30_13-31-33-283939-coder-replaced-encounter-boards-and-prompts.md).
+
+The café positions and narrow-phone fit passed the focused [Chrome recheck](history/2026-11-30_13-38-14-051868-tester-verified-raised-labels-before-side-dialogue-request.md). The user then asked for the interaction text beside the speaker and the spoken line to replace it gradually in that same spot. The [revised plan](history/2026-11-30_13-38-14-052208-planner-planned-side-prompts-and-streamed-speech.md) keeps the labels overhead and removes the conversation popup.
+
+Side prompts and streamed speech are implemented. All 57 tests, formatting and the local build passed. Chrome verification passed. [Implementation](history/2026-11-30_13-39-51-955156-coder-moved-encounter-text-and-removed-conversation-popup.md).
+
+Complete locally. Six former sign boards now use overhead white text that
+faces the camera. All seven action prompts sit to the right of the speaker.
+E or touch Interact reveals the speaker's existing words in that same place.
+Movement and camera controls remain active. The full line stays for five
+seconds, then the prompt returns if the player is still within reach.
+Pigeon Man still calls the flock. Escape opens no settings popup.
+
+Independent desktop Chrome checked all seven scenes and the mobile result
+was checked with a 390 px touch emulation. All 57 tests and the local build
+passed. [Browser evidence](history/2026-11-30_13-42-21-467958-tester-verified-side-prompts-and-streamed-speech-in-chrome.md)
+· [Independent review](history/2026-11-30_13-42-21-468604-evaluator-accepted-floating-encounter-text-and-speech.md)
+· [Delivery](history/2026-11-30_13-42-21-468736-orchestrator-delivered-encounter-text-without-popups.md).
+
+A follow-up adds a little more horizontal space beside the speaker. [Plan](history/2026-11-30_13-45-00-857982-planner-selected-small-speaker-gap-increase.md). The shared gap was increased by 8 screen pixels. [Implementation](history/2026-11-30_13-45-28-789737-coder-increased-side-text-spacing.md). The desktop and 390 px Chrome checks confirmed the 8 px shift and full speech fit. All 57 tests passed. [Spacing verification](history/2026-11-30_13-46-32-246097-tester-verified-the-larger-speaker-gap-in-chrome.md) · [Review](history/2026-11-30_13-46-32-246511-evaluator-accepted-the-larger-speaker-gap.md) · [Delivery](history/2026-11-30_13-46-32-246650-orchestrator-delivered-the-larger-speaker-gap.md).
+
+[Release scope](history/2026-11-30_13-49-28-125920-planner-scoped-encounter-text-push.md).
+
+The combined GitHub release includes the encounter text and spacing update. It passed all 56 tests, the build, and desktop and 390 px Chrome checks. [Release test](history/2026-11-30_13-51-03-877710-tester-verified-the-combined-encounter-release.md) · [Review](history/2026-11-30_13-51-03-878482-evaluator-accepted-the-combined-encounter-release.md) · [Release record](history/2026-11-30_13-51-03-878855-orchestrator-prepared-the-encounter-text-github-release.md).
+
+The release also includes the newer NYU title from GitHub main. All 56 tests and the build passed again. [Final verification](history/2026-11-30_13-52-15-001679-orchestrator-verified-encounter-release-with-title-update.md).
+
+The Chess Regulars also use the new northwest plaza. The build and all 56 tests passed, and Chrome confirmed the prompt and spoken line there. [Chess plaza release check](history/2026-11-30_13-53-34-792902-orchestrator-verified-encounter-release-at-new-chess-plaza.md).
+
+---
+
 # Bolder NYU title
 
 The centered title now renders NYU in Manrope weight 700 and SIMULATOR at

@@ -25,6 +25,16 @@ const canvas = $("world");
 const titleScreen = $("title-screen");
 const hud = $("hud");
 const multiplayerStatus = $("multiplayer-status");
+const mapDialog = $("map-dialog");
+const encounterText = $("encounter-text");
+const encounterCopy = $("encounter-copy");
+const encounterRemaining = $("encounter-remaining");
+const touchControls = matchMedia("(pointer: coarse)");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const encounterAnchor = new THREE.Vector3();
+const encounterRight = new THREE.Vector3();
+const characterInterval = 28;
+let speech;
 let game = false,
   player,
   scenes,
@@ -96,17 +106,65 @@ function toast(text) {
   }, 3500);
 }
 function interact() {
-  if (!game || document.querySelector("dialog[open]")) return;
+  if (!game || mapDialog.open) return;
   const nearby = scenes.nearby(player.position);
+  if (!nearby || speech?.id === nearby.id) return;
   const result = scenes.interact(player.position);
   if (!result) return;
-  if (nearby?.id === "pigeons") {
-    toast("Pigeon Man called the flock.");
+  const startedAt = performance.now();
+  const typingInterval = reduceMotion.matches ? 0 : characterInterval;
+  speech = {
+    id: nearby.id,
+    text: result.text,
+    startedAt,
+    typingInterval,
+    endsAt: startedAt + result.text.length * typingInterval + 5000,
+  };
+}
+function updateEncounterText(now) {
+  if (hud.hidden) return;
+  const nearby = scenes.nearby(player.position);
+  if (speech && (speech.id !== nearby?.id || now >= speech.endsAt))
+    speech = undefined;
+  if (!nearby || mapDialog.open) {
+    encounterText.hidden = true;
     return;
   }
-  $("conversation-title").textContent = result.title;
-  $("conversation-text").textContent = result.text;
-  openDialog("conversation-dialog");
+
+  camera.updateMatrixWorld();
+  encounterRight.setFromMatrixColumn(camera.matrixWorld, 0);
+  nearby.speaker.getWorldPosition(encounterAnchor);
+  encounterAnchor.addScaledVector(encounterRight, 0.31).project(camera);
+  const left = (encounterAnchor.x + 1) * innerWidth * 0.5 + 16;
+  const top = (1 - encounterAnchor.y) * innerHeight * 0.5;
+  if (
+    encounterAnchor.z < -1 ||
+    encounterAnchor.z > 1 ||
+    left < 0 ||
+    left > innerWidth - 75 ||
+    top < 0 ||
+    top > innerHeight
+  ) {
+    encounterText.hidden = true;
+    return;
+  }
+
+  const instruction = touchControls.matches ? "Tap Interact to" : "Press E to";
+  const action = nearby.id === "pigeons" ? "call the pigeons" : "say hello";
+  const text = speech?.text ?? `${instruction} ${action}`;
+  const length = speech?.typingInterval
+    ? 1 +
+      Math.floor(Math.max(0, now - speech.startedAt) / speech.typingInterval)
+    : text.length;
+  const visible = text.slice(0, length);
+  const remaining = text.slice(length);
+  if (encounterCopy.textContent !== visible)
+    encounterCopy.textContent = visible;
+  if (encounterRemaining.textContent !== remaining)
+    encounterRemaining.textContent = remaining;
+  encounterText.style.left = `${left}px`;
+  encounterText.style.top = `${top}px`;
+  encounterText.hidden = false;
 }
 for (const dialog of document.querySelectorAll("dialog")) {
   dialog
@@ -127,9 +185,6 @@ for (const dialog of document.querySelectorAll("dialog")) {
       resumeFromDialog(dialog);
   });
 }
-$("conversation-done").addEventListener("click", () =>
-  resumeFromDialog($("conversation-dialog")),
-);
 $("play").addEventListener("click", async () => {
   if (game) return;
   game = true;
@@ -208,11 +263,6 @@ window.addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 function updateHUD() {
-  const nearest = scenes.nearby(player.position);
-  $("interaction").hidden = !nearest;
-  if (nearest)
-    $("interaction-copy").textContent =
-      nearest.prompt || `Talk to ${nearest.name}`;
   const p = player.position;
   const degrees = ((((-player.yaw * 180) / Math.PI) % 360) + 360) % 360;
   $("compass").textContent = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][
@@ -245,6 +295,7 @@ function frame(now) {
     camera.lookAt(10, 9, 38);
   }
   if (scenes) scenes.update(dt, elapsed, player.position);
+  if (scenes) updateEncounterText(now);
   multiplayer?.tick(now);
   remotePlayers?.update(dt, elapsed);
   parkCrowd?.update(elapsed);
@@ -272,7 +323,9 @@ try {
   scene.add(createStreetMarkings(world.collision.sampleGround));
   fountain = createFountainDetail(world);
   scene.add(fountain.root);
-  scenes = createStreetScenes(scene, world.collision);
+  scenes = createStreetScenes(scene, world.collision, {
+    touchControls: touchControls.matches,
+  });
   const dressing = createStreetDressing(
     world,
     world.collision.sampleGround,

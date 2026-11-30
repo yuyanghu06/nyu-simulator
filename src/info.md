@@ -1,6 +1,7 @@
 # Simulator source
 
-- main.js starts the scene and connects interface actions to game state.
+- main.js starts the scene, connects controls, and places interaction
+  instructions and spoken lines beside the speaker on screen.
 - multiplayer.js connects to Supabase after Jump in. It tracks who is in the
   room and sends short updates when a player moves.
 - remote-players.js draws and animates other players using the same voxel
@@ -11,7 +12,10 @@
 - landmarks/ preserves the original map’s detailed building constructors.
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
 - foliage.js keeps actual tree locations and replaces faceted crowns with stepped block-style canopies.
-- characters.js defines original people; street-scenes.js and scene-props.js provide fictional street encounters and props.
+- characters.js defines original people. street-scenes.js places the fictional
+  encounters, supplies their labels and dialogue, and identifies the closest
+  speaker in reach. scene-props.js builds the props and draws overhead text
+  that faces the camera and has no walking obstacle.
   The Chess Regulars use the paved northwest junction by the paired park lamps.
 - park-crowd-layout.js places park visitors on clear paving. park-crowd.js
   animates the visitors and draws their shared meshes. park-crowd-poses.js

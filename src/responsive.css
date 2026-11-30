@@ -24,11 +24,6 @@
   #minimap {
     width: 116px;
   }
-  .interaction {
-    font-size: 12px;
-    max-width: 90vw;
-    bottom: 30%;
-  }
 }
 @media (max-width: 520px) {
   h1 span {
