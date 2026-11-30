@@ -70,3 +70,7 @@
   packed the street model losslessly. The matched Chrome download fell from
   21.57 MB to 6.44 MB. Independent review and all 58 tests passed.
   [Street continuity](milestones/street-continuity/info.md).
+
+- Published the sidewalk, Fifth Avenue and map optimization update in
+  08b17a3. Independent Chrome verified walking, turns and map travel
+  in the public simulator.

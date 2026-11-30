@@ -8,4 +8,4 @@ Verify the same sidewalk camera angle, walking and curb alignment, the
 Fifth Avenue view from the park and near the northern edge, and normal
 map travel. Compare before and after in the same browser and run CI.
 
-Independent test and review passed. The approved update is being pushed to GitHub.
+Live at [NYU Simulator](https://nyu-simulator.vercel.app/). The update is in GitHub commit 08b17a3.

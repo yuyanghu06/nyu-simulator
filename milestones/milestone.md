@@ -1,14 +1,18 @@
 # Sidewalk, Fifth Avenue, and performance
 
-Complete locally and accepted for publication.
+Complete and live in GitHub commit 08b17a3.
 
-The south sidewalk joint is closed and the crossing ramp remains walkable.
-Fifth Avenue continues past 13th Street with matching windows and paving
-on the nearby blocks. Exact street geometry uses 1.87 MB instead of 17.11 MB.
-The matched cold load dropped from 21.57 MB to 6.44 MB. Chrome held 60 fps
-in the sampled desktop views, and all 58 tests passed on the combined build.
+Washington Square South has a continuous concrete edge with the original
+walkable ramp. Fifth Avenue continues past 13th Street with matching paving
+and detailed nearby windows. The packed street asset retains the visible
+positions, normals and materials.
 
-[Scope](street-continuity/info.md) · [Scoped the sidewalk, Fifth Avenue, and performance work](history/2026-11-30_13-44-50-276831-orchestrator-scoped-sidewalk-avenue-and-performance.md) · [Found the mapped blocks north of the cutoff](history/2026-11-30_13-49-30-401528-researcher-found-the-existing-north-avenue-blocks.md) · [Located the open sidewalk edge](history/2026-11-30_13-49-30-403396-planner-located-the-open-sidewalk-edge.md) · [Captured the earlier streets and load time](history/2026-11-30_13-49-30-404032-tester-captured-the-old-streets-and-load.md) · [Continued the mapped Fifth Avenue view](history/2026-11-30_13-49-30-404496-coder-continued-the-mapped-fifth-avenue-view.md) · [Closed and textured the south sidewalk joint](history/2026-11-30_13-59-47-207163-coder-closed-and-textured-the-south-sidewalk-joint.md) · [Packed the street map without changing visible triangles](history/2026-11-30_13-59-47-209200-coder-packed-the-street-map-without-changing-visible-triangles.md) · [Matched the new avenue to the campus finish](history/2026-11-30_13-59-47-209866-orchestrator-matched-the-new-avenue-to-the-campus-finish.md) · [Verified the street fixes and smaller load](history/2026-11-30_14-02-13-314308-tester-verified-the-street-fixes-and-smaller-load.md) · [Accepted the street and performance release](history/2026-11-30_14-02-35-085032-evaluator-accepted-the-street-and-performance-release.md)
+The matched local Chrome download fell from 21.57 MB to 6.44 MB. Four desktop
+views held 60 fps, and the phone-sized touch check passed. All 58 tests passed.
+Vercel served the verified packed asset. The public map travel, walking and
+turning checks passed.
+
+[Scope](street-continuity/info.md) · [Scoped the sidewalk, Fifth Avenue, and performance work](history/2026-11-30_13-44-50-276831-orchestrator-scoped-sidewalk-avenue-and-performance.md) · [Found the mapped blocks north of the cutoff](history/2026-11-30_13-49-30-401528-researcher-found-the-existing-north-avenue-blocks.md) · [Located the open sidewalk edge](history/2026-11-30_13-49-30-403396-planner-located-the-open-sidewalk-edge.md) · [Captured the earlier streets and load time](history/2026-11-30_13-49-30-404032-tester-captured-the-old-streets-and-load.md) · [Continued the mapped Fifth Avenue view](history/2026-11-30_13-49-30-404496-coder-continued-the-mapped-fifth-avenue-view.md) · [Closed and textured the south sidewalk joint](history/2026-11-30_13-59-47-207163-coder-closed-and-textured-the-south-sidewalk-joint.md) · [Packed the street map without changing visible triangles](history/2026-11-30_13-59-47-209200-coder-packed-the-street-map-without-changing-visible-triangles.md) · [Matched the new avenue to the campus finish](history/2026-11-30_13-59-47-209866-orchestrator-matched-the-new-avenue-to-the-campus-finish.md) · [Verified the street fixes and smaller load](history/2026-11-30_14-02-13-314308-tester-verified-the-street-fixes-and-smaller-load.md) · [Accepted the street and performance release](history/2026-11-30_14-02-35-085032-evaluator-accepted-the-street-and-performance-release.md) · [Verified the street release in live Chrome](history/2026-11-30_14-04-35-641247-tester-verified-the-street-release-in-live-chrome.md) · [Published the sidewalk, avenue and performance pass](history/2026-11-30_14-04-35-642610-orchestrator-published-the-sidewalk-avenue-and-performance-pass.md)
 
 ---
 
