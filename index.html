@@ -26,29 +26,23 @@
       ></canvas>
       <section id="title-screen" class="title-screen" aria-label="Welcome">
         <div class="title-brand">
-          <span class="nyu-mark">N</span> NEW YORK UNIVERSITY
-          <span class="edition">UNOFFICIAL CAMPUS SIMULATOR</span>
+          <img
+            class="title-logo"
+            src="/nyu-torch.png"
+            width="39"
+            height="38"
+            alt=""
+          />
+          NEW YORK UNIVERSITY
         </div>
         <div class="title-center">
-          <p class="eyebrow">40.7308° N &nbsp; 73.9973° W</p>
           <h1>NYU <span>SIMULATOR</span></h1>
-          <p class="tagline">A little Washington Square. A lot of New York.</p>
           <div id="loading">
             <span id="loading-copy">Finding Washington Square…</span>
             <div class="loading-track"><i id="loading-bar"></i></div>
           </div>
-          <div id="title-actions" hidden>
-            <button id="play" class="primary">Explore Washington Square</button>
-            <button id="customize" class="ghost">Customize character</button>
-            <p class="title-controls">
-              WASD to move · Drag to look · Take your time
-            </p>
-          </div>
+          <button id="play" class="primary" hidden>Jump in</button>
         </div>
-        <footer class="title-footer">
-          <span>THE CITY IS YOUR CAMPUS.</span
-          ><span>WASHINGTON SQUARE, NYC <i>VOL. 01</i></span>
-        </footer>
       </section>
       <section id="hud" hidden aria-label="Game controls">
         <header class="hud-top">

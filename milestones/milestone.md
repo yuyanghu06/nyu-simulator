@@ -1,5 +1,7 @@
 # NYU campus simulator
 
+Current update: [Title screen](title-screen/info.md). Complete locally. White loading and ready screens show the supplied torch. The purple Jump in button fades in and fades the title into gameplay when clicked. Chrome, all 12 tests and the production build passed. Independent review accepted the change. [Completed the local title screen update](history/2026-11-30_11-02-48-134073-orchestrator-completed-local-title-screen-update.md).
+
 Latest update: [Building façades and block-style trees](building-facades/info.md). Buildings now have windows that follow their mapped walls, and trees have solid block crowns. The façade builder uses the height of the nearby sidewalk to place doors. Independent Chrome checks, all 12 tests and the local production build passed. The evaluator accepted the changes. Vercel published commit `8f10dff` and the public game passed a Chrome walk. [Release record](history/2026-11-30_10-45-53-379633-orchestrator-published-building-and-tree-update.md).
 
 Initial release: [Public Vercel release](vercel-release/info.md). The simulator is live at [nyu-simulator.vercel.app](https://nyu-simulator.vercel.app/), and the [GitHub repository](https://github.com/yuyanghu06/nyu-simulator) is public. Vercel first built commit `1b898fb` for this release. Chrome verified public loading and walking in the park. [Release record](history/2026-11-30_10-27-21-759399-orchestrator-public-vercel-release.md).
@@ -9,8 +11,7 @@ Latest completed milestone: [Street-level detail](street-level-detail/info.md). 
 Final CI passed all eight behavior tests and the production build. Independent Chrome walks and an independent review passed. Final browser spot checks show the corrected grass and unobstructed pigeon flight, with an empty warnings and errors log. See [street-level verification](../docs/street-verification.md). The local preview is open at the fountain. Furniture locations are illustrative. Physical mobile devices and other browsers were outside this pass.
 
 Goal: a playable Washington Square Park and surrounding NYU campus in a separate `Documents/nyu simulator` Git repository.
-Active milestone: [NYU campus simulator](nyu-campus-simulator/info.md).
-Status: COMPLETE — independent tester PASS and evaluator ACCEPT.
+Active milestone: [Title screen](title-screen/info.md).
 
 ## Implemented
 
@@ -68,3 +69,12 @@ Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for 
 - [Building and tree verification passed](history/2026-11-30_10-44-41-927206-tester-building-and-tree-checks-passed.md)
 - [Accepted the corrected building and tree pass](history/2026-11-30_10-44-41-927207-evaluator-accepted-building-and-tree-pass.md)
 - [Building and tree update released](history/2026-11-30_10-45-53-379633-orchestrator-published-building-and-tree-update.md)
+- [Planned the title screen cleanup](history/2026-11-30_10-55-01-373675-planner-planned-title-screen-cleanup.md)
+- [Simplified the title and added the torch](history/2026-11-30_10-56-22-607212-coder-simplified-title-and-added-torch.md)
+- [Kept the title white through loading](history/2026-11-30_10-56-50-877352-coder-kept-title-white-through-loading.md)
+- [Added a fade to Jump in](history/2026-11-30_10-57-28-924868-coder-faded-in-jump-in-button.md)
+- [Verified the white title and button fade](history/2026-11-30_10-59-32-524434-tester-verified-white-title-and-button-fade.md)
+- [Faded the white title into the campus](history/2026-11-30_10-59-54-646410-coder-faded-white-title-into-campus.md)
+- [Verified the click fade and game entry](history/2026-11-30_11-02-09-924810-tester-verified-click-fade-and-game-entry.md)
+- [Accepted the title screen update](history/2026-11-30_11-02-48-017854-evaluator-accepted-title-screen-update.md)
+- [Completed the local title screen update](history/2026-11-30_11-02-48-134073-orchestrator-completed-local-title-screen-update.md)

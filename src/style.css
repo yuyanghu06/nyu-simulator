@@ -57,17 +57,11 @@ button:active {
 .title-screen {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(24, 20, 31, 0.28),
-    rgba(27, 22, 31, 0.08) 45%,
-    rgba(31, 23, 33, 0.53)
-  );
-  color: #fffaf1;
+  background: #fff;
+  color: var(--ink);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  text-shadow: 0 2px 24px #22172c40;
 }
 .title-brand {
   position: absolute;
@@ -80,6 +74,12 @@ button:active {
   font-size: 12px;
   letter-spacing: 0.17em;
   font-weight: 600;
+}
+.title-logo {
+  width: 39px;
+  height: auto;
+  border-radius: 2px;
+  flex-shrink: 0;
 }
 .nyu-mark {
   display: grid;
@@ -95,13 +95,6 @@ button:active {
   border-radius: 2px;
   flex-shrink: 0;
 }
-.edition {
-  margin-left: auto;
-  font-size: 10px;
-  font-weight: 400;
-  opacity: 0.83;
-  letter-spacing: 0.22em;
-}
 .title-center {
   text-align: center;
   margin-top: 36px;
@@ -113,11 +106,6 @@ button:active {
   font-weight: 600;
   margin: 0 0 20px;
   text-transform: uppercase;
-}
-.title-center > .eyebrow {
-  opacity: 0.85;
-  font-size: 11px;
-  letter-spacing: 0.29em;
 }
 h1 {
   font-family: "Manrope", system-ui, sans-serif;
@@ -131,15 +119,7 @@ h1 {
 h1 span {
   font-weight: 300;
 }
-.tagline {
-  font-size: 16px;
-  letter-spacing: 0.025em;
-  font-weight: 400;
-  margin: 0 0 34px;
-  color: #fffaeee0;
-}
 .primary,
-.ghost,
 .secondary {
   min-height: 48px;
   padding: 14px 25px;
@@ -153,27 +133,19 @@ h1 span {
   color: #30263b;
   box-shadow: 0 5px 25px #1e10271f;
 }
-.ghost {
-  background: rgba(32, 25, 40, 0.22);
+#play {
+  background: var(--purple);
   color: #fffaf1;
-  border: 1px solid #fffaef50;
-  backdrop-filter: blur(14px);
 }
-#title-actions {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  max-width: 570px;
-  margin: auto;
+@media (prefers-reduced-motion: no-preference) {
+  #play {
+    animation: fade-in 350ms ease-out;
+  }
 }
-.title-controls {
-  width: 100%;
-  font-size: 11px;
-  margin-top: 18px;
-  color: #fff4e4b8;
-  letter-spacing: 0.06em;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 #loading {
   font-size: 12px;
@@ -184,30 +156,17 @@ h1 span {
   width: 230px;
   height: 2px;
   margin: 21px auto;
-  background: #ffffff40;
+  background: #e8dfed;
 }
 .loading-track i {
   display: block;
   height: 100%;
   width: 0;
-  background: #fff4df;
+  background: var(--purple);
   transition: width 0.3s;
 }
-.title-footer {
-  position: absolute;
-  bottom: 36px;
-  left: 42px;
-  right: 42px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  gap: 20px;
-}
-.title-footer i {
-  font-style: normal;
-  opacity: 0.5;
-  margin-left: 20px;
+.title-screen:not([hidden]) ~ .attribution {
+  display: none;
 }
 .attribution {
   position: absolute;

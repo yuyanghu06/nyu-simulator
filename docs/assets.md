@@ -44,6 +44,9 @@ modules. Neither Stanford Simulator’s nor Berkeley Simulator’s shipped code,
 artwork or campus data is copied. Those sites are interaction references only.
 Three.js is distributed under its MIT license by its npm package.
 
+The title screen uses the purple torch PNG supplied by the user, stored at
+`public/nyu-torch.png`. The supplied image came without a license notice.
+
 ## Loader behavior
 
 The loader applies the existing Bobst transform, normalizes the arch to its

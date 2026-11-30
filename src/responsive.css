@@ -26,24 +26,9 @@
     right: 24px;
     font-size: 10px;
   }
-  .edition {
-    display: none;
-  }
-  .title-footer {
-    left: 24px;
-    right: 24px;
-    font-size: 8px;
-    bottom: 32px;
-  }
-  .title-footer i {
-    display: none;
-  }
   h1 {
     font-size: clamp(35px, 7vw, 56px);
     letter-spacing: 0.09em;
-  }
-  .tagline {
-    font-size: 14px;
   }
   .hud-top {
     top: 12px;
@@ -125,15 +110,6 @@
   .mode-bar {
     gap: 0;
   }
-  .title-footer {
-    flex-direction: column;
-    gap: 10px;
-  }
-  .tagline {
-    max-width: 250px;
-    margin: 0 auto 26px;
-    line-height: 1.7;
-  }
   h1 span {
     display: block;
     font-size: 0.65em;
@@ -143,13 +119,9 @@
   .title-center {
     margin-top: 20px;
   }
-  .primary,
-  .ghost {
+  .primary {
     width: 100%;
     max-width: 300px;
-  }
-  .title-controls {
-    font-size: 10px;
   }
   .location-panel .nyu-mark {
     display: none;
@@ -163,10 +135,8 @@
   #map-button {
     font-size: 12px;
   }
-  .title-brand .nyu-mark {
+  .title-logo {
     width: 29px;
-    height: 34px;
-    font-size: 24px;
   }
   .hud-bottom {
     gap: 5px;

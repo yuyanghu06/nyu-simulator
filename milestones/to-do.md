@@ -27,3 +27,11 @@
 - [x] Fit stylized block trees to the existing landscape.
 - [x] Verify the corrected façades and trees in Chrome and with mapped geometry.
 - [x] Publish the checked update and verify it at the public domain.
+
+## Title screen
+
+- [x] Plan the title changes.
+- [x] Finish the white background, title cleanup, and button fade-in.
+- [x] Fade the white title into the campus after Jump in.
+- [x] Verify the final transition and gameplay entry.
+- [x] Review and record the completed local changes.

@@ -11,6 +11,12 @@
 - map-ui.js draws the map and lists searchable destinations.
 - style.css, hud.css, responsive.css and dialogs.css style the title, game and dialogs.
 
+The title uses a white background and the supplied torch image. `main.js` shows
+loading progress until the campus is ready, then shows the purple Jump in button.
+The button fades in over 350 ms when the player allows motion in their browser.
+Selecting it fades the white title into the player’s campus view over 500 ms
+and then shows the controls. Map and model credits appear during play.
+
 All content is local browser code. No Flock service, credential, contact or member data is imported.
 
 Street-level art lives in surface-detail.js (pavement, grass and bark), street-dressing.js (park and curb furniture), street-markings.js (crossings), and fountain-detail.js (ripples and spray). ground-sampler.js finds actual surface heights using the campus ground model. player-shadow.js follows the avatar while the world uses its cached sun shadows.

@@ -16,6 +16,8 @@ import "./dialogs.css";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("world");
+const titleScreen = $("title-screen");
+const hud = $("hud");
 let game = false,
   player,
   scenes,
@@ -55,7 +57,7 @@ try {
 }
 const atmosphere = createAtmosphere(scene, renderer);
 function syncActivity() {
-  player?.setActive(game && !document.querySelector("dialog[open]"));
+  player?.setActive(!hud.hidden && !document.querySelector("dialog[open]"));
 }
 function openDialog(id) {
   $(id).showModal();
@@ -103,7 +105,7 @@ for (const dialog of document.querySelectorAll("dialog")) {
     .addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
     syncActivity();
-    if (game) canvas.focus({ preventScroll: true });
+    if (!hud.hidden) canvas.focus({ preventScroll: true });
   });
   dialog.addEventListener("click", (e) => {
     if (
@@ -119,14 +121,24 @@ for (const dialog of document.querySelectorAll("dialog")) {
 $("conversation-done").addEventListener("click", () =>
   $("conversation-dialog").close(),
 );
-$("play").addEventListener("click", () => {
+$("play").addEventListener("click", async () => {
+  if (game) return;
   game = true;
-  $("title-screen").hidden = true;
-  $("hud").hidden = false;
+  let fade;
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 500,
+      easing: "ease-out",
+      fill: "forwards",
+    });
+    await fade.finished;
+  }
+  titleScreen.hidden = true;
+  fade?.cancel();
+  hud.hidden = false;
   syncActivity();
   canvas.focus({ preventScroll: true });
 });
-$("customize").addEventListener("click", () => openDialog("settings-dialog"));
 $("map-button").addEventListener("click", () => openDialog("map-dialog"));
 $("minimap-button").addEventListener("click", () => openDialog("map-dialog"));
 $("help-button").addEventListener("click", () => openDialog("settings-dialog"));
@@ -143,8 +155,8 @@ $("time-button").addEventListener("click", () => {
 $("return-title").addEventListener("click", () => {
   game = false;
   $("settings-dialog").close();
-  $("title-screen").hidden = false;
-  $("hud").hidden = true;
+  titleScreen.hidden = false;
+  hud.hidden = true;
   syncActivity();
 });
 for (const button of document.querySelectorAll("[data-color]"))
@@ -173,7 +185,7 @@ for (const button of document.querySelectorAll("[data-key]")) {
 }
 $("touch-interact").addEventListener("click", interact);
 window.addEventListener("keydown", (e) => {
-  if (!game || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat)
+  if (hud.hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat)
     return;
   const dialog = document.querySelector("dialog[open]");
   if (dialog) return;
@@ -308,7 +320,7 @@ try {
     },
   });
   $("loading").hidden = true;
-  $("title-actions").hidden = false;
+  $("play").hidden = false;
   canvas.dataset.ready = "true";
 } catch (error) {
   console.error("Campus startup failed", error);
