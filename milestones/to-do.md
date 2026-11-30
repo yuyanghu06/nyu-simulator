@@ -147,6 +147,13 @@
 - [x] Pass formatting, tests and build, then obtain independent review.
 - [x] Record and show the finished street-level images.
 
+## Chess players at the northwest park plaza
+
+- [x] Match the screenshot to the plaza and find open paving for chess.
+- [x] Move the whole chess scene and its map arrival.
+- [x] Verify the requested spot, walking, and the chess conversation independently.
+- [ ] Review the change and share browser pictures.
+
 ## Tall grass in Washington Square Park
 
 - [x] Select clear lawn areas and capture earlier park views.

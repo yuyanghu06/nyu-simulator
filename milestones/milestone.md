@@ -15,6 +15,20 @@ release checkout passed all 56 tests and the production build.
 
 ---
 
+# Chess players at the northwest park plaza
+
+Ready for publication. Independent testing and review passed.
+
+The Chess Regulars now sit on the paving beside the bin and two lamps in
+user's screenshot. The map entry, conversation, seated animation and
+walk-through were verified.
+
+Next, push the scoped change and verify the live game.
+
+[Scope](chess-plaza/info.md) · [Matched the screenshot to the northwest park plaza](history/2026-11-30_13-46-35-110514-planner-chess-plaza.md) · [Found clear paving beside the plaza bin](history/2026-11-30_13-47-27-981334-planner-chess-plaza.md) · [Moved the chess set and map arrival together](history/2026-11-30_13-48-58-638365-coder-chess-plaza.md) · [Verified the photographed plaza and chess conversation](history/2026-11-30_13-51-37-504330-tester-chess-plaza.md) · [Accepted the chess relocation](history/2026-11-30_13-51-57-114465-evaluator-chess-plaza.md) · [Prepared the chess move for GitHub](history/2026-11-30_13-51-57-115014-orchestrator-chess-plaza.md)
+
+---
+
 # Building release to GitHub
 
 The building release contains the four ground-floor entrance updates and

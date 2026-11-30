@@ -80,10 +80,11 @@ export function createStreetScenes(scene, collision) {
   add(
     "chess",
     "The Chess Regulars",
-    [-145, 0.76, -5],
+    [-78, 0.725, -38.5],
     "Two unhoused neighbors, one very serious chess game.",
     "“I don’t have a place of my own right now. I do have mate in three. Sit down if you want a game.”",
     createChess,
+    -1.05,
   );
   add(
     "matcha-north",
