@@ -34,7 +34,8 @@ evaluation accepted the evidence.
 
 # Campus atmosphere
 
-Verified locally and ready to push to GitHub main.
+Live at [NYU Simulator](https://nyu-simulator.vercel.app/). GitHub main
+received the full working tree in 16311ca.
 
 Washington Square has slowly moving cloud banks and thinner high clouds,
 softer daylight, and haze that fades distant blocks into the sky. The shader
@@ -50,7 +51,12 @@ Browser captures use the stable park character source while another park
 update is in progress. The mobile check used Chrome touch emulation. The
 finished pictures and motion are included in the chat.
 
-[Scope](campus-atmosphere/info.md) · [Compared cloud shader approaches](history/2026-11-30_12-57-51-569201-researcher-compared-cloud-shader-approaches.md) · [Planned layered sky and haze](history/2026-11-30_12-57-51-570229-planner-planned-layered-sky-and-haze.md) · [Captured matched park views before the shader change](history/2026-11-30_12-59-14-502110-tester-captured-matched-park-baseline.md) · [Added drifting clouds and campus haze](history/2026-11-30_13-04-29-319372-coder-added-drifting-clouds-and-campus-haze.md) · [Verified clouds, sunset and play in Chrome](history/2026-11-30_13-09-34-890256-tester-verified-clouds-clock-and-park-play.md) · [Accepted the campus atmosphere update](history/2026-11-30_13-10-15-159944-evaluator-accepted-campus-atmosphere.md) · [Delivered the local atmosphere update](history/2026-11-30_13-10-15-162364-orchestrator-delivered-local-atmosphere-and-pictures.md) · [Prepared the full working tree for GitHub](history/2026-11-30_13-36-23-889281-orchestrator-prepared-full-working-tree-for-push.md)
+The combined release passed all 54 tests, formatting and the production
+build. The public JavaScript matched the tested local build byte for byte.
+An independent live Chrome walk confirmed the clouds, map travel, and
+camera turns with no browser errors.
+
+[Scope](campus-atmosphere/info.md) · [Compared cloud shader approaches](history/2026-11-30_12-57-51-569201-researcher-compared-cloud-shader-approaches.md) · [Planned layered sky and haze](history/2026-11-30_12-57-51-570229-planner-planned-layered-sky-and-haze.md) · [Captured matched park views before the shader change](history/2026-11-30_12-59-14-502110-tester-captured-matched-park-baseline.md) · [Added drifting clouds and campus haze](history/2026-11-30_13-04-29-319372-coder-added-drifting-clouds-and-campus-haze.md) · [Verified clouds, sunset and play in Chrome](history/2026-11-30_13-09-34-890256-tester-verified-clouds-clock-and-park-play.md) · [Accepted the campus atmosphere update](history/2026-11-30_13-10-15-159944-evaluator-accepted-campus-atmosphere.md) · [Delivered the local atmosphere update](history/2026-11-30_13-10-15-162364-orchestrator-delivered-local-atmosphere-and-pictures.md) · [Prepared the full working tree for GitHub](history/2026-11-30_13-36-23-889281-orchestrator-prepared-full-working-tree-for-push.md) · [Verified the new atmosphere on the public game](history/2026-11-30_13-37-45-345108-tester-verified-atmosphere-on-public-game.md) · [Published the full working tree](history/2026-11-30_13-37-45-345709-orchestrator-published-the-full-working-tree.md)
 
 ---
 

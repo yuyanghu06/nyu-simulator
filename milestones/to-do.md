@@ -166,7 +166,7 @@
 - [x] Animate and shade the clouds in the normal game.
 - [x] Check matching views, cloud movement, lighting, controls and build.
 - [x] Review the results and share the finished screenshots.
-- [ ] Push the full working tree and verify the public game.
+- [x] Push the full working tree and verify the public game.
 
 ## All building bases QA
 

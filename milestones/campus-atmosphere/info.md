@@ -13,3 +13,7 @@ viewport. Compare matching browser pictures and run the project checks.
 Complete. Independent tester PASS and evaluator ACCEPT.
 
 [Before and after](../../artifacts/atmosphere-independent/verified/park-comparison.jpg) · [Cloud motion](../../artifacts/atmosphere-independent/verified/cloud-drift.gif) · [Sunset](../../artifacts/atmosphere-independent/verified/dusk-after-sunset.jpg) · [Night](../../artifacts/atmosphere-independent/verified/night-fountain.jpg)
+
+Published in GitHub commit 16311ca. Independent Chrome confirmed the
+new clouds and normal walking, turning, and map travel in the public
+[NYU Simulator](https://nyu-simulator.vercel.app/).

@@ -60,3 +60,7 @@
   audit every building. The building-ground QA checked all eight dedicated models
   and all 16 city tiles, repaired confirmed gaps and verified the local result.
   See docs/building-ground-qa.md.
+
+- Pushed the full working tree to GitHub main in 16311ca. The public
+  game now has the cloud and haze update. All 54 tests and independent
+  live Chrome checks passed.
