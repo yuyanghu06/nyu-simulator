@@ -66,6 +66,27 @@
           <button data-key="Space" aria-label="Jump">Jump</button
           ><button id="touch-interact">Interact</button>
         </div>
+        <section id="chess-controls" aria-label="Park chess controls" hidden>
+          <div class="chess-readout">
+            <p id="chess-status" role="status"></p>
+            <p id="chess-hint">
+              Pick a white piece, then a highlighted square.
+            </p>
+            <div
+              id="chess-promotion"
+              aria-label="Choose a promotion piece"
+              hidden
+            >
+              <button type="button" data-promotion="q">Queen</button>
+              <button type="button" data-promotion="r">Rook</button>
+              <button type="button" data-promotion="b">Bishop</button>
+              <button type="button" data-promotion="n">Knight</button>
+            </div>
+          </div>
+          <button type="button" id="chess-stand">
+            Stand up <kbd>Esc</kbd>
+          </button>
+        </section>
       </section>
       <div id="toast" role="status" hidden></div>
       <dialog id="map-dialog">

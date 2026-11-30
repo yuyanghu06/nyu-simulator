@@ -1,5 +1,9 @@
 import * as THREE from "three";
-import { createCampusAvatar, setCharacterShirt } from "./characters.js";
+import {
+  createCampusAvatar,
+  poseSeated,
+  setCharacterShirt,
+} from "./characters.js";
 import { createPlayerInput } from "./player-input.js";
 import { createPlayerAnimation } from "./player-animation.js";
 import { PLAYER_HEIGHT } from "./collision.js";
@@ -49,6 +53,7 @@ export function createPlayer(scene, camera, canvas, collision) {
   const desired = new THREE.Vector3();
   const target = new THREE.Vector3();
   let active = false;
+  let seat;
   let yaw = 0,
     pitch = -0.04,
     facing = Math.PI;
@@ -150,7 +155,7 @@ export function createPlayer(scene, camera, canvas, collision) {
       return yaw;
     },
     getPose() {
-      const { x, y, z } = avatar.position;
+      const { x, y, z } = seat ? position : avatar.position;
       return {
         x,
         y,
@@ -172,7 +177,22 @@ export function createPlayer(scene, camera, canvas, collision) {
     },
     input: controls.input,
     teleport,
+    sit(p, angle) {
+      if (seat) return;
+      const arrival = position.toArray();
+      const arrivalYaw = yaw;
+      teleport(p, angle);
+      const restorePose = poseSeated(avatar);
+      seat = { arrival, arrivalYaw, restorePose };
+    },
+    stand() {
+      if (!seat) return;
+      seat.restorePose();
+      teleport(seat.arrival, seat.arrivalYaw);
+      seat = undefined;
+    },
     update(dt, time) {
+      if (seat) return;
       const oldX = position.x,
         oldZ = position.z;
       if (active) {

@@ -8,7 +8,8 @@
   hoodie, backpack and sneakers as the local player. It uses the shared floating text for
   numbered titles above other players, keeps connected avatars eligible for
   drawing, and frees their title textures when they leave.
-- player.js handles eased walking/running, smooth facing, jumping and the over-the-shoulder camera.
+- player.js handles eased walking/running, smooth facing, jumping, sitting at
+  the chess table, and the over-the-shoulder camera.
 - player-input.js captures/releases the desktop mouse and preserves touch dragging; player-animation.js blends idle, walk/run, airborne and landing motion using the same arm and leg joints.
 - world.js loads the campus and the distant Fifth Avenue scenery. campus-extent.js
   defines the walking area and the extra portion of the avenue visible to the
@@ -30,6 +31,10 @@
   speaker in reach. scene-props.js builds the props and draws overhead text
   that faces the camera and has no walking obstacle.
   The Chess Regulars use the paved northwest junction by the paired park lamps.
+- chess-board.js builds the playable table's board and pieces and translates
+  mouse and touch positions to squares. chess-session.js connects the board to
+  chess.js, the seated player, the overhead camera, and the turn display.
+  chess-ai.js considers legal moves and one possible reply for the park opponent.
 - park-crowd-layout.js places park visitors on clear paving. park-crowd.js
   animates the visitors and draws five groups of shared shapes with moving foot shadows. park-crowd-poses.js
   defines walking, social gestures, and motion for the park's performers and

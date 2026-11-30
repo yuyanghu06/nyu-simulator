@@ -235,7 +235,8 @@ test("furniture and characters block at model height and retain their actual sce
     [...sources.keys()].filter((label) => label.startsWith("Gould Plaza: "))
       .length >= 6,
   );
-  assert.equal(stories.characters.length, 13);
+  assert.equal(stories.characters.length, 14);
+  assert.equal(sources.get("Character: chess"), 3);
   for (const time of [0.25, 0.9, 1.8]) {
     stories.update(1 / 60, time);
     scene.updateMatrixWorld(true);

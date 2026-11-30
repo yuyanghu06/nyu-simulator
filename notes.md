@@ -74,3 +74,7 @@
 - Published the sidewalk, Fifth Avenue and map optimization update in
   08b17a3. Independent Chrome verified walking, turns and map travel
   in the public simulator.
+
+- User requested in-world chess from directly over the board, with the player
+  sitting in the empty seat and a basic AI opponent. Keep the two original
+  regulars seated together and duplicate a third regular at the playable table.

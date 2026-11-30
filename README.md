@@ -37,6 +37,10 @@ Meet fictional neighborhood regulars: two expensive matcha carts, Stern’s fina
 circle, park musicians, unhoused chess players, a corner regular, and Pigeon Man.
 Talking to Pigeon Man calls a flock that circles and lands. No account or payment.
 
+At **The Chess Regulars**, press **E** or tap **Interact** to take the empty
+stool. Click or tap a white piece and a highlighted square to move. The park
+regular plays Black. Press **Escape** or choose **Stand up** to return to walking.
+
 ## Map and appearance
 
 The world covers the park and its immediate campus neighborhood, including Bobst,

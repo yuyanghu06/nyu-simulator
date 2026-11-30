@@ -252,3 +252,12 @@
 - [x] Compare the buildings and characters in Chrome and check gameplay.
 - [x] Review the changes independently and commit them.
 - [x] Push the combined release to GitHub main and verify the public game.
+
+## In-world chess mini-game
+
+- [x] Review the existing chess scene and compare available chess rules packages.
+- [x] Build the in-world board, empty seat, seated camera, controls, and basic opponent.
+- [x] Independently verify desktop and touch play, rules, and return to walking.
+- [x] Run project checks, resolve review findings, and share browser pictures.
+- [x] Integrate the chess changes with current GitHub main and pass the full combined build.
+- [x] Independently verify and review chess in the combined desktop and touch build.

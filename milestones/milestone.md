@@ -1,3 +1,24 @@
+# In-world chess mini-game
+
+The original two chess regulars stay seated at their existing northwest plaza table.
+A third regular offers a game at an adjacent table. The player takes that table’s
+empty stool and plays White against a basic local opponent.
+The camera looks straight down at the real board. Standing returns to campus play.
+
+Complete locally. Desktop and 390 px touch checks passed for arrival, seating,
+legal play, opponent replies, checkmate, and return to walking. Focused desktop
+Chrome confirmed mouse capture pauses during chess and returns after standing.
+Formatting, all 61 tests and the production build passed. Independent review accepted the result.
+
+[Scope](chess-mini-game/info.md) · [Research](history/2026-11-30_14-46-40-858625-researcher-compared-chess-rules-and-browser-ai.md) · [Plan](history/2026-11-30_14-46-40-859934-planner-scoped-seated-chess-play.md) · [Second-table plan](history/2026-11-30_14-51-21-172242-planner-kept-the-original-chess-table.md) · [Implementation](history/2026-11-30_14-52-37-880310-coder-built-seated-park-chess.md) · [Chrome verification](history/2026-11-30_14-56-13-399143-tester-verified-the-seated-chess-flow.md) · [Independent review](history/2026-11-30_14-56-13-399143-evaluator-accepted-seated-park-chess.md) · [Final checks](history/2026-11-30_14-57-06-695807-orchestrator-completed-park-chess.md) · [Focused desktop retest](history/2026-11-30_14-57-47-006201-tester-confirmed-chess-exit-and-checkmate.md)
+
+
+The release checkout also passed all 63 tests and the build on the current GitHub
+main with the public art and weather changes. Independent Chrome desktop and
+touch play passed again. [Release integration](history/2026-11-30_15-01-52-576769-orchestrator-integrated-chess-with-latest-main.md) · [Release review](history/2026-11-30_15-02-27-805947-evaluator-accepted-combined-chess-release.md)
+
+---
+
 # NYU campus art
 
 Redesign the look of the campus buildings, park visitors, encounter characters

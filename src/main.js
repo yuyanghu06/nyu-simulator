@@ -17,6 +17,7 @@ import { addBarkDetail, addSurfaceDetail } from "./surface-detail.js";
 import { createStreetMarkings } from "./street-markings.js";
 import { createFountainDetail } from "./fountain-detail.js";
 import { createPlayerShadow } from "./player-shadow.js";
+import { createChessSession } from "./chess-session.js";
 import "./style.css";
 import "./hud.css";
 import "./responsive.css";
@@ -39,6 +40,7 @@ const characterInterval = 28;
 let speech;
 let game = false,
   player,
+  chess,
   scenes,
   parkCrowd,
   parkGrass,
@@ -97,7 +99,9 @@ function updateLighting() {
   campusNight?.setNight(lightsOn);
 }
 function syncActivity() {
-  player?.setActive(!hud.hidden && !document.querySelector("dialog[open]"));
+  player?.setActive(
+    !hud.hidden && !chess?.active && !document.querySelector("dialog[open]"),
+  );
 }
 function openDialog(id) {
   if ($(id).open) return;
@@ -118,9 +122,16 @@ function toast(text) {
   }, 3500);
 }
 function interact() {
-  if (!game || mapDialog.open) return;
+  if (!game || mapDialog.open || chess.active) return;
   const nearby = scenes.nearby(player.position);
   if (!nearby || speech?.id === nearby.id) return;
+  if (nearby.id === "chess") {
+    speech = undefined;
+    encounterText.hidden = true;
+    $("toast").hidden = true;
+    chess.start();
+    return;
+  }
   const result = scenes.interact(player.position);
   if (!result) return;
   const startedAt = performance.now();
@@ -134,7 +145,7 @@ function interact() {
   };
 }
 function updateEncounterText(now) {
-  if (hud.hidden) return;
+  if (hud.hidden || chess?.active) return;
   const nearby = scenes.nearby(player.position);
   if (speech && (speech.id !== nearby?.id || now >= speech.endsAt))
     speech = undefined;
@@ -162,7 +173,12 @@ function updateEncounterText(now) {
   }
 
   const instruction = touchControls.matches ? "Tap Interact to" : "Press E to";
-  const action = nearby.id === "pigeons" ? "call the pigeons" : "say hello";
+  const action =
+    nearby.id === "chess"
+      ? "play chess"
+      : nearby.id === "pigeons"
+        ? "call the pigeons"
+        : "say hello";
   const text = speech?.text ?? `${instruction} ${action}`;
   const length = speech?.typingInterval
     ? 1 +
@@ -266,6 +282,10 @@ window.addEventListener("keydown", (e) => {
     return;
   const dialog = document.querySelector("dialog[open]");
   if (dialog) return;
+  if (chess.active) {
+    if (e.code === "Escape") chess.leave();
+    return;
+  }
   if (e.code === "KeyM") openDialog("map-dialog");
   if (e.code === "KeyE") interact();
 });
@@ -273,6 +293,7 @@ window.addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  chess?.resize();
 });
 function updateHUD() {
   const p = player.position;
@@ -307,6 +328,7 @@ function frame(now) {
     );
     camera.lookAt(10, 9, 38);
   }
+  chess?.update(now);
   if (scenes) scenes.update(dt, elapsed, player.position);
   if (scenes) updateEncounterText(now);
   multiplayer?.tick(now);
@@ -323,7 +345,7 @@ function frame(now) {
     hudTimer = 0;
   }
   atmosphere.animate(elapsed);
-  renderer.render(scene, camera);
+  renderer.render(scene, chess?.active ? chess.camera : camera);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -364,6 +386,17 @@ try {
   player.avatar.traverse((object) => {
     object.castShadow = false;
   });
+  chess = createChessSession({
+    table: scenes.chess,
+    player,
+    canvas,
+    hud,
+    onActivity(seated) {
+      syncActivity();
+      canvas.focus({ preventScroll: true });
+      if (!seated) player.captureMouse();
+    },
+  });
   playerShadow = createPlayerShadow(world.collision);
   scene.add(playerShadow.root);
   renderer.shadowMap.needsUpdate = true;
@@ -385,9 +418,12 @@ try {
         PLAYER_HEIGHT,
       );
       if (!spawn) return;
+      const lookAt = new THREE.Vector3().fromArray(place.position);
+      if (place.id === "chess")
+        lookAt.lerp(scenes.chess.root.getWorldPosition(encounterAnchor), 0.62);
       player.teleport(
         spawn,
-        Math.atan2(spawn[0] - place.position[0], spawn[2] - place.position[2]),
+        Math.atan2(spawn[0] - lookAt.x, spawn[2] - lookAt.z),
       );
       resumeFromDialog($("map-dialog"));
       toast(place.name);
