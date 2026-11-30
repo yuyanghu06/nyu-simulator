@@ -1,6 +1,6 @@
 # Campus memory
 
-ACCEPT. No unresolved or unstaged files and no unrelated output in the release.
+The entire active worktree is published on GitHub main and the game is live on Vercel.
 
 [Scope](campus-memory/info.md)
 [Scoped campus memory work](history/2026-11-30_14-00-51-335124-orchestrator-scoped-campus-memory.md)
@@ -18,6 +18,7 @@ ACCEPT. No unresolved or unstaged files and no unrelated output in the release.
 [Merged the full active working tree](history/2026-11-30_14-15-37-923783-orchestrator-merged-the-full-active-working-tree.md)
 [Verified the combined release build](history/2026-11-30_14-17-10-126287-tester-verified-the-combined-release-build.md)
 [Accepted the full worktree release](history/2026-11-30_14-17-29-855132-evaluator-accepted-the-full-worktree-release.md)
+[Published the full active worktree](history/2026-11-30_14-18-17-778419-orchestrator-published-the-full-worktree.md)
 
 ---
 

@@ -43,5 +43,8 @@ Heights and surface names matched at every point. All 209,338 stone triangles
 kept the same order, positions, normals, and colors. All 58 project tests,
 formatting, and the production build passed.
 
-Status: complete and independently accepted. Saved on the local
-`codex/campus-memory` branch.
+Status: published in GitHub main at `5667b16` as part of the full active
+worktree. Vercel marked that production deployment Ready and assigned it to
+the public simulator. The title page, JavaScript bundle, and campus tile
+manifest all loaded from the public domain. The merged build passed all
+58 tests and the independent local Chrome check.

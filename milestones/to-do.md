@@ -229,3 +229,4 @@
 - [x] Pack the ground lookup data and keep indexed arch vertices.
 - [x] Compare ground results, arch geometry, walking, travel, and browser memory.
 - [x] Complete the full project checks and independent review.
+- [x] Push the full active worktree and verify the production deployment.
