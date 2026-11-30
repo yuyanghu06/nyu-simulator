@@ -6,7 +6,6 @@
   font-synthesis: none;
   --purple: #64269d;
   --ink: #2b2532;
-  --glass: rgba(250, 248, 242, 0.91);
 }
 * {
   box-sizing: border-box;
@@ -78,20 +77,6 @@ button:active {
 .title-logo {
   width: 39px;
   height: auto;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-.nyu-mark {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 43px;
-  background: #57068c;
-  color: white;
-  font-family: Georgia, serif;
-  font-size: 29px;
-  font-style: italic;
-  box-shadow: 0 3px 18px #2d1c3d20;
   border-radius: 2px;
   flex-shrink: 0;
 }

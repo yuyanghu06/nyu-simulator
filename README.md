@@ -25,10 +25,9 @@ Open **http://127.0.0.1:5177/**. For a production build, run `npm run build` and
 - **WASD:** walk; **drag:** look around; **arrow keys:** move and turn.
 - **Shift:** run; **Space:** jump.
 - **E:** talk or interact when a prompt appears.
-- **M:** open the campus map, search for a place, and travel there.
-- **V:** switch first/third-person camera; **scroll:** camera distance.
-- **1:** walk; **2:** fly. While flying, Space rises and Shift descends.
-- **T:** change daylight; **H / Escape:** controls and settings.
+- **M** or click the minimap to search for a place and travel there.
+- **Scroll** to adjust the walking camera’s distance.
+- **H** or **Escape** opens controls and settings.
 - Touch devices have movement buttons and drag-to-look controls.
 
 Meet fictional neighborhood regulars: two expensive matcha carts, Stern’s finance
@@ -40,8 +39,9 @@ Talking to Pigeon Man calls a flock that circles and lands. No account or paymen
 The world covers the park and its immediate campus neighborhood, including Bobst,
 Kimmel, Global Center, Silver, Stern, Courant, Leslie eLab and Washington Square
 Arch. It does not include the wider Manhattan campus. The existing model’s
-positions, shapes, landmark materials and city vertex colors are retained; warm
-lighting changes the atmosphere rather than painting all buildings one color.
+positions, shapes, landmark materials and city vertex colors are retained.
+The sky follows New York time. Selected windows, streetlights and colored LED
+accents turn on at sunset and switch off at sunrise.
 
 Trees have stepped block-style canopies at mapped locations. The surrounding
 buildings have masonry, windows and doors fitted to their mapped walls. Selected

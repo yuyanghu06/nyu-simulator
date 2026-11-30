@@ -1,6 +1,8 @@
 # NYU campus simulator
 
-Current update: [Title screen](title-screen/info.md). Complete locally. White loading and ready screens show the supplied torch. The purple Jump in button fades in and fades the title into gameplay when clicked. Chrome, all 12 tests and the production build passed. Independent review accepted the change. [Completed the local title screen update](history/2026-11-30_11-02-48-134073-orchestrator-completed-local-title-screen-update.md).
+Current update: [Campus HUD and lighting](campus-hud-and-lighting/info.md). The independent review accepted the HUD, browser tab, walking controls, and New York lighting. Ready to push. [Accepted the campus HUD and night lighting](history/2026-11-30_11-21-10-465536-evaluator-accepted-campus-hud-and-night-lighting.md).
+
+Previous update: [Title screen](title-screen/info.md). Released as commit `b7b1f1e`. Vercel is serving the white title, supplied torch and Jump in fades on the public domain. The live JavaScript, CSS and torch matched the tested local build. [Published the title screen update](history/2026-11-30_11-07-51-863371-orchestrator-published-title-screen-update.md).
 
 Latest update: [Building façades and block-style trees](building-facades/info.md). Buildings now have windows that follow their mapped walls, and trees have solid block crowns. The façade builder uses the height of the nearby sidewalk to place doors. Independent Chrome checks, all 12 tests and the local production build passed. The evaluator accepted the changes. Vercel published commit `8f10dff` and the public game passed a Chrome walk. [Release record](history/2026-11-30_10-45-53-379633-orchestrator-published-building-and-tree-update.md).
 
@@ -11,15 +13,15 @@ Latest completed milestone: [Street-level detail](street-level-detail/info.md). 
 Final CI passed all eight behavior tests and the production build. Independent Chrome walks and an independent review passed. Final browser spot checks show the corrected grass and unobstructed pigeon flight, with an empty warnings and errors log. See [street-level verification](../docs/street-verification.md). The local preview is open at the fountain. Furniture locations are illustrative. Physical mobile devices and other browsers were outside this pass.
 
 Goal: a playable Washington Square Park and surrounding NYU campus in a separate `Documents/nyu simulator` Git repository.
-Active milestone: [Title screen](title-screen/info.md).
+Active milestone: [Campus HUD and lighting](campus-hud-and-lighting/info.md).
 
 ## Implemented
 
 - The façade pass adds masonry and fitted openings across 16 mapped tiles, detailed Bobst and Lipton entrances and window trim, and four NYU street plaques. The 23 reference color matches use published building materials. Other walls use the map’s local palette.
 
 - A bounded static campus with 16 clipped city tiles, nine landmark destinations, real streets/park paths and source building positions, shapes and native colors.
-- Warm lighting separate from building materials; afternoon, golden-hour and blue-hour presets.
-- Walking, running, jumping, drag camera, first/third-person views, flying, map/search/travel, touch buttons and saved shirt color.
+- Lighting follows Washington Square’s sun. The sky changes from daylight through warm dusk into deep navy. Building material colors are retained.
+- Walking, running, jumping, drag camera, a borderless minimap with search and travel, touch movement and saved shirt color. The game uses one over-the-shoulder camera.
 - Seven fictional encounters with 13 characters: two matcha carts, unhoused chess players, a corner resident, Stern finance students, park performers and Pigeon Man’s 22 animated birds.
 - Stepped block canopies at 127 mapped park, garden and plaza tree positions, with matching small sidewalk trees.
 - Overhead park boundary and 69 path centerlines from the same source data as the 3D world.
@@ -78,3 +80,16 @@ Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for 
 - [Verified the click fade and game entry](history/2026-11-30_11-02-09-924810-tester-verified-click-fade-and-game-entry.md)
 - [Accepted the title screen update](history/2026-11-30_11-02-48-017854-evaluator-accepted-title-screen-update.md)
 - [Completed the local title screen update](history/2026-11-30_11-02-48-134073-orchestrator-completed-local-title-screen-update.md)
+- [Published the title screen update](history/2026-11-30_11-07-51-863371-orchestrator-published-title-screen-update.md)
+- [Planned the walking HUD and browser tab](history/2026-11-30_11-08-39-317219-planner-planned-walking-hud-and-tab.md)
+- [Compared ways to calculate New York sunlight](history/2026-11-30_11-09-13-009585-researcher-compared-new-york-sun-calculations.md)
+- [Planned the sunset lights and sky](history/2026-11-30_11-10-01-474920-planner-planned-sunset-lights-and-sky.md)
+- [Simplified the HUD and updated the browser tab](history/2026-11-30_11-12-21-903147-coder-simplified-hud-and-updated-browser-tab.md)
+- [Adapted the façade check for lit windows](history/2026-11-30_11-13-19-810771-coder-adapted-door-test-for-lit-windows.md)
+- [Implemented the Washington Square sun clock](history/2026-11-30_11-13-19-940453-coder-implemented-washington-square-sun-clock.md)
+- [Implemented warm windows and LED fixtures](history/2026-11-30_11-15-36-063282-coder-implemented-warm-windows-and-leds.md)
+- [Connected the solar clock and night fixtures](history/2026-11-30_11-15-36-249208-orchestrator-connected-solar-clock-and-night-fixtures.md)
+- [Kept settings open after pressing Escape](history/2026-11-30_11-16-47-312662-orchestrator-kept-escape-settings-open.md)
+- [Verified the sunset and walking HUD in Chrome](history/2026-11-30_11-19-58-348486-tester-verified-the-sunset-and-walking-hud.md)
+- [Checked the borderless minimap on mobile](history/2026-11-30_11-20-50-437346-tester-verified-borderless-minimap-on-mobile.md)
+- [Accepted the campus HUD and night lighting](history/2026-11-30_11-21-10-465536-evaluator-accepted-campus-hud-and-night-lighting.md)

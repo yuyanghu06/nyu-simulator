@@ -310,6 +310,7 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
   const root = new THREE.Group();
   root.name = "Washington Square street details";
   const batches = { solid: [], leaves: [], glass: [], lettering: [] };
+  const lampPools = [];
   const obstacles = [];
   const blockAt = [
     ...world.landmarks.map(({ spawn }) => spawn),
@@ -364,6 +365,16 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
           geo.setIndex(
             Array.from({ length: geo.attributes.position.count }, (_, i) => i),
           );
+        if (type === "glass") {
+          const lens = new THREE.Vector3(...position).applyMatrix4(
+            rootTransform,
+          );
+          lampPools.push({
+            x: lens.x,
+            z: lens.z,
+            radius: key === "parkLamps" ? 4.4 : 5.8,
+          });
+        }
         geo
           .rotateY(angle)
           .translate(...position)
@@ -435,7 +446,8 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
       vertexColors: true,
       roughness: 0.56,
       emissive: "#ffcc76",
-      emissiveIntensity: 0.27,
+      emissiveIntensity: 0,
+      userData: { nightEmission: 1.8 },
     }),
   };
   if (atlas)
@@ -453,5 +465,5 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
     for (const geo of geometries) geo.dispose();
   }
   root.userData.count = count;
-  return { root, obstacles };
+  return { root, obstacles, lampPools };
 }

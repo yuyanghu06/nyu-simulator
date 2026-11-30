@@ -45,7 +45,12 @@ artwork or campus data is copied. Those sites are interaction references only.
 Three.js is distributed under its MIT license by its npm package.
 
 The title screen uses the purple torch PNG supplied by the user, stored at
-`public/nyu-torch.png`. The supplied image came without a license notice.
+`public/nyu-torch.png`. The browser tab icon embeds that image inside a rounded
+clip. The supplied image came without a license notice.
+
+New York sunrise, sunset and sun direction are calculated locally using
+[SunCalc 2.1.4](https://github.com/mourner/suncalc/tree/v2.1.4), distributed
+under the [BSD 2-Clause license](https://github.com/mourner/suncalc/blob/v2.1.4/LICENSE).
 
 ## Loader behavior
 

@@ -141,12 +141,12 @@ test("rendered street doors sit near real sidewalk height", () => {
     const sample = new THREE.Vector3();
     let doors = 0;
     for (let i = 0; i < position.count; i += 4) {
-      // The atlas uses dedicated campus and arched door art. The commercial
-      // slot also paints wider shop windows, so only count the narrow quads.
-      const slot = Math.floor((uv.getX(i) * width) / height);
+      // The lit half repeats the same door art as the unlit half.
+      const slot = Math.floor((uv.getX(i) * width) / height) % 16;
       if (slot !== 7 && slot !== 8 && slot !== 15) continue;
       left.fromBufferAttribute(position, i);
       right.fromBufferAttribute(position, i + 1);
+      // The commercial slot also paints wider shop windows.
       if (slot === 7 && left.distanceTo(right) > 1.45) continue;
       const bottom = left.lerp(right, 0.5);
       front.fromBufferAttribute(normal, i);
@@ -325,7 +325,7 @@ test("walking, sprinting, pause and jumping produce the expected player movement
   );
 });
 
-test("walking cannot enter a building, and switching from flight returns to safe ground", () => {
+test("walking cannot enter a building and the camera stays behind the visible avatar", () => {
   const { player, camera } = makePlayer();
   const bobst = world.landmarks.find((p) => p.id === "bobst");
   player.teleport(bobst.spawn, Math.PI);
@@ -341,32 +341,17 @@ test("walking cannot enter a building, and switching from flight returns to safe
     player.position.z < 160,
     `Walked through Bobst to z=${player.position.z}`,
   );
-  player.input("ShiftLeft", false);
-  player.input("KeyW", false);
-  player.setMode("fly");
-  player.input("Space", true);
-  advance(player, 1);
-  player.input("Space", false);
-  assert.ok(player.position.y >= 33, "Flight did not rise");
-  player.setMode("walk");
-  assert.equal(
-    world.collision.isBlocked(player.position.x, player.position.z, 0.4),
-    false,
-  );
   assert.ok(
     Math.abs(
       player.position.y -
         world.collision.groundHeight(player.position.x, player.position.z),
     ) < 0.01,
   );
-  player.setView("first");
+  player.teleport([19, 0.76, -23]);
   player.update(1 / 60, 1);
-  assert.equal(
-    player.avatar.visible,
-    false,
-    "First-person character should not obscure view",
-  );
-  assert.ok(Math.abs(camera.position.y - player.position.y - 1.5) < 0.01);
+  assert.equal(player.avatar.visible, true);
+  assert.ok(camera.position.y > player.position.y + 1.5);
+  assert.ok(camera.position.z > player.position.z);
 });
 
 test("all street encounters are reachable and return their own dialogue; shirt changes do not recolor other people", () => {

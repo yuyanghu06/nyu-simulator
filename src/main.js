@@ -3,6 +3,7 @@ import { loadCampus } from "./world.js";
 import { createStreetScenes } from "./street-scenes.js";
 import { createPlayer } from "./player.js";
 import { createAtmosphere } from "./atmosphere.js";
+import { createCampusNightLighting } from "./night-lighting.js";
 import { createMapUI } from "./map-ui.js";
 import { createStreetDressing } from "./street-dressing.js";
 import { addBarkDetail, addSurfaceDetail } from "./surface-detail.js";
@@ -24,11 +25,13 @@ let game = false,
   mapUI,
   world,
   fountain,
-  playerShadow;
+  playerShadow,
+  campusNight;
 let frameMs = 16.7;
 let elapsed = 0,
   lastTime = performance.now(),
-  hudTimer = 0;
+  hudTimer = 0,
+  nextLightingUpdate = 0;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(
   58,
@@ -56,6 +59,12 @@ try {
   throw error;
 }
 const atmosphere = createAtmosphere(scene, renderer);
+function updateLighting() {
+  const { lightsOn, phase } = atmosphere.update();
+  canvas.dataset.lighting = phase;
+  canvas.dataset.nightLights = String(lightsOn);
+  campusNight?.setNight(lightsOn);
+}
 function syncActivity() {
   player?.setActive(!hud.hidden && !document.querySelector("dialog[open]"));
 }
@@ -70,21 +79,6 @@ function toast(text) {
   toast.timer = setTimeout(() => {
     $("toast").hidden = true;
   }, 3500);
-}
-function setTime(name) {
-  $("time-label").textContent = atmosphere.apply(name);
-  renderer.shadowMap.needsUpdate = true;
-  for (const button of document.querySelectorAll("[data-time]"))
-    button.classList.toggle("selected", button.dataset.time === name);
-}
-function changeMode(mode) {
-  player.setMode(mode);
-  $("walk-mode").classList.toggle("selected", mode === "walk");
-  $("fly-mode").classList.toggle("selected", mode === "fly");
-  $("control-hints").innerHTML =
-    mode === "fly"
-      ? "<kbd>W A S D</kbd> Fly <b>·</b> <kbd>Space</kbd> Rise <b>·</b> <kbd>Shift</kbd> Descend <b>·</b> Drag to look"
-      : "<kbd>W A S D</kbd> Move <b>·</b> <kbd>Shift</kbd> Run <b>·</b> <kbd>Space</kbd> Jump <b>·</b> Drag to look";
 }
 function interact() {
   if (!game || document.querySelector("dialog[open]")) return;
@@ -139,19 +133,7 @@ $("play").addEventListener("click", async () => {
   syncActivity();
   canvas.focus({ preventScroll: true });
 });
-$("map-button").addEventListener("click", () => openDialog("map-dialog"));
 $("minimap-button").addEventListener("click", () => openDialog("map-dialog"));
-$("help-button").addEventListener("click", () => openDialog("settings-dialog"));
-$("walk-mode").addEventListener("click", () => changeMode("walk"));
-$("fly-mode").addEventListener("click", () => changeMode("fly"));
-$("view-button").addEventListener("click", () => {
-  player.setView(player.view === "third" ? "first" : "third");
-  toast(`${player.view === "first" ? "First" : "Third"} person camera`);
-});
-$("time-button").addEventListener("click", () => {
-  const times = ["golden", "day", "night"];
-  setTime(times[(times.indexOf(atmosphere.current) + 1) % 3]);
-});
 $("return-title").addEventListener("click", () => {
   game = false;
   $("settings-dialog").close();
@@ -170,8 +152,6 @@ for (const button of document.querySelectorAll("[data-color]"))
       /* Browser storage is optional. */
     }
   });
-for (const button of document.querySelectorAll("[data-time]"))
-  button.addEventListener("click", () => setTime(button.dataset.time));
 for (const button of document.querySelectorAll("[data-key]")) {
   button.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -190,12 +170,11 @@ window.addEventListener("keydown", (e) => {
   const dialog = document.querySelector("dialog[open]");
   if (dialog) return;
   if (e.code === "KeyM") openDialog("map-dialog");
-  if (e.code === "KeyH" || e.code === "Escape") openDialog("settings-dialog");
+  if (e.code === "KeyH" || e.code === "Escape") {
+    if (e.code === "Escape") e.preventDefault();
+    openDialog("settings-dialog");
+  }
   if (e.code === "KeyE") interact();
-  if (e.code === "Digit1") changeMode("walk");
-  if (e.code === "Digit2") changeMode("fly");
-  if (e.code === "KeyV") $("view-button").click();
-  if (e.code === "KeyT") $("time-button").click();
 });
 window.addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
@@ -209,15 +188,6 @@ function updateHUD() {
     $("interaction-copy").textContent =
       nearest.prompt || `Talk to ${nearest.name}`;
   const p = player.position;
-  const landmark = world.landmarks
-    .map((place) => ({
-      place,
-      distance: Math.hypot(p.x - place.position[0], p.z - place.position[2]),
-    }))
-    .sort((a, b) => a.distance - b.distance)[0];
-  $("location").textContent =
-    nearest?.name ||
-    (landmark.distance < 45 ? landmark.place.name : "Washington Square Park");
   const degrees = ((((-player.yaw * 180) / Math.PI) % 360) + 360) % 360;
   $("compass").textContent = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][
     Math.round(degrees / 45) % 8
@@ -225,8 +195,6 @@ function updateHUD() {
   canvas.dataset.playerX = p.x.toFixed(2);
   canvas.dataset.playerY = p.y.toFixed(2);
   canvas.dataset.playerZ = p.z.toFixed(2);
-  canvas.dataset.mode = player.mode;
-  canvas.dataset.view = player.view;
   canvas.dataset.drawCalls = renderer.info.render.calls;
   canvas.dataset.fps = Math.round(1000 / frameMs);
   mapUI.draw();
@@ -236,6 +204,10 @@ function frame(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
   elapsed += dt;
+  if (now >= nextLightingUpdate) {
+    updateLighting();
+    nextLightingUpdate = now + 1000;
+  }
   if (game && player) player.update(dt, elapsed);
   else {
     const angle = elapsed * 0.022;
@@ -278,6 +250,9 @@ try {
   );
   world.collision.addObstacles(dressing.obstacles);
   scene.add(dressing.root);
+  campusNight = createCampusNightLighting(world, dressing);
+  scene.add(campusNight.root);
+  updateLighting();
   player = createPlayer(scene, camera, canvas, world.collision);
   player.avatar.traverse((object) => {
     object.castShadow = false;
@@ -297,7 +272,6 @@ try {
     scenes,
     player,
     travel(place) {
-      changeMode("walk");
       let spawn = [...place.spawn];
       // Destinations must put the player on an open path beside the place.
       if (world.collision.isBlocked(spawn[0], spawn[2], 0.5)) {

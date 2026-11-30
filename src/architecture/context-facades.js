@@ -1,9 +1,13 @@
 import * as THREE from "three";
 import { collectWallPanels, facadePoint } from "./wall-panels.js";
+import {
+  atlasTileSize,
+  atlasTiles,
+  glazingMaterial,
+  windowAtlasTile,
+} from "./facade-glazing.js";
 
 const trimLight = new THREE.Color("#e6dac7");
-const atlasTiles = 16;
-const atlasTileSize = 64;
 
 let materials;
 
@@ -43,120 +47,6 @@ function masonryMaterial(brick) {
     map: texture,
     roughness: 0.95,
   });
-}
-
-// Point-light reflections, sash bars and masonry sills are packed into one
-// generated texture. One quad per pane keeps the whole neighborhood lightweight.
-function glazingMaterial() {
-  const size = atlasTileSize;
-  const width = size * atlasTiles;
-  const pixels = new Uint8Array(width * size * 4);
-  const light = [179, 167, 143];
-  const metal = [75, 73, 68];
-  const charcoal = [37, 41, 41];
-  const panes = [
-    [50, 64, 70],
-    [62, 76, 80],
-    [65, 70, 68],
-  ];
-  for (let y = 0; y < size; y++) {
-    for (let tile = 0; tile < atlasTiles; tile++) {
-      const modern = tile >= 4 && tile <= 6;
-      const shop = tile === 7 || tile === 8;
-      const campus = tile === 8 || tile === 9 || tile === 10;
-      const rowhouse = tile === 11 || tile === 12;
-      const arched = tile >= 13;
-      const bottom = modern ? 5 : shop ? 4 : 7;
-      const top = modern ? 58 : 56;
-      for (let x = 0; x < size; x++) {
-        const index = (y * width + tile * size + x) * 4;
-        if (!tile) {
-          pixels.fill(255, index, index + 4);
-          continue;
-        }
-        if (arched) {
-          archTexel(pixels, index, x, y, tile);
-          continue;
-        }
-        const frame = modern || shop ? 4 : rowhouse ? 8 : 7;
-        const sill = !modern && !shop && (y < bottom || y > top);
-        const edge = x < frame || x >= size - frame || y < bottom || y > top;
-        const rail =
-          ((modern || campus) && (x === 30 || x === 31)) ||
-          (shop && x > 28 && x < 35) ||
-          (rowhouse && x >= 31 && x <= 33) ||
-          (y >= (shop ? 45 : modern ? 43 : 31) &&
-            y <= (shop ? 47 : modern ? 44 : 33));
-        const reflection =
-          5 +
-          Math.max(0, 7 - Math.abs(x - y * 0.46 - 13)) * 1.9 +
-          (y / size) * 12;
-        const tone =
-          tile === 8 ? [66, 68, 61] : panes[(tile - 1) % panes.length];
-        const color = sill
-          ? campus
-            ? [209, 194, 165]
-            : rowhouse
-              ? [208, 188, 164]
-              : light
-          : edge
-            ? campus && !shop
-              ? [158, 146, 123]
-              : modern || shop
-                ? charcoal
-                : metal
-            : rail
-              ? metal
-              : tone.map((value) => value + reflection);
-        pixels[index] = color[0];
-        pixels[index + 1] = color[1];
-        pixels[index + 2] = color[2];
-        pixels[index + 3] = 255;
-      }
-    }
-  }
-
-  const texture = new THREE.DataTexture(pixels, width, size);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return new THREE.MeshStandardMaterial({
-    color: "#ffffff",
-    vertexColors: true,
-    map: texture,
-    roughness: 0.73,
-    alphaTest: 0.5,
-  });
-}
-
-function archTexel(pixels, index, x, y, tile) {
-  const dx = x - 31.5;
-  const dy = Math.max(0, y - 39);
-  const rim = Math.hypot(dx * 0.85, dy);
-  if (rim > 22.5 || y < 2) return;
-  const leading = x % 10 === 1 || (y + Math.floor(x / 10) * 3) % 12 < 2;
-  const tileHue = (Math.floor(x / 10) + Math.floor(y / 12) + tile) % 4;
-  const stained = [
-    [69, 105, 111],
-    [109, 100, 63],
-    [99, 71, 81],
-    [65, 77, 109],
-  ];
-  const color =
-    rim > 17.8 || y < 6
-      ? [185, 164, 134]
-      : leading
-        ? [61, 53, 48]
-        : tile === 15
-          ? [82, 65, 53]
-          : stained[tileHue];
-  pixels[index] = color[0];
-  pixels[index + 1] = color[1];
-  pixels[index + 2] = color[2];
-  pixels[index + 3] = 255;
 }
 
 function geometryBatch() {
@@ -215,6 +105,7 @@ function cladPanel(batches, panel, wall, style) {
 
 function quad(batch, panel, u, y, width, height, depth, color, tile = 0) {
   const first = batch.p.length / 3;
+  const atlasTile = tile ? windowAtlasTile(tile, facadePoint(panel, u, y)) : 0;
   for (const [dx, dy] of [
     [-0.5, -0.5],
     [0.5, -0.5],
@@ -230,7 +121,7 @@ function quad(batch, panel, u, y, width, height, depth, color, tile = 0) {
     // Stay a half texel inside the selected atlas tile.
     const side = 0.5 / atlasTileSize;
     batch.uv.push(
-      (tile + (dx < 0 ? side : 1 - side)) / atlasTiles,
+      (atlasTile + (dx < 0 ? side : 1 - side)) / atlasTiles,
       dy < 0 ? side : 1 - side,
     );
   }
@@ -462,7 +353,7 @@ export function buildContextFacades(
   addMesh(
     root,
     batches.detail,
-    materials.detail,
+    materials.detail.clone(),
     "Windows, entries and cornices",
   );
   root.userData.facades = stats;

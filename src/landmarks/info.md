@@ -11,6 +11,9 @@ See ../../docs/assets.md for source and attribution boundaries.
 Tree crown styling is handled separately by ../foliage.js; these modules retain
 the original building shapes and materials.
 
+Kimmel and Global Center provide positions for LED strips fitted to their
+existing entrances. The nighttime lighting module places and switches them.
+
 Gould Plaza exposes its four original tree crown centers in planting metadata.
 Its trunks, planters and shrubs stay merged; world.js adds the shared block-style crown
 style at the original small courtyard-tree scale.

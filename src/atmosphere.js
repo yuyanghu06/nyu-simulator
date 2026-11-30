@@ -1,40 +1,49 @@
 import * as THREE from "three";
+import {
+  campusSun,
+  fullDayElevation,
+  twilightElevation,
+} from "./campus-sun.js";
 
-const presets = {
+const palettes = {
   day: {
     top: "#a7c8da",
     horizon: "#e4e3d6",
     fog: "#d6ddda",
-    sun: "#fff0d7",
-    intensity: 3.2,
-    ambient: 2.5,
+    directColor: "#fff0d7",
+    directIntensity: 3.2,
+    ambientSky: "#fff0dc",
+    ambientGround: "#8c8b74",
+    ambientIntensity: 2.5,
     exposure: 1.1,
-    position: [-220, 380, -170],
-    label: "Afternoon",
   },
-  golden: {
-    top: "#a9bccd",
-    horizon: "#eee1cd",
-    fog: "#dedbd1",
-    sun: "#fff0d7",
-    intensity: 3.2,
-    ambient: 2.5,
-    exposure: 1.12,
-    position: [-250, 240, -210],
-    label: "Golden hour",
+  dusk: {
+    top: "#526a91",
+    horizon: "#d59f89",
+    fog: "#a88c8d",
+    directColor: "#ffbd82",
+    directIntensity: 1.1,
+    ambientSky: "#c6bfd4",
+    ambientGround: "#86757a",
+    ambientIntensity: 1.38,
+    exposure: 1,
   },
   night: {
-    top: "#141a31",
-    horizon: "#645773",
-    fog: "#4b485d",
-    sun: "#b7c5ff",
-    intensity: 0.65,
-    ambient: 1.15,
-    exposure: 0.95,
-    position: [100, 220, -150],
-    label: "Blue hour",
+    top: "#080f25",
+    horizon: "#182440",
+    fog: "#1c263f",
+    directColor: "#b7c9ff",
+    directIntensity: 0.32,
+    ambientSky: "#afc3fa",
+    ambientGround: "#746c83",
+    ambientIntensity: 0.73,
+    exposure: 0.94,
   },
 };
+
+const horizonBlendElevation = 0.4;
+const refreshInterval = 30_000;
+
 export function createAtmosphere(scene, renderer) {
   const uniforms = {
     top: { value: new THREE.Color() },
@@ -53,9 +62,10 @@ export function createAtmosphere(scene, renderer) {
     }),
   );
   scene.add(sky);
-  const ambient = new THREE.HemisphereLight("#fff0dc", "#8c8b74", 2.1);
-  const sun = new THREE.DirectionalLight("#ffddb1", 3.4);
+  const ambient = new THREE.HemisphereLight();
+  const sun = new THREE.DirectionalLight();
   sun.castShadow = true;
+  sun.target.position.set(10, 0, 45);
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, {
     left: -200,
@@ -76,27 +86,81 @@ export function createAtmosphere(scene, renderer) {
   ground.position.y = -0.13;
   ground.receiveShadow = true;
   scene.add(ground);
-  scene.fog = new THREE.Fog("#ddcfbc", 230, 650);
-  let current = "golden";
-  const apply = (name) => {
-    current = name;
-    const p = presets[name];
-    uniforms.top.value.set(p.top);
-    uniforms.bottom.value.set(p.horizon);
-    scene.fog.color.set(p.fog);
-    sun.color.set(p.sun);
-    sun.intensity = p.intensity;
-    sun.position.fromArray(p.position);
-    sun.target.position.set(10, 0, 45);
-    ambient.intensity = p.ambient;
-    renderer.toneMappingExposure = p.exposure;
-    return p.label;
-  };
-  apply(current);
-  return {
-    apply,
-    get current() {
-      return current;
-    },
-  };
+  const fog = new THREE.Fog(palettes.day.fog, 230, 650);
+  scene.fog = fog;
+
+  const moonDirection = new THREE.Vector3(90, 220, -195).normalize();
+  const direction = new THREE.Vector3();
+  const blendColor = new THREE.Color();
+  let lastUpdate = -Infinity;
+  let lastPhase;
+  let lastLightsOn;
+
+  function update(date = new Date()) {
+    const state = campusSun(date);
+    const { elevation, azimuth, phase, lightsOn } = state;
+    const time = date.getTime();
+    if (phase === lastPhase && lightsOn === lastLightsOn) {
+      if (phase === "night") return state;
+      if (time >= lastUpdate && time - lastUpdate < refreshInterval)
+        return state;
+    }
+    lastPhase = phase;
+    lastLightsOn = lightsOn;
+    lastUpdate = time;
+
+    const aboveHorizon = elevation >= horizonBlendElevation;
+    const from = aboveHorizon ? palettes.dusk : palettes.night;
+    const to = aboveHorizon ? palettes.day : palettes.dusk;
+    const blend = aboveHorizon
+      ? THREE.MathUtils.smoothstep(
+          elevation,
+          horizonBlendElevation,
+          fullDayElevation,
+        )
+      : THREE.MathUtils.smoothstep(
+          elevation,
+          twilightElevation,
+          horizonBlendElevation,
+        );
+    function color(target, key) {
+      target.set(from[key]).lerp(blendColor.set(to[key]), blend);
+    }
+    function level(key) {
+      return THREE.MathUtils.lerp(from[key], to[key], blend);
+    }
+    color(uniforms.top.value, "top");
+    color(uniforms.bottom.value, "horizon");
+    color(fog.color, "fog");
+    color(sun.color, "directColor");
+    color(ambient.color, "ambientSky");
+    color(ambient.groundColor, "ambientGround");
+    sun.intensity = level("directIntensity");
+    ambient.intensity = level("ambientIntensity");
+    renderer.toneMappingExposure = level("exposure");
+
+    // The map has east at +X and north at -Z. Below the horizon, blend into
+    // a fixed cool fill so the campus remains visible after dark.
+    const height = THREE.MathUtils.degToRad(Math.max(0, elevation));
+    const heading = THREE.MathUtils.degToRad(azimuth);
+    const horizontal = Math.cos(height);
+    direction
+      .set(
+        Math.sin(heading) * horizontal,
+        Math.sin(height),
+        -Math.cos(heading) * horizontal,
+      )
+      .lerp(moonDirection, aboveHorizon ? 0 : 1 - blend)
+      .normalize()
+      .multiplyScalar(480)
+      .add(sun.target.position);
+    if (sun.position.distanceToSquared(direction) > 0.000001) {
+      sun.position.copy(direction);
+      renderer.shadowMap.needsUpdate = true;
+    }
+    return state;
+  }
+
+  update();
+  return { update };
 }

@@ -175,6 +175,7 @@ export function createGlobalCenterModel(tileRoot) {
     apertures = 0,
     mullions = 0;
   const densityCounts = [0, 0, 0, 0];
+  const nightAccents = [];
   for (const { a, b, normal, lo, hi } of walls.values()) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (length < 0.6 || hi - lo < 0.5) continue;
@@ -273,6 +274,14 @@ export function createGlobalCenterModel(tileRoot) {
         box(length * 0.5, 2.9, 3.25, 3.15, 0.1, "entrance", 0.18);
         box(length * 0.5, 2.9, 0.075, 3.2, 0.08, "frame", 0.31);
         box(length * 0.5, 4.57, 3.65, 0.16, 0.65, "stoneLight", 0.15);
+        nightAccents.push({
+          position: new THREE.Vector3(length * 0.5, 4.55, 0.82)
+            .applyMatrix4(transform)
+            .toArray(),
+          size: [3.5, 0.075, 0.046],
+          rotation: -Math.atan2(tangent.z, tangent.x),
+          color: "#ff577f",
+        });
       }
     }
     // Thin edge cap remains close to the original roof height.
@@ -307,6 +316,7 @@ export function createGlobalCenterModel(tileRoot) {
     root.add(mesh);
   }
   root.userData = {
+    nightAccents,
     buildingId: "nyu-global-center",
     coordinateSpace: "Washington Square map meters; identity transform",
     modelFidelity:

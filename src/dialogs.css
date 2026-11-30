@@ -150,25 +150,6 @@ h2 {
 .swatch.selected {
   outline: 2px solid #87609d;
 }
-#time-options {
-  display: flex;
-  gap: 4px;
-  background: #ebe4ed;
-  border-radius: 7px;
-  padding: 3px;
-}
-#time-options button {
-  font-size: 11px;
-  white-space: nowrap;
-  background: transparent;
-  border-radius: 5px;
-  padding: 7px 9px;
-}
-#time-options .selected {
-  background: #fffaf6;
-  color: #672b92;
-  box-shadow: 0 1px 3px #30203810;
-}
 .keyboard-guide {
   line-height: 2.5 !important;
   font-size: 13px;
@@ -225,10 +206,6 @@ h2 {
   }
   .setting-row {
     gap: 9px;
-  }
-  #time-options button {
-    padding: 6px;
-    font-size: 10px;
   }
   .swatches {
     gap: 5px;

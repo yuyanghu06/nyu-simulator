@@ -2,21 +2,8 @@
   .touch-controls {
     display: block;
   }
-  .control-hints {
-    display: none;
-  }
-  .mode-bar button {
-    padding: 9px 11px;
-  }
-  .minimap-button {
-    width: 128px;
-  }
   #minimap {
     width: 116px;
-    height: 112px;
-  }
-  .minimap-button > span {
-    font-size: 7px;
   }
 }
 @media (max-width: 760px) {
@@ -30,66 +17,12 @@
     font-size: clamp(35px, 7vw, 56px);
     letter-spacing: 0.09em;
   }
-  .hud-top {
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    gap: 7px;
-  }
-  .location-panel {
-    padding: 7px 9px;
-    gap: 8px;
-    max-width: 58%;
-  }
-  .location-panel strong {
-    font-size: 12px;
-  }
-  .location-panel div > span {
-    font-size: 10px;
-  }
-  .hud-tools button {
-    padding: 10px;
-    font-size: 12px;
-  }
-  .hud-tools kbd {
-    display: none;
-  }
-  #time-button span {
-    display: none;
-  }
-  .compass {
-    top: 84px;
-  }
-  .hud-bottom {
-    bottom: 27px;
-    left: 12px;
-    right: 12px;
-  }
-  .control-hints {
-    font-size: 9px;
-    gap: 4px;
-    padding: 7px;
-  }
-  .control-hints b {
-    display: none;
-  }
-  .control-hints kbd {
-    font-size: 9px;
-  }
-  .mode-bar button {
-    font-size: 12px;
-    padding: 9px;
-    gap: 7px;
-  }
   .minimap-button {
-    width: 128px;
+    right: 12px;
+    bottom: 27px;
   }
   #minimap {
     width: 116px;
-    height: 116px;
-  }
-  .minimap-button > span {
-    font-size: 7px;
   }
   .interaction {
     font-size: 12px;
@@ -98,18 +31,6 @@
   }
 }
 @media (max-width: 520px) {
-  .control-hints {
-    display: none;
-  }
-  .mode-bar kbd {
-    display: none;
-  }
-  .mode-bar button {
-    padding: 9px 10px;
-  }
-  .mode-bar {
-    gap: 0;
-  }
   h1 span {
     display: block;
     font-size: 0.65em;
@@ -123,23 +44,8 @@
     width: 100%;
     max-width: 300px;
   }
-  .location-panel .nyu-mark {
-    display: none;
-  }
-  .hud-tools {
-    gap: 4px;
-  }
-  .hud-tools button {
-    min-height: 39px;
-  }
-  #map-button {
-    font-size: 12px;
-  }
   .title-logo {
     width: 29px;
-  }
-  .hud-bottom {
-    gap: 5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

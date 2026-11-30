@@ -377,6 +377,14 @@ export function createKimmelModel(tileRoot) {
     root.add(mesh);
   }
   root.userData = {
+    nightAccents: [-1, 1].map((side) => ({
+      position: new THREE.Vector3(entryU + side * 6.1, 7.55, frontV - 0.181)
+        .applyMatrix4(frame)
+        .toArray(),
+      size: [4.8, 0.068, 0.045],
+      rotation: -Math.atan2(east.z, east.x),
+      color: side === -1 ? "#59c9ff" : "#846dff",
+    })),
     coordinateSpace: "Washington Square map meters; identity transform",
     modelFidelity:
       "Source CityGML massing with photo-informed facade approximation; not a survey or current entrance-access model.",

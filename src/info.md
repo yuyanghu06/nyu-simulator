@@ -1,13 +1,17 @@
 # Simulator source
 
 - main.js starts the scene and connects interface actions to game state.
-- player.js handles walking, jumping, flying and first/third-person cameras.
+- player.js handles walking, running, jumping and the over-the-shoulder camera.
 - world.js imports only the bounded static campus; collision.js stops the player at buildings and samples ground heights.
 - landmarks/ preserves the original map’s detailed building constructors.
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
 - foliage.js keeps actual tree locations and replaces faceted crowns with stepped block-style canopies.
 - characters.js defines original people; street-scenes.js and scene-props.js provide fictional street encounters and props.
-- atmosphere.js provides warm lighting without changing building material colors.
+- campus-sun.js calculates sunrise, sunset, and sun direction from the current
+  time at Washington Square. atmosphere.js uses them to update the sky, sunlight,
+  fog, and night fill without changing the underlying building colors.
+- night-lighting.js switches lit windows, lamp lenses and ground light, the
+  arch uplights, and colored entrance strips on at sunset and off at sunrise.
 - map-ui.js draws the map and lists searchable destinations.
 - style.css, hud.css, responsive.css and dialogs.css style the title, game and dialogs.
 
@@ -15,7 +19,8 @@ The title uses a white background and the supplied torch image. `main.js` shows
 loading progress until the campus is ready, then shows the purple Jump in button.
 The button fades in over 350 ms when the player allows motion in their browser.
 Selecting it fades the white title into the player’s campus view over 500 ms
-and then shows the controls. Map and model credits appear during play.
+and then shows the game. The borderless minimap opens the campus map. Map and
+model credits appear during play.
 
 All content is local browser code. No Flock service, credential, contact or member data is imported.
 

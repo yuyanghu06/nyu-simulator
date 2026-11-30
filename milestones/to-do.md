@@ -35,3 +35,13 @@
 - [x] Fade the white title into the campus after Jump in.
 - [x] Verify the final transition and gameplay entry.
 - [x] Review and record the completed local changes.
+- [x] Push and verify the title on the public site.
+
+## Campus HUD and lighting
+
+- [x] Plan the HUD cleanup and one walking camera.
+- [x] Plan automatic New York lighting and sunset effects.
+- [x] Remove marked HUD controls, simplify the minimap, and update the tab.
+- [x] Implement seasonal sun lighting and sunset lights.
+- [x] Verify daylight, night, walking, and map use in the browser.
+- [ ] Review, push, and verify the live site.
