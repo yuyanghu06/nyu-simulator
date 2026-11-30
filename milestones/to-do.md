@@ -14,3 +14,9 @@
 - [x] Add textures, path and sidewalk furnishings, crossing paint and fountain movement.
 - [x] Verify walking, destinations, lighting and production build.
 - [x] Record evidence and commit the street-level changes.
+
+## Public release
+
+- [x] Credit the sources of the map and imported models.
+- [x] Create and verify the new public GitHub repository.
+- [x] Deploy to Vercel and verify public browser play.

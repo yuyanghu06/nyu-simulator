@@ -6,6 +6,8 @@ and [Berkeley Simulator](https://berkeley-simulator.pages.dev/), with NYU geomet
 from the existing Flock map. This is an original implementation, not a copy of
 those sites’ shipped code.
 
+[Play NYU Simulator](https://nyu-simulator.vercel.app/)
+
 ## Run
 
 Requires Node.js 22.22 or newer.

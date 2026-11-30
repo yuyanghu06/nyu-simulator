@@ -13,3 +13,5 @@
 - Match the reference simulators’ fuller leafy tree appearance. Use the Flock map’s warm atmosphere, while preserving building shapes and each building’s original colors. Warm atmosphere does not authorize recoloring buildings.
 
 - Completed local playable version with independent browser checks and review. Run `npm run dev`; see README.md and docs/verification.md for controls and limits.
+
+- User later requested a public repository and Vercel production deployment. [Public source](https://github.com/yuyanghu06/nyu-simulator) and [live game](https://nyu-simulator.vercel.app/).

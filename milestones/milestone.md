@@ -1,5 +1,7 @@
 # NYU campus simulator
 
+Latest release: [Public Vercel release](vercel-release/info.md). The simulator is live at [nyu-simulator.vercel.app](https://nyu-simulator.vercel.app/), and the [GitHub repository](https://github.com/yuyanghu06/nyu-simulator) is public. Vercel built commit `1b898fb`. Chrome verified public loading and walking in the park. [Release record](history/2026-11-30_10-27-21-759399-orchestrator-public-vercel-release.md).
+
 Latest completed milestone: [Street-level detail](street-level-detail/info.md). The park and streets now have textured pavement and grass, tree bark, mapped crosswalks, lamps, benches, planters and street fixtures. The fountain spray and ripples move, and both matcha carts face paved approaches. The ground sampler indexes the loaded triangles, and sun shadows are reused until lighting changes.
 
 Final CI passed all eight behavior tests and the production build. Independent Chrome walks and an independent review passed. Final browser spot checks show the corrected grass and unobstructed pigeon flight, with an empty warnings and errors log. See [street-level verification](../docs/street-verification.md). The local preview is open at the fountain. Furniture locations are illustrative. Physical mobile devices and other browsers were outside this pass.
@@ -19,7 +21,7 @@ Status: COMPLETE — independent tester PASS and evaluator ACCEPT.
 
 ## Decisions and data boundaries
 
-Original game code uses explicitly imported static NYU map assets and pure building constructors. Neither reference simulator’s shipped code/assets were copied. No Flock environment, credentials, backend, member data or real people photos were imported. No existing Flock source files or services were changed. Browser-local shirt color is the only saved player preference. No remote Git hosting, multiplayer or public deployment was requested.
+Original game code uses explicitly imported static NYU map assets and pure building constructors. Neither reference simulator’s shipped code/assets were copied. No Flock environment, credentials, backend, member data or real people photos were imported. No existing Flock source files or services were changed. Browser-local shirt color is the only saved player preference. The public repository and Vercel deployment were requested in the later release milestone.
 
 ## Verification
 
@@ -29,9 +31,9 @@ Both review findings are resolved: guessed map geometry replaced with exact save
 
 ## Limits and next action
 
-The source buildings include photo-informed approximations and simple surrounding massing, not surveyed or photorealistic reconstruction. Observed Chrome performance was 24–29 fps; physical touch hardware and other browsers remain untested. The production bundle has the normal large Three.js chunk warning. Original model redistribution rights need review before any later publication. Fonts load from Google Fonts.
+The source buildings include photo-informed approximations and simple surrounding massing, not surveyed or photorealistic reconstruction. Observed Chrome performance was 24–29 fps; physical touch hardware and other browsers remain untested. The production bundle has the normal large Three.js chunk warning. Map and model credits are included in the public release. Fonts load from Google Fonts.
 
-Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for QA is stopped after verification. Source and records are committed in this separate local repository; no hosted release is claimed.
+Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for QA is stopped after verification. The later public release is linked above.
 
 ## Pass history
 
