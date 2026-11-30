@@ -31,12 +31,13 @@ Manhattan beyond this neighborhood are outside this version’s scope.
 
 ## Attribution and reuse
 
-Street, park and source building geometry derives from
-[OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Preserve
-that attribution. Original model metadata is retained. The source export does
-not provide a blanket license for the two original local-space models; this
-local adaptation does not claim to grant redistribution rights for them.
-Review original model rights before public distribution.
+Street and park geometry uses [OpenStreetMap contributors’ data](https://www.openstreetmap.org/copyright), available under the Open Database License. Building massing uses the City of New York’s [3-D Building Model](https://data.cityofnewyork.us/City-Government/3-D-Building-Model/tnru-abg2/about_data) with local materials and geometry refinements.
+
+The custom Bobst Library and Washington Square Arch models come from the Washington Square scene credited to
+[nyu_grad_alley_2020](https://sketchfab.com/nyu_grad_alley_2020),
+[Washington Square Park v03](https://sketchfab.com/3d-models/washington-square-park-v03-0f04d1749b7c418689eb2eb80a7ae522),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The local exports isolate, rescale and position the models. Bobst’s rear façade was completed and the arch was refinished and capped.
 
 The simulator’s code is original except for the explicitly imported NYU landmark
 modules. Neither Stanford Simulator’s nor Berkeley Simulator’s shipped code,

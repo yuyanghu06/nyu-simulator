@@ -1,7 +1,7 @@
 # NYU Simulator
 
 Walk around Washington Square Park and NYU’s surrounding campus buildings.
-A standalone local project inspired by [Stanford Simulator](https://stanfordsimulator.com/)
+A browser game inspired by [Stanford Simulator](https://stanfordsimulator.com/)
 and [Berkeley Simulator](https://berkeley-simulator.pages.dev/), with NYU geometry
 from the existing Flock map. This is an original implementation, not a copy of
 those sites’ shipped code.
@@ -57,5 +57,4 @@ npm run ci
 ```
 
 See [asset sources](docs/assets.md), [verification](docs/verification.md) and
-[current milestone](milestones/milestone.md). Imported models retain their metadata
-and attribution. Original model licensing should be checked before public reuse.
+[current milestone](milestones/milestone.md). The asset guide includes the model and map credits.
