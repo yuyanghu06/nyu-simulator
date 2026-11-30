@@ -26,4 +26,4 @@
 - [x] Identify building mesh and address sources, and model context and NYU façades.
 - [x] Fit stylized block trees to the existing landscape.
 - [x] Verify the corrected façades and trees in Chrome and with mapped geometry.
-- [ ] Publish the checked update and verify it at the public domain.
+- [x] Publish the checked update and verify it at the public domain.

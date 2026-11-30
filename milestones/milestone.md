@@ -1,8 +1,8 @@
 # NYU campus simulator
 
-Active pass: [Building façades and block-style trees](building-facades/info.md). Buildings now have windows that follow their mapped walls, and trees have solid block crowns. The façade builder uses the height of the nearby sidewalk to place doors. Independent Chrome checks, all 12 tests and the local production build passed. The evaluator accepted the changes. Production release is pending.
+Latest update: [Building façades and block-style trees](building-facades/info.md). Buildings now have windows that follow their mapped walls, and trees have solid block crowns. The façade builder uses the height of the nearby sidewalk to place doors. Independent Chrome checks, all 12 tests and the local production build passed. The evaluator accepted the changes. Vercel published commit `8f10dff` and the public game passed a Chrome walk. [Release record](history/2026-11-30_10-45-53-379633-orchestrator-published-building-and-tree-update.md).
 
-Latest release: [Public Vercel release](vercel-release/info.md). The simulator is live at [nyu-simulator.vercel.app](https://nyu-simulator.vercel.app/), and the [GitHub repository](https://github.com/yuyanghu06/nyu-simulator) is public. Vercel first built commit `1b898fb` for this release. Chrome verified public loading and walking in the park. [Release record](history/2026-11-30_10-27-21-759399-orchestrator-public-vercel-release.md).
+Initial release: [Public Vercel release](vercel-release/info.md). The simulator is live at [nyu-simulator.vercel.app](https://nyu-simulator.vercel.app/), and the [GitHub repository](https://github.com/yuyanghu06/nyu-simulator) is public. Vercel first built commit `1b898fb` for this release. Chrome verified public loading and walking in the park. [Release record](history/2026-11-30_10-27-21-759399-orchestrator-public-vercel-release.md).
 
 Latest completed milestone: [Street-level detail](street-level-detail/info.md). The park and streets now have textured pavement and grass, tree bark, mapped crosswalks, lamps, benches, planters and street fixtures. The fountain spray and ripples move, and both matcha carts face paved approaches. The ground sampler indexes the loaded triangles, and sun shadows are reused until lighting changes.
 
@@ -67,3 +67,4 @@ Next: run `npm run dev` and open http://127.0.0.1:5177/. Local preview used for 
 - [Door-height correction](history/2026-11-30_10-43-24-858123-coder-align-context-doors-to-sidewalk.md)
 - [Building and tree verification passed](history/2026-11-30_10-44-41-927206-tester-building-and-tree-checks-passed.md)
 - [Accepted the corrected building and tree pass](history/2026-11-30_10-44-41-927207-evaluator-accepted-building-and-tree-pass.md)
+- [Building and tree update released](history/2026-11-30_10-45-53-379633-orchestrator-published-building-and-tree-update.md)
