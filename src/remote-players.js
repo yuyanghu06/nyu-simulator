@@ -1,10 +1,26 @@
 import * as THREE from "three";
-import { createCampusAvatar, setCharacterShirt } from "./characters.js";
+import { createCampusAvatar, setCharacterAppearance } from "./characters.js";
+import {
+  campusAppearancePalettes,
+  readCampusAppearance,
+} from "./character-appearance.js";
 import { createPlayerAnimation } from "./player-animation.js";
 import { addFloatingText } from "./scene-props.js";
 
 const teleportDistanceSquared = 25;
 const titleHeight = 2;
+
+function addTitle(avatar, label) {
+  const title = addFloatingText(avatar, [label], titleHeight, 1);
+  title.frustumCulled = false;
+  return title;
+}
+
+function removeTitle(title) {
+  title.removeFromParent();
+  title.material.map.dispose();
+  title.material.dispose();
+}
 
 export function createRemotePlayers(scene) {
   const group = new THREE.Group();
@@ -15,6 +31,10 @@ export function createRemotePlayers(scene) {
 
   function receivePose(id, pose) {
     let peer = peers.get(id);
+    const appearance = readCampusAppearance({
+      ...pose.appearance,
+      shirt: pose.shirt,
+    });
     if (!peer) {
       const avatar = createCampusAvatar(pose.shirt);
       avatar.traverse((object) => {
@@ -23,18 +43,15 @@ export function createRemotePlayers(scene) {
         object.frustumCulled = false;
       });
       const animation = createPlayerAnimation(avatar);
-      const title = addFloatingText(
-        avatar,
-        [`play #${nextPlayerNumber}`],
-        titleHeight,
-        1,
-      );
-      nextPlayerNumber++;
-      title.frustumCulled = false;
+      const fallbackTitle = `play #${nextPlayerNumber++}`;
+      const title = addTitle(avatar, pose.name || fallbackTitle);
+      setCharacterAppearance(avatar, appearance);
       group.add(avatar);
       peer = {
         avatar,
         title,
+        fallbackTitle,
+        appearance,
         animation,
         target: new THREE.Vector3(pose.x, pose.y, pose.z),
         pose,
@@ -52,7 +69,18 @@ export function createRemotePlayers(scene) {
       avatar.rotation.y = pose.facing;
       animation.reset();
     }
-    if (pose.shirt !== peer.pose.shirt) setCharacterShirt(avatar, pose.shirt);
+    if (
+      Object.keys(campusAppearancePalettes).some(
+        (key) => appearance[key] !== peer.appearance[key],
+      )
+    ) {
+      setCharacterAppearance(avatar, appearance);
+      peer.appearance = appearance;
+    }
+    if (pose.name !== peer.pose.name) {
+      removeTitle(peer.title);
+      peer.title = addTitle(avatar, pose.name || peer.fallbackTitle);
+    }
     peer.pose = pose;
   }
 
@@ -65,8 +93,7 @@ export function createRemotePlayers(scene) {
     avatar.traverse((object) => {
       if (object.isMesh) object.geometry.dispose();
     });
-    title.material.map.dispose();
-    title.material.dispose();
+    removeTitle(title);
   }
 
   function update(dt, time) {
@@ -90,5 +117,13 @@ export function createRemotePlayers(scene) {
     scene.remove(group);
   }
 
-  return { receivePose, remove, update, dispose };
+  return {
+    receivePose,
+    remove,
+    update,
+    dispose,
+    setVisible(visible) {
+      group.visible = visible;
+    },
+  };
 }

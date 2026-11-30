@@ -1,3 +1,9 @@
+import { createCampusTag } from "./campus-tag.js";
+import {
+  campusAppearancePalettes,
+  readCampusAppearance,
+} from "./character-appearance.js";
+
 const projectUrl = import.meta.env?.SUPABASE_URL;
 const publishableKey = import.meta.env?.SUPABASE_PUBLISHABLE_KEY;
 const room = import.meta.env?.DEV ? "nyu-sim:local:v1" : "nyu-sim:campus:v1";
@@ -5,7 +11,20 @@ const sendInterval = 125;
 const idleRefreshInterval = 1500;
 const playerIdPattern =
   /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
-const shirts = new Set(["#7a43d1", "#f2eee5", "#e67352", "#39765a", "#30303d"]);
+const tagEvents = new Set([
+  "invite",
+  "accept",
+  "decline",
+  "start",
+  "touch",
+  "leave",
+]);
+
+export function readGuestName(value) {
+  if (typeof value !== "string" || value.length > 60) return "";
+  const name = value.normalize("NFKC").trim();
+  return /^[\p{L}\p{N}][\p{L}\p{N} ._'-]{0,23}$/u.test(name) ? name : "";
+}
 
 function within(value, min, max) {
   return Number.isFinite(value) && value >= min && value <= max;
@@ -16,16 +35,28 @@ function readPose(data, bounds) {
   const { x, y, z, facing, speed, grounded, velocityY, shirt } = data;
   if (
     !within(x, bounds.minX, bounds.maxX) ||
-    !within(y, -1, 16) ||
+    !within(y, -1, 32) ||
     !within(z, bounds.minZ, bounds.maxZ) ||
     !within(facing, -Math.PI, Math.PI) ||
-    !within(speed, 0, 16) ||
+    !within(speed, 0, 25) ||
     typeof grounded !== "boolean" ||
-    !within(velocityY, -32, 12) ||
-    !shirts.has(shirt)
+    !within(velocityY, -32, 15) ||
+    !campusAppearancePalettes.shirt.includes(shirt)
   )
     return;
-  return { x, y, z, facing, speed, grounded, velocityY, shirt };
+  return {
+    x,
+    y,
+    z,
+    facing,
+    speed,
+    grounded,
+    velocityY,
+    shirt,
+    name: readGuestName(data.name),
+    appearance: readCampusAppearance({ ...data.appearance, shirt }),
+    tag: data.tag === true,
+  };
 }
 
 function poseChanged(pose, last) {
@@ -36,11 +67,21 @@ function poseChanged(pose, last) {
     Math.abs(pose.speed - last.speed) > 0.05 ||
     Math.abs(pose.velocityY - last.velocityY) > 0.05 ||
     pose.grounded !== last.grounded ||
-    pose.shirt !== last.shirt
+    pose.name !== last.name ||
+    Object.keys(campusAppearancePalettes).some(
+      (key) => pose.appearance[key] !== last.appearance[key],
+    )
   );
 }
 
-export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
+export function joinCampus({
+  bounds,
+  getPose,
+  onPose,
+  onLeave,
+  onStatus,
+  onTag = () => {},
+}) {
   let state;
   let closed = false;
   let client;
@@ -50,6 +91,26 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
   let sequence = 0;
   let peers = new Set();
   const lastSequences = new Map();
+  const peerPoses = new Map();
+  const tagSequences = new Map();
+  let tagSequence = 0;
+  const tag = createCampusTag({
+    getId: () => playerId,
+    getPose,
+    peerPoses,
+    onChange: onTag,
+    send(message) {
+      if (!roomIsReady()) return;
+      const payload = { ...message, from: playerId, seq: ++tagSequence };
+      void channel
+        .send({ type: "broadcast", event: "tag", payload })
+        .catch(() => {});
+    },
+  });
+
+  function roomIsReady() {
+    return !closed && state === "online" && channel.state === "joined";
+  }
   let snapshotNeeded = false;
   let requestPeerPoses = false;
   let snapshotTimer;
@@ -71,6 +132,9 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
     for (const id of peers) onLeave(id);
     peers.clear();
     lastSequences.clear();
+    peerPoses.clear();
+    tagSequences.clear();
+    tag.reset();
     lastPose = undefined;
     snapshotNeeded = false;
     requestPeerPoses = false;
@@ -92,6 +156,9 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
     for (const id of peers) {
       if (!current.has(id)) {
         lastSequences.delete(id);
+        peerPoses.delete(id);
+        tagSequences.delete(id);
+        tag.peerLeft(id);
         onLeave(id);
       }
     }
@@ -104,8 +171,7 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
   }
 
   function receivePose({ payload }) {
-    if (closed || state !== "online" || channel.state !== "joined" || !payload)
-      return;
+    if (!roomIsReady() || !payload) return;
     const { id, seq } = payload;
     if (!peers.has(id) || !Number.isSafeInteger(seq) || seq <= 0) return;
     const lastSequence = lastSequences.get(id) ?? 0;
@@ -113,8 +179,28 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
     const pose = readPose(payload, bounds);
     if (!pose) return;
     lastSequences.set(id, seq);
+    peerPoses.set(id, { pose, seenAt: performance.now() });
     onPose(id, pose);
     if (payload.requestPose === true) publishSnapshot();
+  }
+
+  function receiveTag({ payload }) {
+    if (!roomIsReady() || !payload) return;
+    const { type, roundId, from, to, seq, revision } = payload;
+    if (
+      !tagEvents.has(type) ||
+      to !== playerId ||
+      !peers.has(from) ||
+      !peerPoses.get(from)?.pose.tag ||
+      typeof roundId !== "string" ||
+      !playerIdPattern.test(roundId) ||
+      !Number.isSafeInteger(seq) ||
+      seq <= (tagSequences.get(from) ?? 0) ||
+      (type === "touch" && (!Number.isSafeInteger(revision) || revision < 1))
+    )
+      return;
+    tagSequences.set(from, seq);
+    tag.receive({ type, roundId, from, revision });
   }
 
   function publishPose(now) {
@@ -133,7 +219,7 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
       Math.sin(current.facing),
       Math.cos(current.facing),
     );
-    const pose = readPose({ ...current, facing }, bounds);
+    const pose = readPose({ ...current, facing, tag: true }, bounds);
     if (
       !pose ||
       (!snapshotNeeded &&
@@ -207,6 +293,7 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
     });
     channel.on("presence", { event: "sync" }, syncPeers);
     channel.on("broadcast", { event: "pose" }, receivePose);
+    channel.on("broadcast", { event: "tag" }, receiveTag);
     channel.subscribe((status) => {
       if (closed) return;
       if (status === "SUBSCRIBED") {
@@ -229,7 +316,14 @@ export function joinCampus({ bounds, getPose, onPose, onLeave, onStatus }) {
   }
 
   return {
-    tick: publishPose,
+    tick(now) {
+      publishPose(now);
+      tag.tick(now);
+    },
+    inviteTag: tag.invite,
+    acceptTag: tag.accept,
+    declineTag: tag.decline,
+    leaveTag: tag.leave,
     close() {
       if (closed) return;
       closed = true;

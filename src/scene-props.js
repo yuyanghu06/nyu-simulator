@@ -38,7 +38,12 @@ function addFloatingText(parent, lines, height, scale) {
   context.shadowOffsetY = 2;
   lines.forEach((line, i) => {
     context.font = `${i === 0 ? "700 58" : "500 48"}px sans-serif`;
-    context.fillText(line, canvas.width / 2, padding + (i + 0.5) * lineHeight);
+    context.fillText(
+      line,
+      canvas.width / 2,
+      padding + (i + 0.5) * lineHeight,
+      canvas.width - 2 * padding,
+    );
   });
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

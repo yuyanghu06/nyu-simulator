@@ -22,16 +22,20 @@ Open **http://127.0.0.1:5177/**. For a production build, run `npm run build` and
 
 ## Explore
 
-- **WASD:** walk; **mouse:** automatically look and turn; **arrow keys:** move and turn.
-- Playing captures the mouse in the center. Press **Escape** to release it,
-  then click the world to capture it again.
-- **Shift:** run; **Space:** jump once per press.
-- The voxel player breathes and shifts weight at idle, blends into walking/running,
-  and uses separate airborne and landing poses. Character shapes and colors stay the same.
-- **E:** talk or interact when a prompt appears.
-- **M** or click the minimap to search for a place and travel there.
-- **Scroll** to adjust the walking camera’s distance.
-- Touch devices have movement buttons and drag-to-look controls.
+- **WASD** to walk, **Shift** to run, **Space** to jump, and **E** to talk.
+- Move the mouse to look. **Escape** releases the mouse. Click the world to
+  capture it again. Scroll to zoom, **F** to change the camera, **Q** to swap
+  shoulders, and **V** to switch first-person view.
+- **B** calls a bike and **G** mounts or dismounts it. Jump over the fountain
+  rim to swim, then jump toward the rim to climb out.
+- **M** opens the map. Select a destination or place a pin and select **Go to
+  pin**. **Y** switches the minimap between north-up and following your view.
+- **H** starts the five-stop timed route. Reach the Arch to start the clock
+  and follow the purple marker. Best times are saved in this browser.
+- **O** opens settings. Rebind controls, change graphics, pick your clothes
+  and name, or turn on swinging, wall running, double jumping, gliding, ledge
+  climbing, and charge jumping. On a touchscreen, use the stick to move, drag
+  the campus to look, and pinch to zoom.
 
 Meet fictional neighborhood regulars: two expensive matcha carts, Stern’s finance
 circle, park musicians, unhoused chess players, a corner regular, and Pigeon Man.
@@ -46,13 +50,15 @@ positions, shapes, landmark materials and city vertex colors are retained.
 The sky follows New York time. Selected windows, streetlights and colored LED
 accents turn on at sunset and switch off at sunrise.
 
-Trees have stepped block-style canopies at mapped locations. The surrounding
+Trees use layered leaf clusters, tapered branches and painted color at mapped
+locations. The title screen flies over the same campus you can walk and ride
+through. Park visitors have distinct faces, clothes and accessories. The surrounding
 buildings have masonry, windows and doors fitted to their mapped walls. Selected
 buildings use materials from architectural references, and Bobst and Lipton have
 individually modeled trim and entrances. The remaining façades have approximate
 colors and window layouts. Characters and props use original stylized geometry.
 
-Everything runs in the browser. Previously saved shirt colors still apply.
+The browser remembers previously saved shirt colors and the new wardrobe and controls.
 The simulator uses its own Supabase project for live multiplayer.
 Fonts load from Google Fonts.
 
@@ -68,7 +74,9 @@ browser build. Keep `SUPABASE_SECRET_KEY` server-side.
 
 The dev server uses a separate room from built copies. Open two dev sessions
 or two built sessions with the same Supabase project to meet in the game.
-Realtime carries temporary session membership and live movement.
+Realtime carries temporary session membership, movement, guest names and
+wardrobes. Press **T** or select **Tag** to invite a nearby guest to a round.
+The inviting player's game judges contact for that round.
 
 ## Checks and records
 

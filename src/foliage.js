@@ -1,7 +1,12 @@
 import * as THREE from "three";
+import {
+  createCanopyVolume,
+  makeCanopyPen,
+  sharedFoliageMaterial,
+} from "./canopy-shapes.js";
 
-// Original tree locations and trunks come from the NYU map. Only the simplified
-// crown meshes are exchanged for stepped groups of solid foliage blocks.
+// Keep the mapped trees and their trunk meshes. Build layered crowns and
+// branches around the same crown centers and collision boxes.
 function random(seed) {
   let n = seed;
   return () => {
@@ -14,30 +19,19 @@ function random(seed) {
 export function enhanceParkFoliage(treeRoot, { merged = false } = {}) {
   treeRoot.updateMatrixWorld(true);
   const crowns = [];
+  const trunks = [];
   treeRoot.traverse((mesh) => {
     if (!mesh.isMesh || mesh.isInstancedMesh) return;
     if (merged) {
+      if (mesh.name === "Park_vegetation_trunk") {
+        trunks.push(...bakedBounds(mesh, 84));
+        return;
+      }
       if (!/^Park_vegetation_leaf/.test(mesh.name)) return;
       // Each source tree crown was baked as 240 non-indexed vertices. Recover
       // those original crowns from the merged GLB; its retained index buffer
       // identifies which trees are inside the loaded campus rectangle.
-      const positions = mesh.geometry.attributes.position;
-      const active = new Set();
-      const indices = mesh.geometry.index;
-      if (indices)
-        for (let i = 0; i < indices.count; i++)
-          active.add(Math.floor(indices.getX(i) / 240));
-      const point = new THREE.Vector3();
-      for (let start = 0; start < positions.count; start += 240) {
-        if (indices && !active.has(start / 240)) continue;
-        const box = new THREE.Box3();
-        for (let i = start; i < Math.min(start + 240, positions.count); i++) {
-          box.expandByPoint(
-            point
-              .fromBufferAttribute(positions, i)
-              .applyMatrix4(mesh.matrixWorld),
-          );
-        }
+      for (const box of bakedBounds(mesh, 240)) {
         crowns.push({
           center: box.getCenter(new THREE.Vector3()),
           size: box.getSize(new THREE.Vector3()),
@@ -45,6 +39,10 @@ export function enhanceParkFoliage(treeRoot, { merged = false } = {}) {
       }
       mesh.visible = false;
       mesh.castShadow = false;
+      return;
+    }
+    if (mesh.geometry.attributes.position.count === 46) {
+      trunks.push(new THREE.Box3().setFromObject(mesh));
       return;
     }
     const material = Array.isArray(mesh.material)
@@ -60,7 +58,45 @@ export function enhanceParkFoliage(treeRoot, { merged = false } = {}) {
     mesh.visible = false;
     mesh.castShadow = false;
   });
+  const origin = new THREE.Vector3();
+  for (const crown of crowns) {
+    let closest = Math.max(crown.size.x, crown.size.z) * 0.47;
+    for (const trunk of trunks) {
+      trunk.getCenter(origin);
+      const distance = Math.hypot(
+        origin.x - crown.center.x,
+        origin.z - crown.center.z,
+      );
+      if (distance >= closest) continue;
+      closest = distance;
+      crown.trunk = origin.clone();
+      crown.trunk.y = trunk.max.y;
+      crown.trunkFloor = trunk.min.y;
+    }
+  }
   return createBlockCanopies(crowns);
+}
+
+function bakedBounds(mesh, stride) {
+  const positions = mesh.geometry.attributes.position;
+  const indices = mesh.geometry.index;
+  const active = new Set();
+  if (indices)
+    for (let i = 0; i < indices.count; i++)
+      active.add(Math.floor(indices.getX(i) / stride));
+  const point = new THREE.Vector3();
+  const boxes = [];
+  for (let start = 0; start < positions.count; start += stride) {
+    if (indices && !active.has(start / stride)) continue;
+    const box = new THREE.Box3();
+    for (let i = start; i < Math.min(start + stride, positions.count); i++) {
+      box.expandByPoint(
+        point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld),
+      );
+    }
+    boxes.push(box);
+  }
+  return boxes;
 }
 
 // Each shape uses the same two inner blocks and a different outline. Width,
@@ -117,34 +153,19 @@ const profiles = [
 
 // Each pair shades one tree from its sheltered lower leaves to new growth.
 const palettes = [
-  ["#425e37", "#849b50"],
-  ["#456451", "#86a46a"],
-  ["#3b5c40", "#75994e"],
-  ["#546443", "#a3ad63"],
-  ["#3c624c", "#78a276"],
-  ["#5a6a3d", "#a0a561"],
+  ["#365b3f", "#8aab49"],
+  ["#325e4d", "#80aa61"],
+  ["#345541", "#6c9b4d"],
+  ["#46673f", "#a0b358"],
+  ["#345f4d", "#7aaa72"],
+  ["#4d6939", "#9eb252"],
 ].map((pair) => pair.map((color) => new THREE.Color(color)));
 
-function canopyGeometry() {
-  const geometry = new THREE.BoxGeometry(1, 1, 1);
-  const positions = geometry.attributes.position;
-  const colors = new Float32Array(positions.count * 3);
-  for (let i = 0; i < positions.count; i++) {
-    const height = positions.getY(i) + 0.5;
-    // Soften the flat faces a little without rounding off the block silhouette.
-    colors.set(
-      [0.78 + height * 0.26, 0.83 + height * 0.21, 0.89 + height * 0.14],
-      i * 3,
-    );
-  }
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  return geometry;
-}
-
 export function createBlockCanopies(crowns) {
+  const material = sharedFoliageMaterial();
   const blocks = new THREE.InstancedMesh(
-    canopyGeometry(),
-    new THREE.MeshStandardMaterial({ roughness: 0.92, vertexColors: true }),
+    createCanopyVolume(),
+    material,
     crowns.length * profiles[0].length,
   );
   blocks.name = "Stepped block canopies";
@@ -152,6 +173,9 @@ export function createBlockCanopies(crowns) {
   blocks.receiveShadow = true;
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
+  const origin = new THREE.Vector3();
+  const tip = new THREE.Vector3();
+  const pen = makeCanopyPen(crowns.length, material);
   let index = 0;
   for (const entry of crowns) {
     const center = entry.center.isVector3
@@ -162,12 +186,27 @@ export function createBlockCanopies(crowns) {
       : new THREE.Vector3().fromArray(entry.size);
     const seed = Math.round(center.x * 387 + center.z * 541 + 21317);
     const rand = random(seed);
+    const detailRand = random(seed ^ 984616);
     const [shade, growth] = palettes[Math.floor(rand() * palettes.length)];
     const heading = -0.55 + (rand() - 0.5) * 0.8;
     const cosine = Math.cos(heading);
     const sine = Math.sin(heading);
     const mirror = rand() < 0.5 ? -1 : 1;
     const profile = profiles[Math.floor(rand() * profiles.length)];
+    if (entry.trunk) {
+      origin.copy(entry.trunk);
+      origin.y = Math.max(
+        entry.trunkFloor + 2.1,
+        Math.min(
+          origin.y - Math.min(0.9, size.y * 0.16),
+          center.y - 0.57 * size.y,
+        ),
+      );
+    } else {
+      origin.copy(center);
+      origin.y -= size.y * 0.49;
+    }
+    let branches = 0;
     for (const [x, y, z, width, height, depth] of profile) {
       const offsetX = x * size.x * mirror;
       const offsetZ = z * size.z;
@@ -190,7 +229,21 @@ export function createBlockCanopies(crowns) {
         0.07,
         0.94,
       );
-      blocks.setColorAt(index, tint.copy(shade).lerp(growth, towardTips));
+      tint.copy(shade).lerp(growth, towardTips);
+      blocks.setColorAt(index, tint);
+      if (Math.abs(x) + Math.abs(z) + Math.max(0, y) > 0.24)
+        pen.sprays(dummy, heading, detailRand, tint, growth);
+      if (y < -0.035 && Math.abs(x) + Math.abs(z) > 0.23 && branches < 3) {
+        tip.copy(dummy.position);
+        tip.y += height * size.y * 0.03;
+        pen.fork(
+          origin,
+          tip,
+          Math.min(size.x, size.z) * 0.038,
+          0.78 + detailRand() * 0.35,
+        );
+        branches++;
+      }
       index++;
     }
   }
@@ -199,10 +252,11 @@ export function createBlockCanopies(crowns) {
   const root = new THREE.Group();
   root.name = "Block-style tree crowns";
   root.add(blocks);
+  pen.addTo(root);
   root.userData = {
     treeCount: crowns.length,
     canopyBlocks: index,
-    foliageDrawCalls: 1,
+    foliageDrawCalls: 1 + pen.drawCalls,
   };
   return root;
 }

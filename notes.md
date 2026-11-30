@@ -74,3 +74,9 @@
 - Published the sidewalk, Fifth Avenue and map optimization update in
   08b17a3. Independent Chrome verified walking, turns and map travel
   in the public simulator.
+
+- November 30, 2026. The user prioritized a prettier game during the campus
+  play overhaul and requested a minimap that fits the game's style. The
+  local update has layered trees, refined people, a campus flyover and the
+  violet map, plus the guest movement and activity features. See
+  [Campus play and art](milestones/campus-play-and-art/info.md).

@@ -36,8 +36,9 @@ function makeVisitor(activity, i) {
     hair: hairColors[i % hairColors.length],
     pants: trousers[(i * 3) % trousers.length],
     hat: i % 5 === 0 ? "beanie" : i % 7 === 0 ? "cap" : false,
-    hairStyle: ["crop", "bob", "swept"][Math.floor(i / 2) % 3],
-    outfit: ["jacket", "sweater", "hoodie"][i % 3],
+    hairStyle: ["crop", "bob", "swept", "curls"][Math.floor(i / 2) % 4],
+    outfit: ["jacket", "sweater", "hoodie", "puffer"][i % 4],
+    glasses: i % 8 === 3,
     backpack: activity === "walk" && i % 3 === 0,
     crowd: true,
   });

@@ -437,5 +437,6 @@ export async function loadCampus(scene, onProgress = () => {}) {
     root: campus,
     reports,
     fountainCenter: fountainCenter.toArray(),
+    fountainBasin: basin,
   };
 }

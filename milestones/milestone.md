@@ -1,3 +1,40 @@
+# Campus play and art
+
+Expand NYU campus play using the public Stanford Simulator as a
+reference. Improve trees and people with original NYU art.
+
+The local overhaul is complete. Washington Square has fuller crowns with
+painted leaf clusters, clearer people and outfits, and a real campus flyover
+behind the opening. The map and minimap share violet framing, warmer streets
+and clearer park paths.
+
+Players can call and ride a bicycle, swim, choose a camera, and enable six
+traversal moves. Map pins, a timed course, touch controls, rebinding, wardrobe
+and two-player guest tag are available. Race records are stored in the
+browser. The inviting player judges tag contact for the round.
+
+All 64 tests and the production build passed. Independent Chrome checks
+covered the opening, costume persistence, bike, movement, map and phone
+controls. The mapped-geometry check found a walkable path through the entire
+course. Independent review accepted the change after the arrow and swimming
+camera repairs. The local production preview runs on port 5299.
+
+[Scope](campus-play-and-art/info.md)
+[Scoped the campus play and art overhaul](history/2026-11-30_14-48-26-463819-orchestrator-scoped-play-and-art.md)
+[Audited the public Stanford features](history/2026-11-30_14-50-20-985011-researcher-audited-the-stanford-reference.md)
+[Selected gameplay and art changes](history/2026-11-30_14-50-21-025669-planner-selected-play-and-art-changes.md)
+[Captured the starting game in Chrome](history/2026-11-30_14-50-21-058862-tester-captured-the-starting-game.md)
+[Implemented guest names and tag](history/2026-11-30_14-58-52-364678-coder-implemented-online-guest-play.md)
+[Connected the campus tools](history/2026-11-30_14-58-52-442083-orchestrator-connected-the-campus-tools.md)
+[Completed campus traversal](history/2026-11-30_15-06-25-799376-coder-completed-campus-traversal.md)
+[Improved the trees and people](history/2026-11-30_15-06-25-848075-coder-improved-trees-and-people.md)
+[Refined the minimap and resolved review findings](history/2026-11-30_15-06-25-883032-orchestrator-refined-the-map-and-fixed-review-findings.md)
+[Verified the final game and minimap](history/2026-11-30_15-09-02-943555-tester-verified-the-final-game-and-map.md)
+[Accepted the visual and campus play update](history/2026-11-30_15-09-02-990724-evaluator-accepted-the-visual-and-play-update.md)
+[Delivered the local campus overhaul](history/2026-11-30_15-09-03-036140-orchestrator-delivered-the-local-overhaul.md)
+
+---
+
 # NYU campus art
 
 Redesign the look of the campus buildings, park visitors, encounter characters

@@ -41,3 +41,9 @@ The building-base tests in `simulator.test.js` and
 `sidewalk-window.test.js` cast low rays through previously open wall sections
 at Silver, Stern, Courant and the city map edges. They also check the actual
 Silver threshold height and two visible wall ends beyond the walking boundary.
+
+
+- campus-play.test.js checks rebinding and saved settings, timed route
+  checkpoint order, and canceling a route.
+- player-motion.test.js checks that remapped action keys do not also move
+  the player and that the fountain basin does not collapse the swim camera.

@@ -8,7 +8,7 @@ const surfaceStyles = {
   "mapped crossing surface": { kind: "asphalt", repeat: 4, shade: 0.33 },
   "mapped walk surface": { kind: "concrete", repeat: sidewalkTextureRepeat },
   "park paving": { kind: "pavers", repeat: 3.24 },
-  "park lawn": { kind: "grass", repeat: 5.4 },
+  "park lawn": { kind: "grass", repeat: 8.4 },
   "park garden": { kind: "soil", repeat: 3.3 },
 };
 
@@ -16,6 +16,21 @@ function hash(x, y) {
   let n = Math.imul(x + 31, 1640531513) ^ Math.imul(y + 17, 1597334677);
   n = Math.imul(n ^ (n >>> 16), 73244475);
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function lawnVariation(x, y, cells, seed) {
+  const u = (x * cells) / size;
+  const v = (y * cells) / size;
+  const col = Math.floor(u);
+  const row = Math.floor(v);
+  const a = THREE.MathUtils.smoothstep(u - col, 0, 1);
+  const b = THREE.MathUtils.smoothstep(v - row, 0, 1);
+  const corner = (i, j) => hash((i % cells) + seed, j % cells);
+  return THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(corner(col, row), corner(col + 1, row), a),
+    THREE.MathUtils.lerp(corner(col, row + 1), corner(col + 1, row + 1), a),
+    b,
+  );
 }
 
 function tileValue(kind, x, y) {
@@ -39,7 +54,14 @@ function tileValue(kind, x, y) {
     const seam = x % 80 === 0 || y % 64 === 0;
     return seam ? 171 + grain * 17 : 223 + broad * 6 + grain * 25;
   }
-  if (kind === "grass") return 198 + broad * 9 + grain * 53;
+  if (kind === "grass") {
+    return (
+      197 +
+      lawnVariation(x, y, 4, 9) * 22 +
+      lawnVariation(x, y, 17, 38) * 20 +
+      grain * 16
+    );
+  }
   if (kind === "soil") return 159 + broad * 11 + grain * 74;
   return 205 + broad * 7 + grain * 42;
 }

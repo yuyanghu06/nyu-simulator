@@ -8,8 +8,17 @@
   hoodie, backpack and sneakers as the local player. It uses the shared floating text for
   numbered titles above other players, keeps connected avatars eligible for
   drawing, and frees their title textures when they leave.
-- player.js handles eased walking/running, smooth facing, jumping and the over-the-shoulder camera.
-- player-input.js captures/releases the desktop mouse and preserves touch dragging; player-animation.js blends idle, walk/run, airborne and landing motion using the same arm and leg joints.
+- player.js handles walking, jumping, cycling, swimming and optional traversal.
+  player-input.js handles remapped keyboard controls and touch input.
+  player-camera.js draws five camera views and checks camera clearance.
+- campus-bike.js draws and moves the bicycle. campus-abilities.js handles the
+  six optional ways to travel. player-water.js allows crossing the fountain
+  rim and provides the swim surface.
+- game-settings.js stores controls and appearance. settings-ui.js draws the
+  settings and character preview. play-hud.js updates the compact controls,
+  route and tag readouts, and handles the phone movement stick.
+- campus-run.js guides a timed route through five existing NYU landmarks.
+  campus-tag.js runs invites and two-player rounds over the guest connection.
 - world.js loads the campus and the distant Fifth Avenue scenery. campus-extent.js
   defines the walking area and the extra portion of the avenue visible to the
   north. collision.js stops the player at buildings and samples ground heights.
@@ -47,7 +56,8 @@
   motion is enabled.
 - night-lighting.js switches lit windows, lamp lenses and ground light, the
   arch uplights, and colored entrance strips on at sunset and off at sunrise.
-- map-ui.js draws the map and lists searchable destinations.
+- map-ui.js draws the campus and violet-framed minimap, lists searchable
+  destinations, and places temporary travel pins and activity markers.
 - style.css, hud.css, responsive.css and dialogs.css style the title, game and dialogs.
 
 The title gives NYU a bold weight and uses a white background with the supplied

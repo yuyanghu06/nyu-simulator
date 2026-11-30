@@ -38,11 +38,50 @@
             <span id="loading-copy">Finding Washington Square…</span>
             <div class="loading-track"><i id="loading-bar"></i></div>
           </div>
-          <button id="play" class="primary" hidden>Jump in</button>
+          <div class="start-actions">
+            <button id="play" class="primary" hidden>Jump in</button>
+            <button id="customize" class="title-secondary" hidden>
+              Customize
+            </button>
+          </div>
         </div>
       </section>
       <section id="hud" hidden aria-label="Game controls">
         <div id="multiplayer-status" role="status" hidden></div>
+        <div class="game-tools" aria-label="Campus tools">
+          <button id="bike-tool" type="button">Bike</button>
+          <button id="view-tool" type="button">View</button>
+          <button id="route-tool" type="button">Route</button>
+          <button id="tag-tool" type="button" hidden>Tag</button>
+          <button id="settings-tool" type="button" aria-label="Settings">
+            Settings
+          </button>
+        </div>
+        <div class="campus-readout">
+          <span id="campus-time"></span><span id="campus-weather"></span>
+          <span id="fps-readout" hidden></span>
+        </div>
+        <p id="campus-place" class="campus-place" hidden></p>
+        <div id="route-hud" class="activity-hud" hidden>
+          <span id="route-status" role="status"></span>
+          <button
+            id="route-cancel"
+            type="button"
+            aria-label="Close timed route"
+          >
+            ×
+          </button>
+        </div>
+        <section
+          id="tag-hud"
+          class="activity-hud"
+          hidden
+          aria-label="Tag match"
+        >
+          <span id="tag-status" role="status"></span>
+          <button id="tag-accept" type="button" hidden>Join</button>
+          <button id="tag-dismiss" type="button">Cancel</button>
+        </section>
         <div id="compass" class="compass" aria-label="Compass heading">N</div>
         <p id="encounter-text" hidden>
           <span id="encounter-copy"></span
@@ -57,14 +96,18 @@
           <canvas id="minimap" width="220" height="220"></canvas>
         </button>
         <div class="touch-controls" aria-label="Touch movement">
-          <button data-key="KeyW" aria-label="Forward">W</button>
-          <div>
-            <button data-key="KeyA" aria-label="Left">A</button
-            ><button data-key="KeyS" aria-label="Backward">S</button
-            ><button data-key="KeyD" aria-label="Right">D</button>
+          <div id="touch-stick" class="touch-stick" aria-hidden="true">
+            <i></i>
           </div>
-          <button data-key="Space" aria-label="Jump">Jump</button
-          ><button id="touch-interact">Interact</button>
+          <div class="touch-actions">
+            <button data-key="Space" aria-label="Jump">Jump</button>
+            <button id="touch-interact">Talk</button>
+            <button id="touch-ride" data-action="ride">Ride</button>
+            <button id="touch-swing" data-hold="swing" hidden>Swing</button>
+            <button id="touch-glide" data-action="glide" hidden>Glide</button>
+            <button id="touch-charge" data-hold="charge" hidden>Charge</button>
+            <button id="touch-sprint" data-key="ShiftLeft">Run</button>
+          </div>
         </div>
       </section>
       <div id="toast" role="status" hidden></div>
@@ -77,7 +120,7 @@
           <button class="close" aria-label="Close campus map">×</button>
         </div>
         <p class="dialog-description">
-          Pick a place and drop into the neighborhood.
+          Choose a destination or place a pin on the map.
         </p>
         <div class="map-layout">
           <canvas
@@ -93,8 +136,45 @@
               type="search"
               placeholder="Arch, Stern, matcha…"
             />
+            <div class="map-pin-actions" hidden id="map-pin-actions">
+              <button id="travel-pin" type="button">Go to pin</button>
+              <button id="clear-pin" type="button">Clear pin</button>
+            </div>
             <div id="destinations"></div>
           </div>
+        </div>
+      </dialog>
+      <dialog
+        id="settings-dialog"
+        class="settings-dialog"
+        aria-labelledby="settings-heading"
+      >
+        <div class="dialog-head">
+          <h2 id="settings-heading">Game settings</h2>
+          <button
+            class="close"
+            id="settings-close"
+            type="button"
+            aria-label="Close settings"
+          >
+            ×
+          </button>
+        </div>
+        <nav
+          id="settings-tabs"
+          class="settings-tabs"
+          aria-label="Settings pages"
+        >
+          <button type="button" data-panel="controls">Controls</button>
+          <button type="button" data-panel="abilities">Abilities</button>
+          <button type="button" data-panel="display">View</button>
+          <button type="button" data-panel="appearance">Character</button>
+        </nav>
+        <div id="settings-content"></div>
+        <p id="settings-feedback" role="status"></p>
+        <div class="settings-footer">
+          <button id="reset-keys" type="button">Reset controls</button>
+          <button id="return-to-title" type="button" hidden>Main menu</button>
         </div>
       </dialog>
       <div class="attribution" aria-label="Map, model and weather credits">

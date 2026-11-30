@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { createPlayer } from "../src/player.js";
+import { createPlayerCamera } from "../src/player-camera.js";
 
-function makePlayer({ blocked = () => false } = {}) {
+function makePlayer({ blocked = () => false, settings } = {}) {
   const document = new EventTarget();
   document.pointerLockElement = null;
   document.exitPointerLock = () => {
@@ -22,10 +23,16 @@ function makePlayer({ blocked = () => false } = {}) {
     return Promise.resolve();
   };
   const camera = new THREE.PerspectiveCamera(58, 1.6, 0.1, 3000);
-  const player = createPlayer(new THREE.Scene(), camera, canvas, {
-    isBlocked: blocked,
-    groundHeight: () => 0.76,
-  });
+  const player = createPlayer(
+    new THREE.Scene(),
+    camera,
+    canvas,
+    {
+      isBlocked: blocked,
+      groundHeight: () => 0.76,
+    },
+    { settings },
+  );
   player.setActive(true);
   let time = 0;
   const advance = (seconds, fps = 60, sample = () => {}) => {
@@ -343,4 +350,42 @@ test("touch look still drags without requesting desktop mouse capture", () => {
     Object.assign(new Event("pointermove"), { clientX: 180, clientY: 100 }),
   );
   assert.equal(player.yaw, released, "Look continues after touch release");
+});
+
+test("arrows assigned to explicit actions do not also move or turn the player", () => {
+  const { player, advance } = makePlayer({
+    settings: { bindings: { KeyB: "ArrowUp", KeyF: "ArrowLeft" } },
+  });
+  function press(type, code) {
+    const event = new Event(type, { cancelable: true });
+    Object.defineProperty(event, "code", { value: code });
+    window.dispatchEvent(event);
+  }
+  const origin = player.position.clone();
+  const yaw = player.yaw;
+  press("keydown", "ArrowUp");
+  press("keydown", "ArrowLeft");
+  advance(0.5);
+  press("keyup", "ArrowUp");
+  press("keyup", "ArrowLeft");
+  assert.ok(player.position.distanceTo(origin) < 0.01);
+  assert.equal(player.yaw, yaw);
+  press("keydown", "ArrowDown");
+  advance(0.5);
+  press("keyup", "ArrowDown");
+  assert.ok(player.position.distanceTo(origin) > 0.9);
+});
+
+test("fountain swimming gives the camera its full follow distance inside the basin", () => {
+  const basin = [];
+  const camera = new THREE.PerspectiveCamera();
+  const column = {
+    isBlocked: (_x, _z, _radius, { ignorePolygon }) => ignorePolygon !== basin,
+  };
+  const view = createPlayerCamera(camera, column);
+  const position = new THREE.Vector3();
+  view.update(position, 0, "walk");
+  assert.ok(camera.position.z < 0.5);
+  view.update(position, 0, "swim", basin);
+  assert.ok(camera.position.z > 4);
 });

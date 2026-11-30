@@ -252,3 +252,12 @@
 - [x] Compare the buildings and characters in Chrome and check gameplay.
 - [x] Review the changes independently and commit them.
 - [x] Push the combined release to GitHub main and verify the public game.
+
+## Campus play and art
+
+- [x] Audit Stanford public gameplay and NYU starting behavior.
+- [x] Add and test the campus movement, camera and settings features.
+- [x] Improve the trees and shared people models.
+- [x] Add guest names, wardrobe sharing and opt-in two-player tag.
+- [x] Verify the final play and art changes independently and commit the result.
+- [ ] Shared race records and service-judged tag remain separate hosted work.

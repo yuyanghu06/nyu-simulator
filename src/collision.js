@@ -75,6 +75,7 @@ export function createCollision(footprints, groundMeshes, bounds) {
       camera = false,
       bottom = groundHeight(x, z),
       top = bottom + PLAYER_HEIGHT,
+      ignorePolygon,
     } = {},
   ) {
     if (
@@ -96,6 +97,7 @@ export function createCollision(footprints, groundMeshes, bounds) {
       ) {
         for (const obstacle of grid.get(`${cx}:${cz}`) ?? []) {
           if (
+            obstacle.polygon !== ignorePolygon &&
             (!camera || obstacle.camera) &&
             bottom < obstacle.top &&
             top > obstacle.bottom &&

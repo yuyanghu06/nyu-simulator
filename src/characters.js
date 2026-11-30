@@ -3,18 +3,22 @@ import {
   addCharacterPart,
   characterMaterial,
   combineCharacterParts,
+  tinted,
 } from "./character-shapes.js";
+import { buildCharacterFace } from "./character-face.js";
+import {
+  defaultCampusAppearance,
+  readCampusAppearance,
+} from "./character-appearance.js";
+
+export {
+  campusAppearancePalettes,
+  defaultCampusAppearance,
+} from "./character-appearance.js";
 
 const ink = "#2c2b35";
 const canvas = "#dfdfd7";
 const pack = "#343548";
-
-function tinted(color, tint, amount) {
-  return (
-    "#" +
-    new THREE.Color(color).lerp(new THREE.Color(tint), amount).getHexString()
-  );
-}
 
 function makeJoint(parent, x, y) {
   const joint = new THREE.Group();
@@ -23,12 +27,23 @@ function makeJoint(parent, x, y) {
   return joint;
 }
 
-function makeLeg(add, root, x, pants, sole, upper) {
+function makeLeg(add, root, x, pants, sole, upper, suit) {
   const leg = makeJoint(root, x, 0.76);
   add(leg, "limb", [0.202, 0.62, 0.205], [0, -0.31, 0], pants);
   const shoe = add(leg, "shoe", [0.195, 0.132, 0.34], [0, -0.694, 0.055], sole);
   // The upper and sole move together when the shoe is reparented for sitting.
   add(shoe, "shoe", [0.187, 0.102, 0.315], [0, 0.013, 0.002], upper);
+  if (!suit) {
+    add(shoe, "round", [0.086, 0.015, 0.061], [0, 0.048, 0.069], "#e5e0d4");
+    const stripe = add(
+      shoe,
+      "round",
+      [0.012, 0.019, 0.159],
+      [Math.sign(x) * 0.081, 0.018, 0],
+      "#b9b4b1",
+    );
+    stripe.rotation.x = 0.18;
+  }
   return leg;
 }
 
@@ -36,12 +51,18 @@ function makeArm(add, root, x, skin, shirt, trim) {
   const joint = makeJoint(root, x, 1.35);
   const sleeve = add(
     joint,
-    "limb",
+    "sleeve",
     [0.177, 0.46, 0.186],
     [0, -0.224, 0],
     shirt,
   );
-  add(joint, "round", [0.122, 0.15, 0.13], [0, -0.482, 0.01], skin);
+  const hand = add(
+    joint,
+    "hand",
+    [0.109, 0.142, 0.119],
+    [0, -0.482, 0.01],
+    skin,
+  );
   const cuff = add(
     joint,
     "round",
@@ -49,93 +70,26 @@ function makeArm(add, root, x, skin, shirt, trim) {
     [0, -0.416, 0.002],
     trim,
   );
-  return { joint, sleeve, cuff };
-}
-
-function addFace(add, root, { skin, hair, hairStyle, hat, trim, crowd }) {
-  const face = new THREE.Group();
-  face.position.y = 1.62;
-  root.add(face);
-  const skinParts = [
-    add(face, "head", [0.258, 0.353, 0.237], [0, -0.015, 0.008], skin),
-    add(face, "limb", [0.048, 0.052, 0.036], [0, -0.027, 0.129], skin),
-  ];
-  const eyes = [];
-  for (const side of [-1, 1]) {
-    skinParts.push(
-      add(
-        face,
-        "round",
-        [0.042, 0.073, 0.049],
-        [side * 0.121, -0.024, 0.001],
-        skin,
-      ),
-    );
-    eyes.push(
-      add(
-        face,
-        "round",
-        [0.02, 0.026, 0.011],
-        [side * 0.055, 0.011, 0.126],
-        ink,
-      ),
-    );
-  }
-  const lipTone = tinted(skin, "#884b4a", 0.43);
-  add(face, "round", [0.057, 0.014, 0.014], [0, -0.064, 0.123], lipTone);
-  const hairBack =
-    hairStyle === "bob"
-      ? add(face, "head", [0.27, 0.294, 0.158], [0, -0.004, -0.064], hair)
-      : add(face, "head", [0.259, 0.17, 0.173], [0, 0.056, -0.055], hair);
-  const cap = add(face, "round", [0.27, 0.12, 0.244], [0, 0.134, -0.006], hair);
-  const hairParts = [hairBack, cap];
-  if (hairStyle === "swept") {
-    cap.rotation.z = -0.15;
-    cap.rotation.x = -0.14;
-    const fringe = add(
-      face,
-      "round",
-      [0.147, 0.064, 0.11],
-      [-0.051, 0.093, 0.075],
-      hair,
-    );
-    fringe.rotation.z = 0.32;
-    hairParts.push(fringe);
-  }
-  if (hat) {
-    const knit = hat === "beanie";
-    add(
-      face,
-      "round",
-      [0.292, knit ? 0.136 : 0.1, 0.253],
-      [0, 0.183, -0.004],
-      trim,
-    );
-    if (!knit) add(face, "round", [0.245, 0.034, 0.18], [0, 0.149, 0.11], trim);
-  }
-  if (!crowd) {
-    combineCharacterParts(skinParts);
-    combineCharacterParts(eyes);
-    combineCharacterParts(hairParts);
-  }
-  return face;
+  return { joint, sleeve, cuff, hand };
 }
 
 function addPack(add, torso, crowd) {
   const straps = [
-    add(torso, "round", [0.309, 0.405, 0.195], [0, 0.035, -0.176], pack),
+    add(torso, "round", [0.308, 0.374, 0.193], [0, 0.021, -0.178], pack),
   ];
-  add(torso, "round", [0.242, 0.145, 0.045], [0, -0.049, -0.266], "#515064");
-  add(torso, "round", [0.046, 0.047, 0.021], [0, 0.038, -0.274], "#c6a676");
+  add(torso, "round", [0.276, 0.108, 0.167], [0, 0.157, -0.187], "#525166");
+  add(torso, "round", [0.229, 0.135, 0.045], [0, -0.053, -0.266], "#4a4a5f");
+  add(torso, "round", [0.137, 0.012, 0.019], [0, -0.036, -0.289], "#887d91");
+  add(torso, "round", [0.043, 0.038, 0.02], [0, 0.088, -0.268], "#b29986");
   for (const side of [-1, 1]) {
     const strap = add(
       torso,
       "round",
-      [0.044, 0.277, 0.066],
-      [side * 0.133, 0.084, 0.145],
+      [0.035, 0.267, 0.057],
+      [side * 0.146, 0.089, 0.139],
       pack,
     );
-    strap.rotation.z = side * -0.12;
+    strap.rotation.z = side * -0.085;
     straps.push(strap);
   }
   if (!crowd) combineCharacterParts(straps);
@@ -152,6 +106,7 @@ export function createCharacter({
   hairStyle = "swept",
   outfit = "jacket",
   backpack = false,
+  glasses = false,
   crowd = false,
 } = {}) {
   const root = new THREE.Group();
@@ -160,15 +115,33 @@ export function createCharacter({
   const trim = tinted(shirt, "#27223c", 0.53);
   const seam = tinted(shirt, "#e1d5d8", 0.15);
   const torso = add(root, "body", [0.495, 0.588, 0.318], [0, 1.09, 0], shirt);
-  add(root, "round", [0.366, 0.151, 0.244], [0, 0.782, 0], pants);
+  const waist = add(root, "round", [0.366, 0.151, 0.244], [0, 0.782, 0], pants);
   const soles = suit ? "#4c4545" : canvas;
   const uppers = suit ? "#302a30" : tinted(pants, "#34556b", 0.46);
-  const leftLeg = makeLeg(add, root, -0.111, pants, soles, uppers);
-  const rightLeg = makeLeg(add, root, 0.111, pants, soles, uppers);
+  const leftLeg = makeLeg(add, root, -0.111, pants, soles, uppers, suit);
+  const rightLeg = makeLeg(add, root, 0.111, pants, soles, uppers, suit);
   const left = makeArm(add, root, -0.276, skin, shirt, suit ? canvas : trim);
   const right = makeArm(add, root, 0.276, skin, shirt, suit ? canvas : trim);
-  add(root, "round", [0.117, 0.134, 0.132], [0, 1.444, -0.001], skin);
-  const face = addFace(add, root, { skin, hair, hairStyle, hat, trim, crowd });
+  const neck = add(
+    root,
+    "round",
+    [0.117, 0.134, 0.132],
+    [0, 1.444, -0.001],
+    skin,
+  );
+  const { face, lips, skinParts, hairParts, hairLight } = buildCharacterFace(
+    add,
+    root,
+    {
+      skin,
+      hair,
+      hairStyle,
+      hat,
+      trim,
+      crowd,
+      glasses,
+    },
+  );
   const shirtParts = [torso, left.sleeve, right.sleeve];
   const trimParts = suit ? [] : [left.cuff, right.cuff];
   const seamParts = [];
@@ -226,9 +199,20 @@ export function createCharacter({
       trim,
     );
     trimParts.push(hoodRim);
-    seamParts.push(
-      add(torso, "round", [0.239, 0.092, 0.044], [0, -0.123, 0.137], seam),
+    shirtParts.push(
+      add(torso, "round", [0.25, 0.103, 0.055], [0, -0.111, 0.137], shirt),
     );
+    for (const side of [-1, 1]) {
+      const pocketEdge = add(
+        torso,
+        "round",
+        [0.034, 0.069, 0.023],
+        [side * 0.099, -0.103, 0.158],
+        seam,
+      );
+      pocketEdge.rotation.z = side * -0.47;
+      seamParts.push(pocketEdge);
+    }
     for (const side of [-1, 1]) {
       const cord = add(
         torso,
@@ -239,6 +223,18 @@ export function createCharacter({
       );
       cord.rotation.z = side * 0.14;
     }
+  } else if (outfit === "puffer") {
+    const padding = tinted(shirt, "#ecdaca", 0.12);
+    for (const y of [-0.145, -0.032, 0.081, 0.194]) {
+      add(
+        torso,
+        "round",
+        [0.397 + y * 0.18, 0.112, 0.079],
+        [0, y, 0.12],
+        padding,
+      );
+    }
+    add(torso, "round", [0.02, 0.377, 0.03], [0, 0.03, 0.164], trim);
   } else if (outfit === "apron") {
     add(torso, "body", [0.267, 0.374, 0.046], [0, -0.023, 0.154], "#3c5d4d");
     add(torso, "round", [0.166, 0.063, 0.038], [0, -0.091, 0.179], "#547361");
@@ -253,6 +249,8 @@ export function createCharacter({
       seamParts.push(
         add(torso, "round", [0.075, 0.032, 0.021], [-0.12, 0.083, 0.155], seam),
       );
+    } else {
+      add(torso, "round", [0.365, 0.045, 0.238], [0, -0.23, 0.004], trim);
     }
   }
   if (backpack) addPack(add, torso, crowd);
@@ -268,12 +266,26 @@ export function createCharacter({
     shirtParts,
     trimParts,
     seamParts,
+    appearance: { shirt, skin, hair, pants },
+    skinParts: [...skinParts, neck, left.hand, right.hand],
+    hairParts,
+    hairLight,
+    pantsParts: [waist, leftLeg.children[0], rightLeg.children[0]],
+    shoeUppers: suit
+      ? []
+      : [leftLeg.children[1].children[0], rightLeg.children[1].children[0]],
+    lips,
   };
   return root;
 }
 
-export function createCampusAvatar(shirt = "#7a43d1") {
-  return createCharacter({ shirt, outfit: "hoodie", backpack: true });
+export function createCampusAvatar(shirt = defaultCampusAppearance.shirt) {
+  const appearance = typeof shirt === "string" ? { shirt } : shirt;
+  return createCharacter({
+    ...readCampusAppearance(appearance),
+    outfit: "hoodie",
+    backpack: true,
+  });
 }
 
 export function setCharacterShirt(character, color) {
@@ -284,6 +296,24 @@ export function setCharacterShirt(character, color) {
   for (const part of seamParts)
     part.material = characterMaterial(tinted(color, "#e1d5d8", 0.15));
   character.userData.shirt = color;
+  character.userData.appearance.shirt = color;
+}
+
+export function setCharacterAppearance(character, value) {
+  const appearance = readCampusAppearance(value);
+  const { shirt, skin, hair, pants } = appearance;
+  const { skinParts, hairParts, hairLight, pantsParts, shoeUppers, lips } =
+    character.userData;
+  setCharacterShirt(character, shirt);
+  for (const part of skinParts) part.material = characterMaterial(skin);
+  for (const part of hairParts) part.material = characterMaterial(hair);
+  for (const part of hairLight)
+    part.material = characterMaterial(tinted(hair, "#b99671", 0.15));
+  for (const part of pantsParts) part.material = characterMaterial(pants);
+  for (const part of shoeUppers)
+    part.material = characterMaterial(tinted(pants, "#34556b", 0.46));
+  lips.material = characterMaterial(tinted(skin, "#884b4a", 0.43));
+  character.userData.appearance = appearance;
 }
 
 export function poseSeated(character) {
