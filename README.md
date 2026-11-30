@@ -22,12 +22,16 @@ Open **http://127.0.0.1:5177/**. For a production build, run `npm run build` and
 
 ## Explore
 
-- **WASD:** walk; **drag:** look around; **arrow keys:** move and turn.
-- **Shift:** run; **Space:** jump.
+- **WASD:** walk; **mouse:** automatically look and turn; **arrow keys:** move and turn.
+- Playing captures the mouse in the center. **Escape** releases it and opens settings.
+  Close the window or click the world to capture it again.
+- **Shift:** run; **Space:** jump once per press.
+- The voxel player breathes and shifts weight at idle, blends into walking/running,
+  and uses separate airborne and landing poses. Character shapes and colors stay the same.
 - **E:** talk or interact when a prompt appears.
 - **M** or click the minimap to search for a place and travel there.
 - **Scroll** to adjust the walking camera’s distance.
-- **H** or **Escape** opens controls and settings.
+- **H** also opens controls and settings.
 - Touch devices have movement buttons and drag-to-look controls.
 
 Meet fictional neighborhood regulars: two expensive matcha carts, Stern’s finance

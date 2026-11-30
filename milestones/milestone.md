@@ -1,8 +1,139 @@
+# GitHub update
+
+This update brings the completed fountain, character clearance, arch, fences,
+holiday tree, building, window, sidewalk and player changes to GitHub main.
+The combined checkout passed all 52 tests, formatting and the production build.
+[Release record](history/2026-11-30_11-56-12-616018-orchestrator-publish-combined-campus-update.md).
+
+---
+
+# Completed update: Washington Square Arch, lawn fences and Christmas tree
+
+Goal: make the arch more faithful, fence the lawn/path borders and add a decorated tree beneath the arch. Status: COMPLETE — independent tester PASS and evaluator ACCEPT.
+
+Implemented: original detailed marble arch with different faces, sculpture, inscriptions and 95 ceiling coffers; fitted low wire fences; a 13.716 m decorated evergreen with 400 warm lights, 84 ornaments and a star. Walking obstacles match stone/fences/tree, and low fences no longer collapse the camera. One bounded shared paving repair fills the source hole beneath the arch so both side routes work.
+
+Boundaries: original Three.js geometry and existing public map data; original source assets preserved. The shared pull to 105e477 kept the new single-camera controls and New York lighting. No publication was requested.
+
+Verification: all 52 project tests, formatting and production build pass. Ten focused arch/fence/tree checks and actual Chrome walking, tree/fence stopping, day/evening and camera views pass. Final playable views reported 46 fps in the test session. [Evidence](../docs/christmas-tree-verification.md). [Final integration](history/2026-11-30_11-43-37-956996-orchestrator-completed-arch-fences-and-holiday-tree.md).
+
+Limits: sculptures and branches are stylized; depth and detailed ornament are approximate. Desktop Chrome checked; physical mobile and other browsers were outside this pass. The temporary screenshot review page was cleared by the final normal build, while all screenshots remain saved.
+
+Next: no required work for this pass. Review the inline chat pictures, or use the local preview at http://127.0.0.1:4177/. Other project work below keeps its own status.
+
+---
+
+# Completed update: fountain detail and character clearance
+
+The new fountain has a layered stone rim, white center plume, inward jets and
+animated water. Its walkable apron covers the gap in the saved paving. The
+fountain uses the original map location. [Fountain milestone](fountain-detail/info.md).
+
+The character now stays clear of solid props, furniture, trees, fitted building
+detail and the rim in the tested routes. The covered ground between the arch
+piers keeps both side passages walkable, and map arrivals use open ground.
+[Character walkthrough](avatar-collision-audit/info.md).
+
+Independent geometry and Chrome checks passed. All 52 tests, formatting and the
+production build passed. The visual reference and test limits are documented.
+[Browser and model evidence](../docs/fountain-asset-review.md).
+
+[Fountain plan](history/2026-11-30_11-42-17-405097-planner-fountain-model-and-walkaround.md) · [Collision plan](history/2026-11-30_11-42-17-405098-planner-avatar-clipping-inventory.md) · [Fountain model](history/2026-11-30_11-42-17-405099-coder-fountain-stone-and-animated-water.md) · [Asset fixes](history/2026-11-30_11-42-17-405100-coder-world-asset-clearance.md) · [Independent tests](history/2026-11-30_11-42-17-405101-tester-fountain-and-campus-walkthrough.md) · [Independent acceptance](history/2026-11-30_11-42-17-405102-evaluator-accepted-fountain-and-avatar-clearance.md) · [Final local result](history/2026-11-30_11-42-17-405103-orchestrator-fountain-and-campus-audit-delivered.md)
+
+---
+
+# Shared checkout update
+
+Local main includes all three GitHub commits through `105e477`. The shared game
+uses the white title, borderless minimap and New York sunset lighting. The local
+player animation, mouse capture, neighborhood detail, arch, fences, tree and
+fountain edits are still in the checkout. [Pull record](history/2026-11-30_11-31-44-015987-orchestrator-pulled-title-and-lighting.md).
+
+Formatting, build, 19 focused tests, and the independent Chrome smoke test
+passed. The full suite passed 34 of 38 tests. The same four failures are present
+in the pre-pull collision code for the Stern arrival, matcha cart approach, and
+furniture test. Review accepted the pull. Five project chats received the
+update, including all three active chats. The stash backup is `dd865b8`.
+[Test result](history/2026-11-30_11-32-56-889760-tester-verified-shared-pull.md), [review](history/2026-11-30_11-32-56-890238-evaluator-accepted-shared-pull.md), and
+[agent update](history/2026-11-30_11-32-56-890459-orchestrator-notified-project-chats.md).
+
+---
+
+# Completed update: window quality and sidewalk detail
+
+Goal: improve window quality across the city, add fixtures and print art to sidewalks, and ground the red block near Courant.
+Milestone: [Window quality and sidewalk detail](sidewalk-and-window-detail/info.md). Status: COMPLETE locally. Independent tests passed and the evaluator accepted.
+
+All 16 map tiles receive deeper windows. Apartment, tower and campus glass has distinct frames, blinds and reflections. Existing detailed landmark-specific windows are retained. Original floor geometry identifies walls that ended above ground. The reported red building now reaches verified sidewalk height, and repaired street fronts gain 612 lower-floor windows.
+
+Placed 112 mapped curbside fixtures, including 56 working lamps and 14 each of mailboxes, utility cabinets, notice boards and hydrants. There are 280 printed or painted surfaces. Models leave clear walking strips and stay outside crossings and reserved entry areas. Original generated artwork and materials use the current day/night controller and three shared fixture meshes.
+
+Verification: final npm run ci passed formatting, 51 tests and production build. Independent Chrome routes show actual window depth, repaired source bases, grounded fixtures, readable artwork and usable movement. The original high wall began 4.55 m above the nearby paving. The same northeast angle confirms the gap is closed, with a small position adjustment for the new shoulder camera. [Verification and pictures](../docs/sidewalk-and-window-verification.md).
+
+Limits: local desktop Chrome daytime pictures. Night behavior passed through the existing lighting controller. Buildings, signs and fixture positions are illustrative.
+
+Next: no required work remains. The chat includes pictures for review away from the computer.
+
+Completion records:
+- [tester: verified-window-depth-grounded-buildings-and-sidewalk-fixtures](history/2026-11-30_11-49-23-998589-tester-verified-window-depth-grounded-buildings-and-sidewalk-fixtures.md)
+- [evaluator: accepted-window-sidewalk-and-foundation-pass](history/2026-11-30_11-49-23-999198-evaluator-accepted-window-sidewalk-and-foundation-pass.md)
+- [orchestrator: integrated-local-window-sidewalk-detail](history/2026-11-30_11-49-23-999391-orchestrator-integrated-local-window-sidewalk-detail.md)
+
+Earlier: [plan and diagnosis](history/2026-11-30_11-26-34-863501-planner-window-sidewalk-and-floating-wall-audit.md), [architecture pass](history/2026-11-30_11-34-14-181391-coder-upgraded-windows-and-closed-mapped-wall-bases.md), [fixture pass](history/2026-11-30_11-38-28-694074-coder-added-lamps-mailboxes-and-sidewalk-art.md).
+
+---
+
+# Completed update: player movement and animation
+
+Goal: match Stanford Simulator’s movement feel and preserve our voxel look. Mouse stays captured while playing and automatically turns the view and character; WASD moves, Escape releases.
+Milestone: [Player movement](player-movement/info.md). Status: COMPLETE — independent tester PASS and evaluator ACCEPT. Other active world work below remains with its own milestones.
+
+Implemented: subtle animated idle, blended walk/run/jump/landing, short acceleration/braking, smooth retained facing and captured automatic mouse steering. Steps follow actual travel and settle against walls. Settings, map travel, and conversation controls release and resume mouse capture. Touch dragging still works. The pulled walking interface uses the over-the-shoulder camera.
+
+Verification:10/10 independent player checks; native Chrome movement, animation and capture/menu checks; final npm run ci passes all32 tests, formatting and production build. Earlier concurrent door failures are resolved. Final browser warnings/errors empty. [Detailed evidence](../docs/player-verification.md).
+
+Limits: exact Stanford motion timing is approximate. Native automation used drag motion; event tests independently establish that no held button is required. Physical touch hardware and other browsers were not tested. No publication in this pass.
+Next: try [the local preview](http://127.0.0.1:4177/). No required player work remains.
+
+Reporting: assume the user is away; show screenshots directly in chat for visible changes. [Preference record](history/2026-11-30_11-19-37-806281-orchestrator-inline-visual-reporting.md).
+
+[Tester result](history/2026-11-30_11-12-15-003736-tester-player-browser-and-behavior-pass.md)
+[Evaluator result](history/2026-11-30_11-12-15-003737-evaluator-accepted-player-movement.md)
+[Orchestrator result](history/2026-11-30_11-12-15-003738-orchestrator-integrated-local-player-movement.md).
+
+---
+
+# Completed update: individual surrounding buildings
+
+Goal: make townhouses and surrounding non-NYU buildings distinct and more complete from the sidewalk.
+Milestone: [Individual surrounding buildings](neighborhood-buildings/info.md).
+Status: COMPLETE locally — independent tester PASS and evaluator ACCEPT.
+
+Implemented:13explicit townhouse joinery profiles; varied doors/transoms, windows, curtains/blinds and boxes; projecting sills/lintels, layered cornices, restrained ironwork and grounded short stoops; shop fronts/awnings, apartment fire escapes, modern/tower and church trim. Ten original-color foundation strips close known east-townhouse source gaps and support10additional entries. Geometry is combined per tile; deep window detail is restricted to verified street fronts. Known non-rowhouse NYU treatment is retained.
+
+Verification: final npm run ci passes formatting,34/34tests and production build. Independent Chrome routes cover north/west/east/south streets, distinct neighboring homes, shops, Judson, map selection/travel, walking and camera motion. Strict actual mesh tests check source attachment, grounded foundation strips/openings, same-grade open approaches, real step support and solid collision. No application errors. Matched old/new north views both21fps under shared load; later views40–60fps, corrected east46–52fps. [Detailed evidence](../docs/context-building-verification.md).
+
+Decisions and boundaries: preserve source footprints and upper building shapes/colors. Complete only proven small ground-level townhouse gaps. Original illustrative architecture and generated textures; no new downloaded assets or private data. Separate arch/player/fence work is preserved. No publication requested or performed.
+
+Limitations: architectural approximations, desktopChrome only. Shared machine/browser load varied; no universal frame-rate guarantee. Normal large Three.js bundle warning remains.
+Next: no required building work remains. Final chat includes pictures so the user can review while away; local built preview4177 and development preview5177 remain for ongoing work.
+
+Completion passes:
+- [tester: verified-all-surrounding-fronts](history/2026-11-30_11-23-05-431263-tester-verified-all-surrounding-fronts.md)
+- [evaluator: accepted-individual-surrounding-buildings](history/2026-11-30_11-23-05-431703-evaluator-accepted-individual-surrounding-buildings.md)
+- [orchestrator: integrated-local-surrounding-building-pass](history/2026-11-30_11-23-05-431811-orchestrator-integrated-local-surrounding-building-pass.md)
+
+Earlier history: [plan](history/2026-11-30_10-57-36-751857-planner-individual-surrounding-buildings.md), [first model pass](history/2026-11-30_11-03-48-829746-coder-modeled-neighborhood-detail.md), [raised-door finding](history/2026-11-30_11-03-48-830258-evaluator-found-unsupported-raised-doors.md), [setback/performance finding](history/2026-11-30_11-07-04-785861-evaluator-setback-coverage-and-geometry-cost.md), [entry correction](history/2026-11-30_11-09-07-776221-coder-grounded-entries-and-bounded-frontage-detail.md), [east finding](history/2026-11-30_11-17-10-568864-tester-confirmed-west-detail-found-missed-east-terrace.md), [east correction](history/2026-11-30_11-20-14-367806-coder-completed-east-townhouse-walls-and-entries.md).
+
+---
+
 # NYU campus simulator
 
 Current update: [Campus HUD and lighting](campus-hud-and-lighting/info.md). Released as commit `392c861`. The public game uses one walking camera and a borderless minimap. It follows Washington Square’s sun and switches warm lighting and colored LEDs on at sunset. The tab reads NYU sim and uses the rounded torch. Chrome and all 14 tests passed, and the live assets match the tested build. [Published the campus HUD and New York lighting](history/2026-11-30_11-22-02-007068-orchestrator-published-campus-hud-and-new-york-lighting.md).
 
 Previous update: [Title screen](title-screen/info.md). Released as commit `b7b1f1e`. Vercel is serving the white title, supplied torch and Jump in fades on the public domain. The live JavaScript, CSS and torch matched the tested local build. [Published the title screen update](history/2026-11-30_11-07-51-863371-orchestrator-published-title-screen-update.md).
+
+Active work: [Washington Square Arch modeling](washington-square-arch/info.md) and [park lawn fences](park-lawn-fences/info.md). Detailed arch and lawn fences implemented. All eight focused checks and all 33 combined project tests pass; Chrome walking, travel, flight and clear architectural views pass. The low-fence camera regression is corrected and independently retested; evaluator ACCEPT. Arch and lawn fences are complete. The Christmas tree is also complete, with repaired paving and independently verified side passages. [Plan record](history/2026-11-30_10-59-09-756038-planner-arch-reference-and-model-plan.md).
 
 Latest update: [Building façades and block-style trees](building-facades/info.md). Buildings now have windows that follow their mapped walls, and trees have solid block crowns. The façade builder uses the height of the nearby sidewalk to place doors. Independent Chrome checks, all 12 tests and the local production build passed. The evaluator accepted the changes. Vercel published commit `8f10dff` and the public game passed a Chrome walk. [Release record](history/2026-11-30_10-45-53-379633-orchestrator-published-building-and-tree-update.md).
 
@@ -94,3 +225,45 @@ The game is available at [nyu-simulator.vercel.app](https://nyu-simulator.vercel
 - [Checked the borderless minimap on mobile](history/2026-11-30_11-20-50-437346-tester-verified-borderless-minimap-on-mobile.md)
 - [Accepted the campus HUD and night lighting](history/2026-11-30_11-21-10-465536-evaluator-accepted-campus-hud-and-night-lighting.md)
 - [Published the campus HUD and New York lighting](history/2026-11-30_11-22-02-007068-orchestrator-published-campus-hud-and-new-york-lighting.md)
+
+
+- [Arch reference and model plan](history/2026-11-30_10-59-09-756038-planner-arch-reference-and-model-plan.md)
+
+- [Park lawn fence plan](history/2026-11-30_11-02-30-247686-planner-lawn-edge-fences.md)
+
+- [Detailed arch implementation](history/2026-11-30_11-03-38-609697-coder-detailed-washington-arch.md)
+
+- [Independent player baseline checks](history/2026-11-30_11-03-58-381851-tester-player-baseline-checks.md).
+
+- [Built fences along visible lawn edges](history/2026-11-30_11-06-28-887061-coder-fitted-lawn-fences.md)
+
+- [Verified arch geometry and walking](history/2026-11-30_11-06-28-892477-tester-arch-geometry-passed.md)
+
+- [Checked fence path clearance](history/2026-11-30_11-09-40-208950-evaluator-checked-fence-path-clearance.md)
+
+- [Arch and fence tester PASS](history/2026-11-30_11-15-09-768392-tester-arch-and-fences-passed.md)
+
+- [Required low-fence camera correction](history/2026-11-30_11-16-07-157693-evaluator-required-low-fence-camera-fix.md)
+
+- [Corrected low-fence camera behavior](history/2026-11-30_11-16-40-084350-coder-keep-camera-clear-of-low-fences.md)
+
+- [Low-fence camera regression passed](history/2026-11-30_11-18-11-553868-tester-low-fence-camera-regression-passed.md)
+
+
+## In-chat visual review
+
+Embed browser screenshots of visible changes in project updates. The first project-wide visual recap covers the arch, lawn fences, neighborhood buildings and player poses. It also shows the east-side townhouse row that still needs detail and ground-level fixes. [Visual review record](history/2026-11-30_11-20-05-130113-orchestrator-in-chat-simulator-screenshots.md).
+
+- [Accepted the arch and lawn fences](history/2026-11-30_11-22-43-509201-evaluator-accepted-arch-and-fences.md)
+- [Integrated the accepted arch and fence pass](history/2026-11-30_11-22-43-509618-orchestrator-integrated-arch-and-fences.md)
+- [Planned the Christmas tree beneath the arch](history/2026-11-30_11-22-43-509796-planner-christmas-tree-beneath-arch.md)
+
+- [Tree ground-sampling finding](history/2026-11-30_11-24-54-295331-evaluator-found-tree-ground-sampling-hole.md)
+
+- [Decorated tree and support implemented](history/2026-11-30_11-26-46-780017-coder-decorated-tree-and-solid-ground-support.md)
+
+- [Resumed after pull; required under-arch paving](history/2026-11-30_11-36-46-514443-orchestrator-resumed-after-pull-and-planned-arch-paving.md)
+
+- [Passed tree placement, side walks and final pictures](history/2026-11-30_11-43-37-956465-tester-final-tree-paving-and-pictures-passed.md)
+- [Accepted the Christmas tree and repaired passage](history/2026-11-30_11-43-37-956902-evaluator-accepted-christmas-tree.md)
+- [Completed the arch, lawn fences and holiday tree](history/2026-11-30_11-43-37-956996-orchestrator-completed-arch-fences-and-holiday-tree.md)

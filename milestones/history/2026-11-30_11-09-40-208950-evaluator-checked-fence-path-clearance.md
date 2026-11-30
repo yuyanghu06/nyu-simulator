@@ -1,0 +1,10 @@
+# Checked reported fence path clearance
+
+- Local timestamp / acting role / milestone: 2026-11-30T11:09:40.208950-05:00 / tester and evaluator, serialized by orchestrator / park lawn fences
+- Requested scope: Ensure new fences leave the park paths and encounters usable.
+- Starting repository state: Arch4tests passing; fence implementation ready; full suite still includes concurrent neighborhood/player work.
+- Work performed / changed files: Independent tester added fence boundary/ground/collision and route checks. Evaluator reran them and initially requested investigation of a blocked saved path sample. Tester produced5×5surface/collision grids for all affected points; evaluator independently reviewed them.
+- Decisions: Only3of6880saved path samples graze lawn at source line endpoints. A player's0.42m radius overlaps the correctly fenced lawn there; the paved route remains open0.5m inward. Refine the regression to require full player-footprint clearance on paving and a nearby open paved approach within0.75m for the grazing endpoints. No production clearance change is warranted by the evidence.
+- Checks and evidence: Six of initial seven independent tests pass, including all1322bay midpoints on lawn with paving on the opposite side and grounded endpoints. Flood-fill from the arch reached139259cells and an actual interaction position within5m of all seven encounters. Diagnostic artifacts/arch/independent-test-diagnostic.txt. Production build passes; latest full suite27/29had two concurrent facade doorway/approach failures outside this pass.
+- Resulting state / acceptance: The initial REQUEST CHANGES finding is resolved as a test assumption after independent geometry review; refined test and actual-game visual verification remain pending. Coder also noted nearly coincident source boundaries can produce overlapping fine-wire bays, now flagged for visual review.
+- Remaining work and handoff: Rerun the corrected regression; inspect rendered fences, arch, camera and walking; obtain final independent evaluator decision.

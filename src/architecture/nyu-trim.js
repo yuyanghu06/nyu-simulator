@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
 
-export function createTrimBatch(name) {
+export function createTrimBatch(name, onBox) {
   const positions = [];
   const normals = [];
   const colors = [];
@@ -20,6 +20,7 @@ export function createTrimBatch(name) {
     transform.scale.set(width, height, depth);
     transform.updateMatrix();
     matrix.copy(transform.matrix);
+    onBox?.(matrix);
     normalMatrix.getNormalMatrix(matrix);
     const offset = positions.length / 3;
     const tint = color.isColor ? color : new THREE.Color(color);

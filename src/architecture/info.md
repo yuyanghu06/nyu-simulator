@@ -1,10 +1,31 @@
 # Exterior building detail
 
 - `wall-panels.js` finds the faces of the mapped buildings and measures their edges.
-- `context-facades.js` fits masonry and windows onto those walls. It uses the nearby
+- `context-facades.js` fits masonry and openings onto those walls. It uses the nearby
   sidewalk’s height to place entrances and storefronts.
 - `facade-glazing.js` keeps daytime glazing colors and marks a stable mix of
-  panes for warm interior light at night. Window frames stay dark.
+  panes for warm interior light at night. It also draws curtains and blinds.
+
+- `facade-geometry.js` shares fitted wall geometry helpers; `facade-materials.js`
+  generates brick and stone textures without image downloads.
+- `neighborhood-detail.js` models projecting surrounds, cornices, paneled entries,
+  short stoops, ironwork, shops, fire escapes and church trim. Detail is combined
+  per tile; lower street-facing floors receive the most window depth. Short solid
+  stoops return footprints to the walking collision checks.
+- `../data/neighborhood-profiles.js` supplies individual townhouse joinery and
+  stable illustrative treatments for other surrounding buildings. It does not
+  replace the source wall colors or mapped building shapes.
+- `townhouse-foundations.js` fills small ground-level gaps under recognized
+  townhouse walls down to proven sidewalk height. Upper walls and the building
+  footprint stay in place; low openings attach to the completed wall.
+- `campus-context.js` fits the original campus window grid with the richer campus glazing.
+- `window-art.js` draws distinct apartment, tower and campus panes, including sash,
+  shades and reflections. `window-relief.js` builds shallow beveled reveals and
+  projecting sill edges along nearby lower floors.
+- `mapped-wall-foundations.js` checks the original tile floor at each lower wall
+  edge before extending that wall down to rendered ground. Rooftop setbacks have
+  no matching floor and are excluded. `base-infill-windows.js` fits windows into
+  completed street-facing ground stories.
 - `facade-profiles.js` matches mapped footprints to published material references
   and gives recognized NYU buildings campus window treatments.
 - `nyu-facades.js` and `nyu-trim.js` add the detailed Bobst and Lipton exteriors.

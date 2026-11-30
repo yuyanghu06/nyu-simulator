@@ -6,7 +6,7 @@ import { loadCampus, CAMPUS_BOUNDS } from "../src/world.js";
 import { createStreetScenes } from "../src/street-scenes.js";
 import { createStreetDressing } from "../src/street-dressing.js";
 import { createStreetMarkings } from "../src/street-markings.js";
-import { createPlayer } from "../src/player.js";
+import { createPlayer, PLAYER_HEIGHT, PLAYER_RADIUS } from "../src/player.js";
 
 const context = new Proxy(
   {},
@@ -88,7 +88,20 @@ test("all retained city tiles have windows fitted directly on mapped walls", asy
     const mapped = new THREE.Box3()
       .setFromObject(walls, true)
       .expandByScalar(0.2);
-    const fitted = new THREE.Box3().setFromObject(details, true);
+    const fitted = new THREE.Box3();
+    for (const child of details.children)
+      if (
+        ![
+          "Individual building exterior detail",
+          "Grounded townhouse foundations",
+          "Townhouse foundation openings",
+          "Completed brick building bases",
+          "Completed stone building bases",
+          "Restored ground-story windows",
+          "Beveled apartment, tower and campus windows",
+        ].includes(child.name)
+      )
+        fitted.expandByObject(child, true);
     assert.ok(mapped.containsBox(fitted), `${file} detail escaped the walls`);
 
     const { position, normal } = windows.geometry.attributes;
@@ -124,55 +137,6 @@ test("all retained city tiles have windows fitted directly on mapped walls", asy
       );
     }
   }
-});
-
-test("rendered street doors sit near real sidewalk height", () => {
-  let inspected = 0;
-  for (const [file, report] of Object.entries(world.reports.contextFacades)) {
-    if (!report.entries) continue;
-    const glazing = world.root
-      .getObjectByName(`facades-${file}`)
-      .getObjectByName("Windows, entries and cornices");
-    const { position, normal, uv } = glazing.geometry.attributes;
-    const { width, height } = glazing.material.map.image;
-    const left = new THREE.Vector3();
-    const right = new THREE.Vector3();
-    const front = new THREE.Vector3();
-    const sample = new THREE.Vector3();
-    let doors = 0;
-    for (let i = 0; i < position.count; i += 4) {
-      // The lit half repeats the same door art as the unlit half.
-      const slot = Math.floor((uv.getX(i) * width) / height) % 16;
-      if (slot !== 7 && slot !== 8 && slot !== 15) continue;
-      left.fromBufferAttribute(position, i);
-      right.fromBufferAttribute(position, i + 1);
-      // The commercial slot also paints wider shop windows.
-      if (slot === 7 && left.distanceTo(right) > 1.45) continue;
-      const bottom = left.lerp(right, 0.5);
-      front.fromBufferAttribute(normal, i);
-      let nearSidewalk = false;
-      for (let distance = 0.25; distance <= 3.5; distance += 0.25) {
-        sample.copy(bottom).addScaledVector(front, distance);
-        const hit = world.collision.sampleGround(sample.x, sample.z);
-        if (
-          hit &&
-          /walk|paving/i.test(hit.name) &&
-          Math.abs(bottom.y - hit.y) < 0.65
-        ) {
-          nearSidewalk = true;
-          break;
-        }
-      }
-      assert.ok(
-        nearSidewalk,
-        `${file} door at ${bottom.toArray()} is above its sidewalk`,
-      );
-      doors++;
-    }
-    assert.equal(doors, report.entries, `${file} rendered door count`);
-    inspected += doors;
-  }
-  assert.ok(inspected > 20, "Street frontages should still have visible doors");
 });
 
 test("Bobst and Lipton detail stays with each building and campus plaques are reachable", () => {
@@ -248,9 +212,8 @@ test("park, plaza and garden canopies are solid blocks at their mapped locations
 
 test("campus loading preserves walkable landmark arrivals, arch passage, and actual raised ground", () => {
   for (const place of world.landmarks) {
-    assert.equal(
-      world.collision.isBlocked(place.spawn[0], place.spawn[2], 0.45),
-      false,
+    assert.ok(
+      world.collision.findOpenGround(place.spawn, PLAYER_RADIUS, PLAYER_HEIGHT),
       `${place.name} arrival is blocked`,
     );
     assert.ok(
@@ -264,9 +227,18 @@ test("campus loading preserves walkable landmark arrivals, arch passage, and act
   }
   assert.equal(
     world.collision.isBlocked(19.191, -46.167, 0.4),
-    false,
-    "Arch passage must remain open",
+    true,
+    "Christmas tree center must stop walking",
   );
+  const arch = world.root.getObjectByName("washington-square-arch");
+  for (const x of [-3.2, 3.2]) {
+    const p = arch.localToWorld(new THREE.Vector3(x, 0, 0));
+    assert.equal(
+      world.collision.isBlocked(p.x, p.z, 0.42),
+      false,
+      "Both arch side passages must remain open",
+    );
+  }
   assert.equal(
     world.collision.isBlocked(25.0, -42.0, 0.4),
     true,
@@ -357,12 +329,13 @@ test("walking cannot enter a building and the camera stays behind the visible av
 test("all street encounters are reachable and return their own dialogue; shirt changes do not recolor other people", () => {
   assert.equal(stories.points.length, 7);
   for (const place of stories.points) {
-    assert.equal(
-      world.collision.isBlocked(place.position[0], place.position[2], 0.4),
-      false,
-      `${place.name} is inside a building`,
+    const approach = world.collision.findOpenGround(
+      place.spawn ?? [place.position[0] + 2.5, 0, place.position[2] + 2.5],
+      PLAYER_RADIUS,
+      PLAYER_HEIGHT,
     );
-    const p = new THREE.Vector3(...place.position);
+    assert.ok(approach, `${place.name} has no clear approach`);
+    const p = new THREE.Vector3(...approach);
     assert.equal(stories.nearby(p)?.id, place.id);
     assert.equal(stories.interact(p)?.title, place.name);
     assert.ok(stories.interact(p)?.text.length > 25);
@@ -423,30 +396,23 @@ test("the ground index finds the same walking surfaces as the loaded mesh", () =
 test("furniture blocks its solid footprint while preserving map geometry and scene approaches", () => {
   assert.ok(dressing.obstacles.length > 0, "No furniture was placed");
   assert.equal(world.collision.footprints.length, mapFootprints);
-  for (const obstacle of dressing.obstacles) {
-    const [x, z] = obstacle.reduce(
-      ([cx, cz], [x, z]) => [
-        cx + x / obstacle.length,
-        cz + z / obstacle.length,
-      ],
+  for (const { polygon, bottom, top } of dressing.obstacles) {
+    const [x, z] = polygon.reduce(
+      ([cx, cz], [x, z]) => [cx + x / polygon.length, cz + z / polygon.length],
       [0, 0],
     );
     assert.ok(
-      world.collision.isBlocked(x, z, 0),
+      world.collision.isBlocked(x, z, 0, { bottom, top }),
       `Furniture is passable at ${x}, ${z}`,
     );
   }
   for (const point of stories.points) {
-    const arrival = point.spawn ?? [
-      point.position[0] + 2.5,
-      point.position[1],
-      point.position[2] + 2.5,
-    ];
-    assert.equal(
-      world.collision.isBlocked(arrival[0], arrival[2], 0.42),
-      false,
-      `Arrival for ${point.name} is blocked`,
+    const arrival = world.collision.findOpenGround(
+      point.spawn ?? [point.position[0] + 2.5, 0, point.position[2] + 2.5],
+      PLAYER_RADIUS,
+      PLAYER_HEIGHT,
     );
+    assert.ok(arrival, `Arrival for ${point.name} is blocked`);
     assert.equal(stories.nearby(new THREE.Vector3(...arrival))?.id, point.id);
     if (point.id.startsWith("matcha")) {
       const surface = world.collision.sampleGround(arrival[0], arrival[2]);

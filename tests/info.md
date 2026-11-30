@@ -11,3 +11,19 @@ can change from daylight to night and back.
 The Node fixture supplies a no-op 2D canvas context for signs and foliage textures.
 It does not render WebGL and cannot establish visual quality. Actual Chrome checks
 and screenshot evidence are recorded in `docs/verification.md`.
+
+`player-motion.test.js` checks player motion and input with isolated DOM/collision fixtures. Browser checks establish visible animation quality and native mouse capture.
+
+`neighborhood.test.js` loads the actual campus and checks fitted glazing, modeled
+doors against the wall mesh, same-grade open sidewalk approaches (including
+documented setbacks), real mesh support beneath raised entrances, solid stoop
+collision and bounded per-tile detail. Its source-geometry checks complement the
+actual street views in `docs/context-building-verification.md`.
+
+`arch-fences.test.js` measures the actual arch opening and stone geometry, compares pier collision with visible bases, verifies model placement and a complete walk-through, checks fence bays against visible lawn and paving, keeps usable paths open, and searches on-foot routes to every encounter. Browser evidence lives in `docs/arch-verification.md`.
+
+`christmas-tree.test.js` measures the complete decorated tree and its solid support, checks stone clearance, verifies its central obstacle and retains usable side passages/arrivals. It records the existing source ground-sampling hole explicitly.
+
+`sidewalk-window.test.js` checks repaired walls against the actual source floor
+and playable ground, beveled window support across all 16 tiles, fixture
+clearance and artwork attachment, and the existing night lighting switch.

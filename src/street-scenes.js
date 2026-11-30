@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { boxObstacle, circleObstacle } from "./prop-obstacle.js";
 import {
   createCafe,
   createChess,
@@ -15,7 +16,7 @@ import {
 export function createStreetScenes(scene, collision) {
   const characters = [];
   const points = [];
-  const roots = new Map();
+  const obstacles = [];
   const stories = new Map();
   function add(id, name, position, description, text, build, facing) {
     const root = new THREE.Group();
@@ -24,8 +25,8 @@ export function createStreetScenes(scene, collision) {
       position[1] = collision.groundHeight(position[0], position[2]);
     root.position.set(...position);
     scene.add(root);
+    const firstCharacter = characters.length;
     build(root, characters);
-    roots.set(id, root);
     const point = { id, name, position, description };
     if (facing !== undefined) {
       root.rotation.y = facing;
@@ -34,6 +35,33 @@ export function createStreetScenes(scene, collision) {
         position[1],
         position[2] + Math.cos(facing) * 3.6,
       ];
+    }
+    root.updateWorldMatrix(true, true);
+    // Children built on characters travel with their body collision, while
+    // the cart canopy, counter and signs keep their individual heights.
+    for (const part of root.children) {
+      if (!part.isMesh) continue;
+      part.geometry.computeBoundingBox();
+      const bounds = part.geometry.boundingBox
+        .clone()
+        .applyMatrix4(part.matrix);
+      if (bounds.max.y <= 0.08) continue;
+      obstacles.push(
+        boxObstacle(bounds, root.matrixWorld, { source: `Scene: ${id}` }),
+      );
+    }
+    for (const person of characters.slice(firstCharacter)) {
+      const bounds = new THREE.Box3().setFromObject(person, true);
+      const source = `Character: ${id}`;
+      if (person.userData.performer) {
+        const { x, y, z } = person.getWorldPosition(new THREE.Vector3());
+        // The dancer turns in place. A circle covers the hoop and the full
+        // outward arm swing at every heading.
+        obstacles.push(circleObstacle(x, z, 0.91, y, y + 1.9, { source }));
+      } else {
+        bounds.expandByScalar(0.025);
+        obstacles.push(boxObstacle(bounds, undefined, { source }));
+      }
     }
     points.push(point);
     stories.set(id, text);
@@ -120,6 +148,7 @@ export function createStreetScenes(scene, collision) {
       box(root, 0.35, 0.45, 0.23, "#b89b71", 0.7, 0.23, 0);
     },
   );
+  collision?.addObstacles(obstacles);
   const birds = Array.from({ length: 22 }, (_, i) => {
     const bird = createPigeon();
     // The flock moves away from its starting positions after the sun shadow is cached.
@@ -151,6 +180,7 @@ export function createStreetScenes(scene, collision) {
   }
   return {
     characters,
+    obstacles,
     points,
     nearby,
     interact(position) {

@@ -1,7 +1,8 @@
 # Simulator source
 
 - main.js starts the scene and connects interface actions to game state.
-- player.js handles walking, running, jumping and the over-the-shoulder camera.
+- player.js handles eased walking/running, smooth facing, jumping and the over-the-shoulder camera.
+- player-input.js captures/releases the desktop mouse and preserves touch dragging; player-animation.js blends idle, walk/run, airborne and landing motion using the existing voxel pieces.
 - world.js imports only the bounded static campus; collision.js stops the player at buildings and samples ground heights.
 - landmarks/ preserves the original map’s detailed building constructors.
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
@@ -24,4 +25,24 @@ model credits appear during play.
 
 All content is local browser code. No Flock service, credential, contact or member data is imported.
 
-Street-level art lives in surface-detail.js (pavement, grass and bark), street-dressing.js (park and curb furniture), street-markings.js (crossings), and fountain-detail.js (ripples and spray). ground-sampler.js finds actual surface heights using the campus ground model. player-shadow.js follows the avatar while the world uses its cached sun shadows.
+Street-level art lives in surface-detail.js (pavement, grass and bark),
+street-dressing.js (park and curb furniture), and street-markings.js (crossings).
+fountain-stone.js builds the basin, stepped rim and walkable apron.
+fountain-water.js draws the moving water and spray, and fountain-detail.js
+places and animates them. ground-sampler.js finds the surfaces under the player's
+feet. player-shadow.js follows the avatar while the world uses cached sun shadows.
+
+park-fences.js finds visible path–lawn borders in the mapped paving and adds low metal fences, with matching walking obstacles. landmarks/washington-arch.js creates the detailed original arch at its saved map position.
+
+Low lawn fences block walking while the following camera can see over them.
+collision.js checks solid objects at the character's current height and finds
+clear ground for map arrivals. prop-obstacle.js fits collision shapes to the
+modeled fixtures, and asset-collision.js adds shapes for imported trunks and
+block canopies. The plaza supplies only actual walking surfaces to the ground
+sampler so benches and planted beds do not lift a walking player.
+
+- `sidewalk-layout.js` finds curbside locations on mapped paving and checks
+  doorways, crossings, prop footprints and a walking strip. `sidewalk-models.js`
+  builds the lamps, mailboxes, utility cabinets, notice boards and hydrants.
+  `sidewalk-art.js` draws their posters and tags locally, and
+  `sidewalk-details.js` combines them and returns walking obstacles and light pools.

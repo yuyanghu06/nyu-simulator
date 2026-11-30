@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { loadCampus } from "./world.js";
 import { createStreetScenes } from "./street-scenes.js";
-import { createPlayer } from "./player.js";
+import { createPlayer, PLAYER_HEIGHT, PLAYER_RADIUS } from "./player.js";
 import { createAtmosphere } from "./atmosphere.js";
 import { createCampusNightLighting } from "./night-lighting.js";
 import { createMapUI } from "./map-ui.js";
 import { createStreetDressing } from "./street-dressing.js";
+import { createParkFences } from "./park-fences.js";
 import { addBarkDetail, addSurfaceDetail } from "./surface-detail.js";
 import { createStreetMarkings } from "./street-markings.js";
 import { createFountainDetail } from "./fountain-detail.js";
@@ -69,8 +70,14 @@ function syncActivity() {
   player?.setActive(!hud.hidden && !document.querySelector("dialog[open]"));
 }
 function openDialog(id) {
+  if ($(id).open) return;
   $(id).showModal();
   syncActivity();
+}
+function resumeFromDialog(dialog) {
+  dialog.close();
+  syncActivity();
+  if (game) player?.captureMouse();
 }
 function toast(text) {
   $("toast").textContent = text;
@@ -96,7 +103,7 @@ function interact() {
 for (const dialog of document.querySelectorAll("dialog")) {
   dialog
     .querySelector(".close")
-    .addEventListener("click", () => dialog.close());
+    .addEventListener("click", () => resumeFromDialog(dialog));
   dialog.addEventListener("close", () => {
     syncActivity();
     if (!hud.hidden) canvas.focus({ preventScroll: true });
@@ -109,15 +116,17 @@ for (const dialog of document.querySelectorAll("dialog")) {
         e.clientY < dialog.getBoundingClientRect().top ||
         e.clientY > dialog.getBoundingClientRect().bottom)
     )
-      dialog.close();
+      resumeFromDialog(dialog);
   });
 }
 $("conversation-done").addEventListener("click", () =>
-  $("conversation-dialog").close(),
+  resumeFromDialog($("conversation-dialog")),
 );
 $("play").addEventListener("click", async () => {
   if (game) return;
   game = true;
+  player.setActive(true);
+  player.captureMouse();
   let fade;
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -253,7 +262,15 @@ try {
   campusNight = createCampusNightLighting(world, dressing);
   scene.add(campusNight.root);
   updateLighting();
+
+  const fences = createParkFences(world);
+  world.collision.addObstacles(fences.obstacles, { camera: false });
+  scene.add(fences.root);
   player = createPlayer(scene, camera, canvas, world.collision);
+  player.setUnlockHandler(() => {
+    if (game && !document.querySelector("dialog[open]"))
+      openDialog("settings-dialog");
+  });
   player.avatar.traverse((object) => {
     object.castShadow = false;
   });
@@ -272,24 +289,17 @@ try {
     scenes,
     player,
     travel(place) {
-      let spawn = [...place.spawn];
-      // Destinations must put the player on an open path beside the place.
-      if (world.collision.isBlocked(spawn[0], spawn[2], 0.5)) {
-        outer: for (let r = 2; r < 12; r += 2)
-          for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
-            const x = place.position[0] + Math.sin(a) * r,
-              z = place.position[2] + Math.cos(a) * r;
-            if (!world.collision.isBlocked(x, z, 0.5)) {
-              spawn = [x, 0, z];
-              break outer;
-            }
-          }
-      }
+      const spawn = world.collision.findOpenGround(
+        place.spawn,
+        PLAYER_RADIUS,
+        PLAYER_HEIGHT,
+      );
+      if (!spawn) return;
       player.teleport(
         spawn,
         Math.atan2(spawn[0] - place.position[0], spawn[2] - place.position[2]),
       );
-      $("map-dialog").close();
+      resumeFromDialog($("map-dialog"));
       toast(place.name);
     },
   });

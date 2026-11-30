@@ -19,3 +19,30 @@
 - User requested modeled walls and windows for each surrounding building, more
   detail for the NYU buildings, and stylized blocky trees. The blocky crowns
   replace the earlier leafy canopy styling.
+
+- User requested a detailed individualization pass for townhouses and all non-NYU buildings. Keep existing footprints and wall colors; give adjacent frontages distinct architecture and more modeled detail.
+
+- User requested a Washington Square Arch modeling pass to better match the real monument. Use the original model location; improve both faces and preserve walk-through gameplay.
+
+- Player movement request: use Stanford Simulator (https://stanfordsimulator.com/) as the feel/animation reference. Preserve our current voxel character look. Capture the mouse at the center and turn view/character automatically, without holding a mouse button.
+
+- User added low park fences where paths meet grass. Follow the visible mapped lawn edges and keep paths and entrances open.
+
+- Completed the local player animation/control pass: breathing and weight shifts at idle; smooth walking/running/turning; separate jump/landing poses; captured automatic mouse steering with Escape release. Existing voxel appearance is preserved. Independent browser checks/evaluation and final32-test CI/build pass. See docs/player-verification.md; preview at http://127.0.0.1:4177/.
+
+- User may be away from the computer. Independently test the finished work and embed screenshots of all visible changes directly in the chat; do not rely on the user opening the game to review it. Requested November 30, 2026.
+
+- Visual reporting preference (2026-11-30): assume the user is away from this computer. Test the work directly and embed screenshots of every visible change in the chat stream; do not rely on the user opening a local preview to review it. Include a motion preview when needed to show animation clearly.
+
+- User is away from this computer and wants pictures of all work directly in the chat; do not depend on their ability to test the local preview.
+- User requested a Christmas tree beneath the arch after the arch/fence pass was accepted. Keep walking routes on both sides and include day/evening pictures.
+
+- Completed the local surrounding-building pass: distinct townhouse doors/windows/cornices, deeper architectural trim, shop awnings, apartment fire escapes, grounded steps and corrected east-townhouse bases. Independent Chrome checks,34tests/build and evaluator acceptance pass. See docs/context-building-verification.md. Finished screenshots are delivered directly in chat.
+
+- User requested better windows across the map and more sidewalk lamps, postboxes, posters and graffiti. Fix the visibly floating red block from the Courant street screenshot and check the other loaded asset families for the same gaps.
+
+- Requested and completed a photo-informed Washington Square Fountain model and a campus-wide character collision walkthrough. See the two milestones and docs/fountain-asset-review.md.
+
+- Completed the arch, lawn fences and Christmas tree locally with independent acceptance. Both side passages and fence-camera behavior work; all 52 tests and the production build pass. Pictures are provided directly in chat; final evidence is docs/christmas-tree-verification.md.
+
+- Completed the window and sidewalk pass locally. Grounded the floating Courant-side red block, upgraded mapped windows across 16 tiles, and placed 112 sidewalk fixtures with original posters and graffiti. Independent Chrome checks, 51 tests and build pass. The chat includes finished screenshots.

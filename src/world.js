@@ -21,12 +21,23 @@ import {
 } from "./landmarks/global-center.js";
 import { removeReplacedBuilding } from "./landmarks/geometry.js";
 import { createGouldPlaza } from "./landmarks/gould-plaza.js";
+import { createChristmasTree } from "./landmarks/christmas-tree.js";
+import {
+  createWashingtonArch,
+  archPierFootprints,
+} from "./landmarks/washington-arch.js";
 import {
   enhanceCourantAsync,
   enhanceSternAsync,
 } from "./landmarks/courant-stern.js";
 import { freezeStaticSubtree } from "./landmarks/map-resources.js";
 import { createCollision } from "./collision.js";
+import { PLAYER_HEIGHT, PLAYER_RADIUS } from "./player.js";
+import {
+  createCanopyObstacles,
+  createMappedVegetationObstacles,
+} from "./asset-collision.js";
+import { createFountainStone } from "./fountain-stone.js";
 import { enhanceParkFoliage, createBlockCanopies } from "./foliage.js";
 import { buildContextFacades } from "./architecture/context-facades.js";
 import { enhanceNyuFacade } from "./architecture/nyu-facades.js";
@@ -74,37 +85,6 @@ function clip(root) {
     g.computeBoundingSphere();
     if (!kept.length) mesh.visible = false;
   });
-}
-
-function archModel(model, placements) {
-  const data = placements.washingtonSquareArch.data;
-  const box = new THREE.Box3().setFromObject(model),
-    center = box.getCenter(new THREE.Vector3());
-  const scaled = new THREE.Group(),
-    root = new THREE.Group();
-  model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
-  scaled.add(model);
-  scaled.scale.setScalar(data.height / (box.max.y - box.min.y));
-  root.add(scaled);
-  const ring = data.footprint.slice(0, -1);
-  root.position.set(
-    ring.reduce((n, p) => n + p[0], 0) / ring.length,
-    0.68,
-    ring.reduce((n, p) => n + p[1], 0) / ring.length,
-  );
-  root.rotation.y = -Math.atan2(
-    ring[1][1] - ring[0][1],
-    ring[1][0] - ring[0][0],
-  );
-  const material = new THREE.MeshStandardMaterial({
-    color: "#eee9da",
-    roughness: 0.9,
-    side: THREE.DoubleSide,
-  });
-  model.traverse((m) => {
-    if (m.isMesh) m.material = material;
-  });
-  return root;
 }
 
 const places = [
@@ -168,7 +148,7 @@ const places = [
     "global",
     "Global Center",
     [-73, 2, 103],
-    [-98, 0.16, 61],
+    [-90.5, 0.18, 49.78],
     "Academic and spiritual life beside Kimmel.",
   ],
 ];
@@ -215,7 +195,6 @@ export async function loadCampus(scene, onProgress = () => {}) {
     ...tiles.map((t) => ({ id: t.file, path: `tiles/${t.file}`, tile: true })),
     ...[
       "bobst-library",
-      "washington-square-arch",
       "courant-institute",
       "stern-school-of-business",
       "lipton-hall",
@@ -262,9 +241,7 @@ export async function loadCampus(scene, onProgress = () => {}) {
       container.scale.fromArray(placement.scale);
       container.rotation.y = placement.rotationY;
       root = container;
-    } else if (task.id === "washington-square-arch")
-      root = archModel(root, placements);
-    else if (task.id === "courant-institute") await enhanceCourantAsync(root);
+    } else if (task.id === "courant-institute") await enhanceCourantAsync(root);
     else if (task.id === "stern-school-of-business")
       await enhanceSternAsync(root);
     else if (task.id === "streets-parks" || task.id === "park-vegetation")
@@ -294,11 +271,31 @@ export async function loadCampus(scene, onProgress = () => {}) {
   }
   for (let i = 0; i < jobs.length; i += 4)
     await Promise.all(jobs.slice(i, i + 4).map(job));
+  const arch = createWashingtonArch(placements.washingtonSquareArch);
+  add("washington-square-arch", arch);
+  reports.arch = arch.userData.architecture;
+  // The pavement export has a hole beneath the arch's open passage.
+  const archPaving = new THREE.Group();
+  archPaving.position.copy(arch.position);
+  archPaving.rotation.copy(arch.rotation);
+  const parkMaterial = groundMeshes.find(
+    (mesh) => mesh.name === "Park_paving",
+  ).material;
+  const archFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(9.8, 8.65),
+    parkMaterial,
+  );
+  archFloor.name = "Park_paving";
+  archFloor.rotation.x = -Math.PI / 2;
+  archFloor.position.set(0, 0.044, -0.26);
+  archPaving.add(archFloor);
+  add("arch-passage-paving", archPaving, true, false);
   const plaza = createGouldPlaza();
   const plazaFoliage = createBlockCanopies(plaza.userData.planting.crowns);
   reports.plazaFoliage = plazaFoliage.userData;
   add("plaza-block-canopies", plazaFoliage);
-  add("gould-plaza", plaza, true);
+  add("gould-plaza", plaza);
+  groundMeshes.push(...plaza.userData.groundMeshes);
   campus.updateMatrixWorld(true);
   // Fountain basin and the two arch piers have walk-around collision. The arch
   // opening deliberately stays open rather than blocking its complete rectangle.
@@ -306,38 +303,54 @@ export async function loadCampus(scene, onProgress = () => {}) {
     roots.get("washington-square-fountain"),
   );
   const fountainCenter = fountainBox.getCenter(new THREE.Vector3());
-  const basin = Array.from({ length: 24 }, (_, i) => [
-    fountainCenter.x + Math.cos((i * Math.PI) / 12) * 11,
-    fountainCenter.z + Math.sin((i * Math.PI) / 12) * 11,
+  const fountainStone = createFountainStone(fountainCenter.toArray());
+  add("washington-square-fountain-stone", fountainStone.root);
+  fountainStone.root.updateMatrixWorld(true);
+  groundMeshes.push(...fountainStone.groundMeshes);
+  const basin = Array.from({ length: 80 }, (_, i) => [
+    fountainCenter.x + Math.cos((i * Math.PI) / 40) * 11,
+    fountainCenter.z + Math.sin((i * Math.PI) / 40) * 11,
   ]);
   footprints.push(basin);
-  const archRing = placements.washingtonSquareArch.data.footprint;
-  const a = new THREE.Vector2(...archRing[0]),
-    b = new THREE.Vector2(...archRing[1]);
-  const c = new THREE.Vector2(...archRing[2]),
-    d = new THREE.Vector2(...archRing[3]);
-  for (const [lo, hi] of [
-    [0, 0.22],
-    [0.78, 1],
-  ])
-    footprints.push([
-      a.clone().lerp(b, lo).toArray(),
-      a.clone().lerp(b, hi).toArray(),
-      d.clone().lerp(c, hi).toArray(),
-      d.clone().lerp(c, lo).toArray(),
-    ]);
+  footprints.push(...archPierFootprints(arch));
   const collision = createCollision(footprints, groundMeshes, CAMPUS_BOUNDS);
+  collision.addObstacles(plaza.userData.obstacles);
+  for (const id of [
+    "washington-square-trees",
+    "courant-garden",
+    "park-vegetation",
+  ]) {
+    collision.addObstacles(createMappedVegetationObstacles(roots.get(id)));
+  }
+  for (const id of [
+    "park-block-canopies",
+    "courant-block-canopies",
+    "supplemental-block-canopies",
+    "plaza-block-canopies",
+  ]) {
+    collision.addObstacles(createCanopyObstacles(roots.get(id)));
+  }
+  collision.addObstacles(roots.get("bobst-library").userData.facadeObstacles);
+  const christmasTree = createChristmasTree(arch, collision.sampleGround);
+  add("christmas-tree", christmasTree.root);
+  reports.christmasTree = christmasTree.root.userData.christmasTree;
+  collision.addObstacles([christmasTree.obstacle]);
   for (const { id, root, styleAt, colorMatches } of contextTiles) {
     const detail = buildContextFacades(root, {
       bounds: CAMPUS_BOUNDS,
       styleAt,
       sampleGround: collision.sampleGround,
+      isBlocked: collision.isBlocked,
     });
     reports.contextFacades[id] = {
       ...detail.userData.facades,
       profileIds: detail.userData.facadeProfileIds,
       colorMatches,
+      frontages: detail.userData.frontages,
+      stoopObstacles: detail.userData.stoopObstacles,
+      foundations: detail.userData.foundations,
     };
+    collision.addObstacles(detail.userData.stoopObstacles);
     add(`facades-${id}`, detail, false, false);
   }
   const entries = buildCampusEntries(contextTiles, collision.sampleGround);
@@ -354,8 +367,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
   fountain.position = [fountainCenter.x, 0.76, fountainCenter.z];
   fountain.spawn = [fountainCenter.x + 19, 0.76, fountainCenter.z + 5];
   for (const place of landmarks) {
-    // Only static geometry determines saved spawn elevation.
-    place.spawn[1] = collision.groundHeight(place.spawn[0], place.spawn[2]);
+    place.spawn =
+      collision.findOpenGround(place.spawn, PLAYER_RADIUS, PLAYER_HEIGHT) ??
+      place.spawn;
   }
   return {
     groundMeshes,

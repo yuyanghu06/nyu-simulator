@@ -1,0 +1,10 @@
+# Built the detailed Washington Square Arch
+
+- Local timestamp / acting role / milestone: 2026-11-30T11:03:38.609697-05:00 / coder, serialized by orchestrator / Washington Square Arch
+- Requested scope: Improve likeness of the Washington Square Arch while preserving its mapped location and passage.
+- Starting repository state: Accepted reference/model plan; original315-triangle imported arch. Other chats edit surrounding buildings and player controls concurrently.
+- Work performed / changed files: Added landmarks/washington-arch.js, arch-kit.js, arch-sculpture.js. Narrow world.js integration replaces the old GLB load and arbitrary obstacle slices. New original geometry includes smooth opening, stone courses, curved moldings, cornices, both inscriptions,95 ceiling coffers/rosettes, wreaths/star/W frieze, eagles, winged relief figures, south trophy panels and simplified north Washington statue groups.
+- Decisions: Keep original GLB unchanged; model uses3 meshes and209,342 triangles. The body is16m wide and6m deep; maximum cornice width17.3228m, height22.4028m. Pier footprints use exact visible base dimensions. Carving, sculpture and depth remain approximate.
+- Checks and evidence: Changed source formatted; line counts114/233/352 for helper/sculpture/arch modules, world330 at coder completion. Production build passed. Existing arch passage and pier collision checks passed. Two facade checks failed while another chat was changing that code; left those changes intact. Orchestrator Chrome model renders saved artifacts/arch/model-south.jpg, model-north.jpg, model-ceiling.jpg show both differentiated faces and coffered tunnel.
+- Resulting state / acceptance: Implementation complete, independent testing and evaluation pending. Fixed-camera review is supplemental; actual game appearance and walking still need checking.
+- Remaining work and handoff: Finish parallel requested lawn fences; independently verify both features in gameplay; resolve findings and record final acceptance. Keep local.

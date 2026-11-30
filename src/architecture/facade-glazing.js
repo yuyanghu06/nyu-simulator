@@ -1,8 +1,11 @@
 import * as THREE from "three";
+import { windowTexel } from "./window-art.js";
 
-const dayTiles = 16;
+export const dayTiles = 56;
 export const atlasTiles = dayTiles * 2;
 export const atlasTileSize = 64;
+export const atlasColumns = 16;
+export const atlasRows = Math.ceil(atlasTiles / atlasColumns);
 
 export function windowAtlasTile(tile, { x, y, z }) {
   let hash =
@@ -15,8 +18,8 @@ export function windowAtlasTile(tile, { x, y, z }) {
   return group < occupied ? tile + dayTiles : tile;
 }
 
-function atlasTexture(pixels, width, size) {
-  const texture = new THREE.DataTexture(pixels, width, size);
+function atlasTexture(pixels, width, height) {
+  const texture = new THREE.DataTexture(pixels, width, height);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -37,10 +40,15 @@ function emitTexel(pixels, index, color, y) {
 // generated texture. One quad per pane keeps the whole neighborhood lightweight.
 export function glazingMaterial() {
   const size = atlasTileSize;
-  const width = size * atlasTiles;
-  const pixels = new Uint8Array(width * size * 4);
+  const width = size * atlasColumns;
+  const height = size * atlasRows;
+  const pixels = new Uint8Array(width * height * 4);
   const emission = new Uint8Array(pixels.length);
-  const litOffset = dayTiles * size * 4;
+  const pixelIndex = (tile, x, y) =>
+    ((Math.floor(tile / atlasColumns) * size + y) * width +
+      (tile % atlasColumns) * size +
+      x) *
+    4;
   const lampColors = [
     [255, 207, 133],
     [252, 224, 181],
@@ -60,19 +68,29 @@ export function glazingMaterial() {
       const modern = tile >= 4 && tile <= 6;
       const shop = tile === 7 || tile === 8;
       const campus = tile === 8 || tile === 9 || tile === 10;
-      const rowhouse = tile === 11 || tile === 12;
-      const arched = tile >= 13;
+      const rowhouse = tile === 11 || tile === 12 || tile >= 16;
+      const arched = tile >= 13 && tile <= 15;
       const bottom = modern ? 5 : shop ? 4 : 7;
       const top = modern ? 58 : 56;
+      const dayStart = pixelIndex(tile, 0, y);
+      const nightStart = pixelIndex(tile + dayTiles, 0, y);
       for (let x = 0; x < size; x++) {
-        const index = (y * width + tile * size + x) * 4;
+        const index = dayStart + x * 4;
+        const litIndex = nightStart + x * 4;
         if (!tile) {
           pixels.fill(255, index, index + 4);
           continue;
         }
+        if (tile >= 32) {
+          const { rgb, open } = windowTexel(x, y, tile);
+          pixels.set(rgb, index);
+          pixels[index + 3] = 255;
+          if (open) emitTexel(emission, litIndex, lampColors[tile % 4], y);
+          continue;
+        }
         if (arched) {
           if (archTexel(pixels, index, x, y, tile))
-            emitTexel(emission, index + litOffset, lampColors[tile % 4], y);
+            emitTexel(emission, litIndex, lampColors[tile % 4], y);
           continue;
         }
         const frame = modern || shop ? 4 : rowhouse ? 8 : 7;
@@ -90,38 +108,49 @@ export function glazingMaterial() {
           (y / size) * 12;
         const tone =
           tile === 8 ? [66, 68, 61] : panes[(tile - 1) % panes.length];
-        const color = sill
-          ? campus
-            ? [209, 194, 165]
-            : rowhouse
-              ? [208, 188, 164]
-              : light
-          : edge
-            ? campus && !shop
-              ? [158, 146, 123]
-              : modern || shop
-                ? charcoal
-                : metal
-            : rail
-              ? metal
-              : tone.map((value) => value + reflection);
+        const curtain =
+          tile >= 16 &&
+          !edge &&
+          !rail &&
+          ((tile % 4 === 0 && (x < 20 || x > 46)) ||
+            (tile % 4 === 1 && y > 36) ||
+            (tile % 4 === 2 && x > 38));
+        const interior = tile >= 16 && tile % 5 === 0;
+        const color = curtain
+          ? [164 + (x % 3) * 6, 151 + (x % 3) * 4, 127]
+          : interior && !edge && !rail
+            ? [156 + y * 0.3, 123 + y * 0.2, 77]
+            : sill
+              ? campus
+                ? [209, 194, 165]
+                : rowhouse
+                  ? [208, 188, 164]
+                  : light
+              : edge
+                ? campus && !shop
+                  ? [158, 146, 123]
+                  : modern || shop
+                    ? charcoal
+                    : metal
+                : rail
+                  ? metal
+                  : tone.map((value) => value + reflection);
         pixels[index] = color[0];
         pixels[index + 1] = color[1];
         pixels[index + 2] = color[2];
         pixels[index + 3] = 255;
-        if (!sill && !edge && !rail)
-          emitTexel(emission, index + litOffset, lampColors[tile % 4], y);
+        if (!sill && !edge && !rail && !curtain)
+          emitTexel(emission, litIndex, lampColors[tile % 4], y);
       }
+      pixels.copyWithin(nightStart, dayStart, dayStart + size * 4);
     }
-    const row = y * width * 4;
-    pixels.copyWithin(row + litOffset, row, row + litOffset);
   }
   return new THREE.MeshStandardMaterial({
     color: "#ffffff",
     vertexColors: true,
-    map: atlasTexture(pixels, width, size),
+    map: atlasTexture(pixels, width, height),
     emissive: "#ffffff",
-    emissiveMap: atlasTexture(emission, width, size),
+    emissiveMap: atlasTexture(emission, width, height),
     emissiveIntensity: 0,
     roughness: 0.73,
     alphaTest: 0.5,

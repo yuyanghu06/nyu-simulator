@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import layout from "./data/street-dressing.json" with { type: "json" };
+import { boxObstacle } from "./prop-obstacle.js";
+import { createSidewalkDetails } from "./sidewalk-details.js";
 
 const iron = "#354139";
 const black = "#2d3531";
@@ -294,15 +296,15 @@ function sign({ part, box, inscription }, label) {
 }
 
 const features = {
-  benches: [bench, [2.2, 0.68]],
-  parkLamps: [parkLamp, [0.39, 0.39]],
-  bins: [bin, [0.61, 0.61]],
-  plantings: [planting],
-  rails: [rail, [6.8, 0.08]],
-  streetLamps: [streetLamp, [0.3, 0.3]],
-  racks: [rack, [1.7, 0.72]],
-  treeBeds: [treeBed, [1.44, 1.57]],
-  signs: [sign, [0.13, 0.13]],
+  benches: bench,
+  parkLamps: parkLamp,
+  bins: bin,
+  plantings: planting,
+  rails: rail,
+  streetLamps: streetLamp,
+  racks: rack,
+  treeBeds: treeBed,
+  signs: sign,
 };
 
 /** Add original street furnishings along verified edges of the saved campus. */
@@ -335,8 +337,10 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
     atlas = { ctx, canvas, texture };
     return atlas;
   }
-  for (const [key, [build, footprint]] of Object.entries(features)) {
+  for (const [key, build] of Object.entries(features)) {
     count[key] = 0;
+    // Lawn fences now follow the mapped paving edges in park-fences.js.
+    if (key === "rails") continue;
     for (const [x, z, yaw, expectedGround, label] of layout[key]) {
       const surface = sampleGround(x, z);
       const name = surface?.name?.toLowerCase().replaceAll("_", " ");
@@ -348,9 +352,6 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
       )
         continue;
       const y = surface.y;
-      const rotate = Math.cos(yaw);
-      const skew = Math.sin(yaw);
-      const [w, d] = footprint || [];
       const rootTransform = new THREE.Matrix4()
         .makeRotationY(yaw)
         .setPosition(x, y, z);
@@ -375,10 +376,20 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
             radius: key === "parkLamps" ? 4.4 : 5.8,
           });
         }
-        geo
-          .rotateY(angle)
-          .translate(...position)
-          .applyMatrix4(rootTransform);
+        geo.rotateY(angle).translate(...position);
+        const treeCrown = key === "treeBeds" && geo.type === "BoxGeometry";
+        if (
+          key !== "plantings" &&
+          (type === "solid" || type === "glass" || treeCrown)
+        ) {
+          geo.computeBoundingBox();
+          obstacles.push(
+            boxObstacle(geo.boundingBox, rootTransform, {
+              source: `Street dressing: ${key}`,
+            }),
+          );
+        }
+        geo.applyMatrix4(rootTransform);
         if (type !== "lettering") {
           geo.deleteAttribute("uv");
           const tint = new THREE.Color(color);
@@ -415,19 +426,7 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
       };
       if (key === "signs") build(plot, label);
       else build(plot);
-      if (footprint) {
-        obstacles.push(
-          [
-            [-w, -d],
-            [w, -d],
-            [w, d],
-            [-w, d],
-          ].map(([dx, dz]) => [
-            x + (dx * rotate + dz * skew) / 2,
-            z + (-dx * skew + dz * rotate) / 2,
-          ]),
-        );
-      }
+
       count[key]++;
     }
   }
@@ -464,6 +463,16 @@ export function createStreetDressing(world, sampleGround, scenePoints = []) {
     root.add(mesh);
     for (const geo of geometries) geo.dispose();
   }
-  root.userData.count = count;
+  const sidewalk = createSidewalkDetails(
+    world,
+    sampleGround,
+    obstacles,
+    blockAt,
+  );
+  root.add(sidewalk.root);
+  obstacles.push(...sidewalk.obstacles);
+  lampPools.push(...sidewalk.lampPools);
+  root.userData.count = { ...count, sidewalk: sidewalk.counts };
+  root.userData.sidewalkFixtures = sidewalk.fixtures;
   return { root, obstacles, lampPools };
 }

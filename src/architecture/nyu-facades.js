@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { boxObstacle } from "../prop-obstacle.js";
 import {
   collectFacadeTriangles,
   createTrimBatch,
@@ -394,12 +395,26 @@ export function enhanceNyuFacade(root, id) {
     if (color.r > 0.27 && color.r > color.g * 1.8) return "stone";
     return null;
   });
-  const detail = createTrimBatch(`${id} fitted facade detail`);
+  const facadeObstacles = [];
+  const unitBox = new THREE.Box3(
+    new THREE.Vector3(-0.5, -0.5, -0.5),
+    new THREE.Vector3(0.5, 0.5, 0.5),
+  );
+  const worldTransform = new THREE.Matrix4();
+  const recordBox = bobst
+    ? (transform) => {
+        worldTransform.multiplyMatrices(root.matrixWorld, transform);
+        const obstacle = boxObstacle(unitBox, worldTransform, { source: id });
+        if (obstacle.bottom < 4.8) facadeObstacles.push(obstacle);
+      }
+    : undefined;
+  const detail = createTrimBatch(`${id} fitted facade detail`, recordBox);
   const metrics = bobst
     ? enhanceBobst(detail, triangles)
     : enhanceLipton(detail, triangles);
   const mesh = detail.mesh();
   if (mesh) root.add(mesh);
+  root.userData.facadeObstacles = facadeObstacles;
   root.userData.nyuFacade = { ...metrics, meshes: mesh ? 1 : 0 };
   return root;
 }

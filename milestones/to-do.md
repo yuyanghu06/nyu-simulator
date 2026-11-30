@@ -45,3 +45,87 @@
 - [x] Implement seasonal sun lighting and sunset lights.
 - [x] Verify daylight, night, walking, and map use in the browser.
 - [x] Review, push, and verify the live site.
+
+## Individual surrounding buildings
+
+- [x] Inspect existing geometry and accept a bounded detailed-building plan.
+- [x] Add individual townhouse architecture and richer non-NYU surroundings.
+- [x] Independently check appearance, alignment, selection/travel, camera motion and movement in the browser.
+- [x] Run appropriate geometry/behavior checks and production build.
+- [x] Resolve unsupported raised doors; independently verify grounded steps.
+- [x] Correct missed east terrace detail and visible ground gaps; recheck those homes.
+- [x] Resolve findings, obtain independent evaluation and integrate the local update.
+
+## Washington Square Arch modeling
+
+- [x] Compare the current mesh with real monument dimensions and photographs.
+- [x] Accept the bounded replacement model plan.
+- [x] Build the detailed arch and align both pier obstacles with its stone.
+- [x] Independently check both faces, side, ceiling, walking and camera views.
+- [x] Pass formatting, behavior tests, production build and independent evaluation.
+- [x] Record final evidence and deliver the local modeling pass.
+
+## Player movement and animation
+
+- [x] Finish Stanford movement reference and bounded plan.
+- [x] Implement automatic captured mouse control and smoother voxel animation.
+- [x] Independently check real controls, menus, motion and collision in browser; run behavior tests/build.
+- [x] Resolve findings, obtain independent acceptance and record local result.
+- [x] Record remote review preference and show player screenshots directly in chat.
+
+## Park lawn fences
+
+- [x] Inspect actual paving/lawn data and reference fence appearance.
+- [x] Accept fitted-edge fence plan.
+- [x] Build low wire fences and register their walking obstacles.
+- [x] Independently verify grounded placement, open junctions and accessible destinations.
+- [x] Pass browser/model tests, build and independent evaluation.
+- [x] Record final evidence and deliver the local pass.
+
+- [x] Required camera correction: low lawn fences stop feet without collapsing the third-person camera.
+
+
+## In-chat visual review
+
+- [x] Review browser screenshots for the simulator recap.
+- [x] Include a new screenshot when the east-side townhouse fixes are verified.
+
+## Christmas tree beneath the arch
+
+- [x] Accept a bounded model/placement plan and check holiday-tree reference.
+- [x] Build the evergreen, lights, ornaments and star on the paving beneath the arch.
+- [x] Independently check stone clearance, tree collision, both side passages and arrivals.
+- [x] Pass full formatting/tests/build and independent evaluator acceptance.
+- [x] Provide daytime/evening pictures directly in the chat and record final evidence.
+
+## Window quality and sidewalk detail
+
+- [x] Audit the existing treatments and identify the reported floating source walls.
+- [x] Improve windows and ground floating base walls.
+- [x] Place detailed fixtures and printed street art on mapped sidewalks.
+- [x] Verify walking, camera views, placement and full tests; show finished pictures in chat.
+
+## Shared checkout update
+
+- [x] Pull GitHub through 105e477 and restore the existing local edits.
+- [x] Check startup, walking, the map, and sunset after resolving overlaps.
+- [x] Notify the active project chats and other reachable simulator chats.
+- [x] Fix the Stern arrival, matcha cart approach, and furniture test failures in the collision pass.
+
+- [x] Restore the missing paving between the arch piers and retest both side passages.
+
+## Fountain detail and character clearance
+
+- [x] Use the supplied photo to plan and model the stone, water and spray.
+- [x] Cover the mapped paving gap and verify the approach to the rim.
+- [x] Check the full campus asset inventory and fix the observed intersections.
+- [x] Test all 16 map entries, the animated body, and real browser routes.
+- [x] Obtain independent acceptance and pass formatting, all tests and the build.
+- [x] Capture wide and close screenshots and the moving spray for chat.
+
+- [x] Superseded our duplicate paving helper: retained the equivalent shared repair already added by the other project chat.
+
+## GitHub update
+
+- [x] Verify the combined checkout with formatting, all 52 tests and the production build.
+- [x] Include all current repository changes in the update to GitHub main.

@@ -1,172 +1,49 @@
 import * as THREE from "three";
 import { collectWallPanels, facadePoint } from "./wall-panels.js";
+import { masonryMaterial } from "./facade-materials.js";
+import { glazingMaterial } from "./facade-glazing.js";
 import {
-  atlasTileSize,
-  atlasTiles,
-  glazingMaterial,
-  windowAtlasTile,
-} from "./facade-glazing.js";
+  geometryBatch,
+  addMesh,
+  cladPanel,
+  quad,
+  fits,
+  awayFromBounds,
+} from "./facade-geometry.js";
+import { neighborhoodStyle } from "../data/neighborhood-profiles.js";
+import { createNeighborhoodDetail } from "./neighborhood-detail.js";
+import { fitCampusContext } from "./campus-context.js";
+import { groundTownhouseWall } from "./townhouse-foundations.js";
+import {
+  makeSourceFloorCheck,
+  groundMappedWall,
+} from "./mapped-wall-foundations.js";
+import { createWindowRelief } from "./window-relief.js";
+import { addLowerWindows } from "./base-infill-windows.js";
+import { windowTile } from "./window-art.js";
 
 const trimLight = new THREE.Color("#e6dac7");
-
 let materials;
 
-function grain(x, y) {
-  const hash = Math.imul(x ^ (y * 397), 0x5bd1e995);
-  return ((hash ^ (hash >>> 16)) & 255) / 255;
-}
-
-function masonryMaterial(brick) {
-  const size = 128;
-  const texels = new Uint8Array(size * size * 4);
-  const rowHeight = brick ? 16 : 32;
-  for (let y = 0; y < size; y++) {
-    const row = Math.floor(y / rowHeight);
-    const stagger = (x) => x + (row % 2) * 16;
-    for (let x = 0; x < size; x++) {
-      const sx = stagger(x);
-      const mortar = y % rowHeight < 2 || sx % 32 < 2;
-      const shade = mortar
-        ? 203 + 16 * grain(x, y)
-        : 238 + 10 * grain(Math.floor(sx / 32), row) + 7 * grain(x, y);
-      const i = (y * size + x) * 4;
-      texels[i] = texels[i + 1] = texels[i + 2] = shade;
-      texels[i + 3] = 255;
-    }
-  }
-  const texture = new THREE.DataTexture(texels, size, size);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return new THREE.MeshStandardMaterial({
-    color: "#ffffff",
-    vertexColors: true,
-    map: texture,
-    roughness: 0.95,
-  });
-}
-
-function geometryBatch() {
-  return { p: [], n: [], c: [], index: [], uv: [] };
-}
-
-function writeVertex(batch, point, normal, color) {
-  batch.p.push(point.x, point.y, point.z);
-  batch.n.push(normal.x, normal.y, normal.z);
-  batch.c.push(color.r, color.g, color.b);
-}
-
-function addMesh(group, batch, material, name) {
-  if (!batch.index.length) return;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(batch.p, 3),
-  );
-  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(batch.n, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(batch.c, 3));
-  if (batch.uv.length)
-    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(batch.uv, 2));
-  geometry.setIndex(batch.index);
-  geometry.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = name;
-  mesh.receiveShadow = true;
-  group.add(mesh);
-}
-
-function cladPanel(batches, panel, wall, style) {
-  // Thin opaque masonry skin on the source triangles. This adds a surface
-  // texture without changing original wall coordinates, collision or roofs.
-  const brick =
-    style === "rowhouse" || (wall.r > wall.g * 1.35 && style !== "modern");
-  const batch = brick ? batches.brick : batches.stone;
-  const uScale = brick ? 0.98 : 3.2;
-  const vScale = brick ? 0.74 : 2.5;
-  const offset = panel.axis.dot(panel.origin);
-  panel.triangles.forEach((triangle, i) => {
-    const first = batch.p.length / 3;
-    triangle.points.forEach((point, j) => {
-      const [u] = panel.projected[i][j];
-      writeVertex(
-        batch,
-        point.clone().addScaledVector(panel.normal, 0.032),
-        panel.normal,
-        wall,
-      );
-      batch.uv.push((u + offset) / uScale, point.y / vScale);
-    });
-    batch.index.push(first, first + 1, first + 2);
-  });
-}
-
-function quad(batch, panel, u, y, width, height, depth, color, tile = 0) {
-  const first = batch.p.length / 3;
-  const atlasTile = tile ? windowAtlasTile(tile, facadePoint(panel, u, y)) : 0;
-  for (const [dx, dy] of [
-    [-0.5, -0.5],
-    [0.5, -0.5],
-    [0.5, 0.5],
-    [-0.5, 0.5],
-  ]) {
-    writeVertex(
-      batch,
-      facadePoint(panel, u + dx * width, y + dy * height, depth),
-      panel.normal,
-      color,
-    );
-    // Stay a half texel inside the selected atlas tile.
-    const side = 0.5 / atlasTileSize;
-    batch.uv.push(
-      (atlasTile + (dx < 0 ? side : 1 - side)) / atlasTiles,
-      dy < 0 ? side : 1 - side,
-    );
-  }
-  batch.index.push(first, first + 1, first + 2, first, first + 2, first + 3);
-}
-
-function fits(panel, u, y, width, height) {
-  if (panel.rectangular) return true;
-  for (const [dx, dy] of [
-    [-0.5, -0.5],
-    [0.5, -0.5],
-    [0.5, 0.5],
-    [-0.5, 0.5],
-    [0, 0],
-  ]) {
-    if (!panel.contains(u + dx * width, y + dy * height)) return false;
-  }
-  return true;
-}
-
-function awayFromBounds(point, bounds) {
-  return (
-    bounds &&
-    (point.x < bounds.minX ||
-      point.x > bounds.maxX ||
-      point.z < bounds.minZ ||
-      point.z > bounds.maxZ)
-  );
-}
-
-// A short sweep reaches sidewalks past small setbacks and rejects upper floors.
-function pedestrianGrade(panel, u, sampleGround) {
+// The source walls sometimes start below the sidewalk. Align the ground story
+// to the actual paving rather than silently losing the whole entrance floor.
+function pedestrianGrade(panel, u, sampleGround, range = 3.2) {
   const base = facadePoint(panel, u, panel.minY);
-  for (const distance of [0.35, 0.8, 1.4, 2.1, 3.2]) {
+  const height = panel.maxY - panel.minY;
+  for (const distance of [0.35, 0.8, 1.4, 2.1, 3.2, 4, 5].filter(
+    (d) => d <= range,
+  )) {
     const point = base.clone().addScaledVector(panel.normal, distance);
     const hit = sampleGround(point.x, point.z);
     if (hit && /walk|paving/i.test(hit.name)) {
       const rise = hit.y - base.y;
-      return rise >= -0.45 && rise <= 1.15 ? Math.max(0, rise) : null;
+      return rise >= -0.45 && rise < Math.min(6, height - 3.2) ? rise : null;
     }
   }
   return null;
 }
 
-function fitChurch(batch, panel, wall, bounds, stats, sampleGround) {
+function fitChurch(batch, panel, wall, bounds, stats, sampleGround, detail) {
   const width = panel.maxU - panel.minU;
   const height = panel.maxY - panel.minY;
   const count = Math.max(1, Math.round((width - 0.95) / 4.0));
@@ -191,132 +68,199 @@ function fitChurch(batch, panel, wall, bounds, stats, sampleGround) {
     if (awayFromBounds(point, bounds) || !fits(panel, u, y, w, h)) continue;
     const tile = entry ? 15 : 13 + (column % 2);
     quad(batch, panel, u, y, w, h, 0.107, tint, tile);
+    detail.churchArch(u, y, w, h);
     if (entry) stats.entries++;
     stats.windows++;
   }
   if (stats.windows > previous) stats.fenestratedWalls++;
 }
 
-function fitFacade(batch, panel, wall, style, bounds, stats, sampleGround) {
+function fitFacade(
+  batch,
+  panel,
+  wall,
+  style,
+  bounds,
+  stats,
+  sampleGround,
+  detail,
+  frameWindow,
+) {
+  if (!style.enabled) {
+    fitCampusContext(
+      batch,
+      panel,
+      wall,
+      style.type,
+      bounds,
+      stats,
+      sampleGround,
+      frameWindow,
+    );
+    return;
+  }
   const width = panel.maxU - panel.minU;
   const height = panel.maxY - panel.minY;
   if (width < 1.15 || height < 3.7) return;
-  if (style === "church") {
-    fitChurch(batch, panel, wall, bounds, stats, sampleGround);
+  const mid = (panel.minU + panel.maxU) / 2;
+  const grade = pedestrianGrade(
+    panel,
+    mid,
+    sampleGround,
+    style.rowhouse ? 5 : 3.2,
+  );
+  const frontage = grade !== null;
+  if (style.type === "church") {
+    fitChurch(batch, panel, wall, bounds, stats, sampleGround, detail);
+    detail.architecture(grade === null ? 0 : grade + 4);
+    detail.finish();
     return;
   }
-  const midU = (panel.minU + panel.maxU) / 2;
-  const center = facadePoint(panel, midU, (panel.minY + panel.maxY) / 2);
-  const frontage = pedestrianGrade(panel, midU, sampleGround) !== null;
-  const modern = style === "modern" || style === "tower";
-  const campus = style === "campus";
-  const rowhouse = style === "rowhouse";
-  const setback = frontage ? 0.43 : 0.8;
+  const modern = style.modern || style.type === "tower";
+  const campus = style.type === "campus";
+  const rowhouse = style.rowhouse;
+  const edge = frontage ? 0.55 : 0.8;
   const groundHeight = frontage
-    ? Math.min(modern || campus ? 4.2 : 3.42, height * 0.66)
+    ? Math.min((grade ?? 0) + (modern || campus ? 4 : 3.65), height * 0.7)
     : 0;
   const occupied = height - groundHeight;
-  const floorHeight = campus ? 3.63 : modern ? 3.48 : 3.08;
+  const floorHeight = campus ? 3.63 : modern ? 3.48 : 3.17;
   const floors =
     occupied < 2.05 ? 0 : Math.max(1, Math.round(occupied / floorHeight));
-  const columnWidth = campus ? 2.46 : modern ? 2.47 : rowhouse ? 1.76 : 1.94;
-  const columns = Math.max(1, Math.round((width - setback * 2) / columnWidth));
-  const bay = (width - setback * 2) / columns;
+  const columns = rowhouse
+    ? Math.max(1, Math.round(width / 8.7)) * (style.bays ?? 3)
+    : Math.max(
+        1,
+        Math.round((width - edge * 2) / (campus ? 2.46 : modern ? 2.55 : 2.6)),
+      );
+  const bay = (width - edge * 2) / columns;
   const story = occupied / Math.max(1, floors);
+  const paneTint = new THREE.Color("#ffffff").lerp(wall, 0.12);
   const sill = wall.clone().lerp(trimLight, 0.42);
-  const paneTint = new THREE.Color("#ffffff").lerp(wall, 0.18);
-  const start = panel.minU + setback + bay / 2;
-  const previousCount = stats.windows;
-  const seed = Math.abs(Math.floor(center.x * 403 + center.z * 911));
+  const start = panel.minU + edge + bay / 2;
+  const before = stats.windows;
+  const rows = [];
   for (let row = 0; row < floors; row++) {
-    const y = panel.minY + groundHeight + (row + 0.53) * story;
+    const y = panel.minY + groundHeight + (row + 0.5) * story;
+    const h = Math.min(
+      modern ? 2.18 : campus ? 2.16 : rowhouse ? 2.12 : 1.96,
+      story * (rowhouse ? 0.66 : 0.64),
+    );
+    rows.push({ y, h });
     for (let column = 0; column < columns; column++) {
       const u = start + column * bay;
       const w = Math.min(
-        modern ? 1.92 : campus ? 1.59 : 1.34,
-        bay * (modern ? 0.79 : campus ? 0.69 : 0.64),
-      );
-      const h = Math.min(
-        modern ? 2.18 : campus ? 2.16 : rowhouse ? 1.98 : 1.86,
-        story * (modern ? 0.7 : campus ? 0.64 : rowhouse ? 0.63 : 0.59),
+        modern ? 1.92 : campus ? 1.59 : rowhouse ? 1.35 : 1.42,
+        bay * (modern ? 0.79 : rowhouse ? 0.58 : 0.66),
       );
       if (
         w < 0.38 ||
-        !fits(panel, u, y, w + 0.2, h + 0.25) ||
+        !fits(panel, u, y, w + 0.3, h + 0.35) ||
         awayFromBounds(facadePoint(panel, u, y), bounds)
       )
         continue;
-      const variation = seed + row * 13 + column * 7;
-      const tile = campus
-        ? 9 + (variation % 2)
-        : rowhouse
-          ? 11 + (variation % 2)
-          : (modern ? 4 : 1) + (variation % 3);
+      const variation = style.seed + row * 13 + column * 7;
+      const tile = rowhouse
+        ? 16 + (variation % 16)
+        : windowTile(style.type, variation);
       quad(batch, panel, u, y, w, h, 0.092, paneTint, tile);
-      if (row < 2 && (campus || rowhouse))
+      if (campus && row < 2)
         quad(batch, panel, u, y - h / 2 - 0.04, w + 0.16, 0.09, 0.14, sill);
+      if (rowhouse) detail.window(u, y, w, h, row);
+      else frameWindow(u, y, w, h, row);
       stats.windows++;
     }
   }
-
-  // A continuous street-level base and one entrance read from walking height.
-  if (groundHeight >= 2.55) {
-    const storefront =
-      width >= 7.5 && !campus && (rowhouse ? seed % 3 === 0 : seed % 4 === 0);
-    const frontColumns = storefront
-      ? Math.max(1, Math.floor(width / 3.1))
-      : columns;
-    const groundBay = (width - setback * 2) / frontColumns;
+  if (frontage && groundHeight >= 2.55) {
+    const shop = style.shop && width >= 6;
+    const frontColumns = shop ? Math.max(2, Math.floor(width / 3.2)) : columns;
+    const groundBay = (width - edge * 2) / frontColumns;
+    const residential = rowhouse && !shop;
+    const homeBays = style.bays ?? 3;
     for (let column = 0; column < frontColumns; column++) {
-      const u = panel.minU + setback + groundBay * (column + 0.5);
-      const grade = pedestrianGrade(panel, u, sampleGround);
-      const shopBay = storefront && grade !== null;
+      const u = panel.minU + edge + groundBay * (column + 0.5);
+      const localGrade = pedestrianGrade(
+        panel,
+        u,
+        sampleGround,
+        rowhouse ? 5 : 3.2,
+      );
+      const entryIndex =
+        style.entry ?? (style.seed % 2 === 0 ? 0 : Math.min(2, homeBays - 1));
       const door =
-        grade !== null &&
-        column === Math.floor(frontColumns / 2) &&
+        localGrade !== null &&
         width >= 3.7 &&
-        (campus || storefront || seed % 3 === 0);
-      const h = Math.min(shopBay ? 2.6 : 2.1, groundHeight * 0.73);
-      const y = panel.minY + (door ? grade + h / 2 + 0.1 : groundHeight * 0.48);
-      const w = Math.min(door ? 1.42 : shopBay ? 2.65 : 1.18, groundBay * 0.82);
+        (residential
+          ? column % homeBays === Math.min(entryIndex, frontColumns - 1)
+          : column === Math.floor(frontColumns / 2));
+      if (door && !detail.canEnter(u, localGrade)) continue;
+      const h = shop ? 2.6 : residential ? 2.53 : 2.75;
+      const doorWidth = Math.min(1.22, groundBay * 0.78);
+      const rise =
+        residential && door ? detail.entryRise(u, doorWidth, localGrade) : 0.1;
+      const y =
+        panel.minY + (door ? localGrade + rise + h / 2 : (grade ?? 0) + 1.65);
+      const w = Math.min(door ? 1.22 : shop ? 2.65 : 1.25, groundBay * 0.78);
       if (
         w < 0.45 ||
         facadePoint(panel, u, y - h / 2).y < -0.05 ||
-        !fits(panel, u, y, w + 0.18, h + 0.14) ||
+        !fits(
+          panel,
+          u,
+          door ? y + 0.12 : y,
+          w + 0.42,
+          door ? h + 0.21 : h + 0.45,
+        ) ||
         awayFromBounds(facadePoint(panel, u, y), bounds)
       )
         continue;
-      const tile = campus
-        ? door
+      const variation = style.seed + column;
+      const tile =
+        campus && door
           ? 8
-          : 9 + ((seed + column) % 2)
-        : shopBay || door
-          ? 7
-          : rowhouse
-            ? 11 + ((seed + column) % 2)
-            : (modern ? 4 : 1) + ((seed + column) % 3);
+          : shop || door
+            ? 7
+            : rowhouse
+              ? 16 + (variation % 16)
+              : windowTile(style.type, variation);
       quad(batch, panel, u, y, w, h, 0.092, paneTint, tile);
       stats.windows++;
-      if (door) stats.entries++;
+      if (door) {
+        stats.entries++;
+        detail.entry(u, y - h / 2, w, h, localGrade, residential);
+      } else if (!shop) {
+        if (rowhouse) detail.window(u, y, w, h, 0);
+        else frameWindow(u, y, w, h, 0);
+      }
+      if (shop && localGrade !== null) detail.shop(u, y, w, h);
     }
-    const y = panel.minY + groundHeight - 0.08;
-    const w = width - 0.22;
-    if (w > 2 && fits(panel, midU, y, w, 0.19))
-      quad(batch, panel, midU, y, w, 0.19, 0.12, sill);
+    if (
+      campus &&
+      fits(panel, mid, panel.minY + groundHeight - 0.08, width - 0.22, 0.19)
+    )
+      quad(
+        batch,
+        panel,
+        mid,
+        panel.minY + groundHeight - 0.08,
+        width - 0.22,
+        0.19,
+        0.12,
+        sill,
+      );
   }
-
-  if (stats.windows > previousCount) {
+  if (stats.windows > before) {
     stats.fenestratedWalls++;
-    const y = panel.maxY - 0.23;
-    if (!modern && width > 3.2 && fits(panel, midU, y, width - 0.2, 0.24))
-      quad(batch, panel, midU, y, width - 0.2, 0.17, 0.13, sill);
+    detail.architecture(groundHeight);
+    detail.fireEscape(rows, start + Math.floor(columns / 2) * bay);
   }
+  detail.finish();
 }
 
-/** Build world-space details above the tile's retained, mapped vertical walls. */
+/** Fit surface art and separately batched 3D joinery to the retained map walls. */
 export function buildContextFacades(
   tileRoot,
-  { bounds, styleAt, sampleGround },
+  { bounds, styleAt, sampleGround, isBlocked },
 ) {
   const root = new THREE.Group();
   root.name = "Context masonry and windows";
@@ -326,14 +270,51 @@ export function buildContextFacades(
     brick: geometryBatch(),
     stone: geometryBatch(),
     detail: geometryBatch(),
+    foundation: geometryBatch(),
+    foundationDetail: geometryBatch(),
   };
+  batches.detail.foundation = batches.foundationDetail;
+  const foundations = [];
+  const sourceBaseRepairs = [];
+  const baseWalls = { brick: geometryBatch(), stone: geometryBatch() };
+  const baseWindows = geometryBatch();
+  const relief = createWindowRelief();
+  const onSourceFloor = makeSourceFloorCheck(tileRoot);
+  let restoredWindows = 0;
   materials ??= {
     brick: masonryMaterial(true),
     stone: masonryMaterial(false),
     detail: glazingMaterial(),
   };
-
-  for (const panel of collectWallPanels(tileRoot)) {
+  const neighborhood = createNeighborhoodDetail(
+    bounds,
+    sampleGround,
+    isBlocked,
+  );
+  const panels = collectWallPanels(tileRoot);
+  const planes = new Map();
+  for (const panel of panels) {
+    const key = `${panel.normal.x.toFixed(3)}:${panel.normal.z.toFixed(3)}:${panel.normal.dot(panel.origin).toFixed(2)}`;
+    const siblings = planes.get(key) ?? [];
+    siblings.push(panel);
+    planes.set(key, siblings);
+  }
+  for (const siblings of planes.values())
+    for (const panel of siblings) {
+      const top = facadePoint(panel, (panel.minU + panel.maxU) / 2, panel.maxY);
+      panel.roofline = !siblings.some((other) => {
+        if (other === panel) return false;
+        const delta = top.clone().sub(other.origin);
+        const u = other.axis.dot(delta);
+        return (
+          u > other.minU + 0.05 &&
+          u < other.maxU - 0.05 &&
+          facadePoint(other, u, other.maxY).y > top.y + 0.3
+        );
+      });
+    }
+  for (const sourcePanel of panels) {
+    let panel = sourcePanel;
     const center = facadePoint(
       panel,
       (panel.minU + panel.maxU) / 2,
@@ -341,22 +322,117 @@ export function buildContextFacades(
     );
     const profile = styleAt?.(center.x, center.y, center.z);
     if (profile?.bin) profileIds.add(profile.bin);
-    const style = profile?.type ?? "masonry";
+    const grounded = groundTownhouseWall(
+      panel,
+      profile,
+      sampleGround,
+      bounds,
+      batches.foundation,
+    );
+    if (grounded) {
+      panel = grounded.panel;
+      foundations.push(grounded.record);
+    }
+    const style = neighborhoodStyle(panel, profile);
     const wall = profile?.wall ? new THREE.Color(profile.wall) : panel.tint;
+    const frontage =
+      pedestrianGrade(
+        panel,
+        (panel.minU + panel.maxU) / 2,
+        sampleGround,
+        style.rowhouse ? 5 : 3.2,
+      ) !== null;
     stats.surfaces++;
-    cladPanel(batches, panel, wall, style);
-    fitFacade(batches.detail, panel, wall, style, bounds, stats, sampleGround);
+    cladPanel(batches, panel, wall, style.type);
+    const repair =
+      !grounded &&
+      groundMappedWall(
+        panel,
+        wall,
+        style,
+        onSourceFloor,
+        sampleGround,
+        bounds,
+        baseWalls,
+      );
+    if (repair) {
+      sourceBaseRepairs.push({
+        base: repair.base.toArray(),
+        normal: panel.normal.toArray(),
+        width: panel.maxU - panel.minU,
+        drop: repair.drop,
+        sidewalkDistance: repair.distance,
+      });
+      restoredWindows += addLowerWindows(
+        baseWindows,
+        relief,
+        repair,
+        style,
+        wall,
+      );
+    }
+    const detail = neighborhood.forWall(panel, style, wall, frontage);
+    const trim = wall.clone().lerp(new THREE.Color(style.trim), 0.79);
+    const frameWindow = (u, y, w, h, row) => {
+      if ((frontage || repair?.sidewalk) && row < 7)
+        relief.add(panel, style.type, trim, u, y, w, h);
+    };
+    fitFacade(
+      batches.detail,
+      panel,
+      wall,
+      style,
+      bounds,
+      stats,
+      sampleGround,
+      detail,
+      frameWindow,
+    );
   }
-
   addMesh(root, batches.brick, materials.brick, "Running bond brick");
   addMesh(root, batches.stone, materials.stone, "Stone and masonry walls");
   addMesh(
     root,
     batches.detail,
-    materials.detail.clone(),
+    materials.detail,
     "Windows, entries and cornices",
   );
+  addMesh(
+    root,
+    batches.foundation,
+    materials.brick,
+    "Grounded townhouse foundations",
+  );
+  addMesh(
+    root,
+    batches.foundationDetail,
+    materials.detail,
+    "Townhouse foundation openings",
+  );
+  addMesh(
+    root,
+    baseWalls.brick,
+    materials.brick,
+    "Completed brick building bases",
+  );
+  addMesh(
+    root,
+    baseWalls.stone,
+    materials.stone,
+    "Completed stone building bases",
+  );
+  addMesh(root, baseWindows, materials.detail, "Restored ground-story windows");
+  relief.attach(root);
+  stats.windowRelief = relief.count;
+  stats.restoredWindows = restoredWindows;
+  stats.sourceBaseRepairs = sourceBaseRepairs;
+  const modeled = neighborhood.mesh();
+  if (modeled) root.add(modeled);
+  stats.neighborhood = neighborhood.totals;
   root.userData.facades = stats;
   root.userData.facadeProfileIds = [...profileIds].sort();
+  root.userData.frontages = neighborhood.frontages;
+  root.userData.stoopObstacles = neighborhood.obstacles;
+  root.userData.foundations = foundations;
   return root;
 }

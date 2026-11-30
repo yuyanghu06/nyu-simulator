@@ -54,8 +54,8 @@ under the [BSD 2-Clause license](https://github.com/mourner/suncalc/blob/v2.1.4/
 
 ## Loader behavior
 
-The loader applies the existing Bobst transform, normalizes the arch to its
-20.5-meter real-world reference height, extracts detailed buildings before
+The loader applies the existing Bobst transform, constructs the replacement arch at its
+original mapped location using the official NYC Parks artwork dimensions, extracts detailed buildings before
 removing their old tile triangles, and loads the remaining world-space models at
 identity. All source GLBs remain unchanged on disk. Collision uses saved building
 footprints and a spatial grid of loaded ground triangles to determine what is
@@ -113,3 +113,38 @@ OpenStreetMap snapshot. Benches, lamps, bins, railings, racks, tree beds and
 planting are original models at illustrative locations checked against the mapped
 ground. Fountain water was animated inside the existing stone model. The matcha
 carts were moved to pedestrian paving and oriented to face their arrival points.
+
+## Individual surrounding buildings
+
+The townhouse joinery, paneled doors, transoms, stone surrounds, cornices, shallow
+stoops, ironwork, shop awnings and selected apartment fire escapes are original
+procedural models. Glass, curtain and blind variations are generated in code.
+They use the existing mapped wall planes and colors, with original illustrative
+detail choices keyed to the known building profiles. No additional photographs,
+third-party models, textures or private data are imported for this pass. See
+[local verification](context-building-verification.md) for what was checked.
+
+## Washington Square Arch replacement
+
+The original imported arch GLB is retained unchanged for provenance but is no longer loaded. The simulator now constructs original Three.js geometry with a 22.4028 m height, 17.3228 m maximum cornice width and 9.144 m opening. These follow [NYC Parks' artwork inventory](https://nycgovparks.org/parks/washington-square-park/monuments/1657), which differs from the commonly quoted 77 ft height. Depth and sculpture are approximate. The two faces have their respective inscriptions and decorations; 95 modeled coffers decorate the tunnel. No reference photos are shipped as textures. See [model references](arch-reference.md).
+
+## Lawn-edge fences
+
+The fences are original low dark metal wire-grid geometry. Positions come from the boundary edges of the existing mapped paving, checked against the highest visible ground on both sides and restricted to Washington Square Park. This matters because the grass mesh continues underneath some paved paths. The fences are placed just inside visible grass and follow sampled ground height. Thin walking obstacles follow the visible fence bays. Old illustrative rail fragments are superseded; other street furniture is preserved. Fence style and height are approximate, based on the official Conservancy photographs linked in [the reference notes](arch-reference.md).
+
+## Christmas tree
+
+The evergreen, stand, wire strings, warm lights, red/gold ornaments and star are original Three.js geometry. No external model or photograph is bundled. The [Washington Square Association's holiday-tree tradition](https://www.washingtonsquarenyc.org/the-annual-holiday-tree-lighting) informs the 45-foot total height. Crown width and decorations are illustrative; the tree is centered beneath the arch with room to walk on both sides. Ground support and the source map's center sampling hole are documented in the tree verification notes.
+
+The source map has no ground triangle at the exact arch center. A small original stone support beneath the tree stand fills the visible terrain-to-paving gap; its top follows verified adjacent paving at Y 0.725 m and its bottom rests on the scene underlay at Y −0.13 m. This support stays inside the tree obstacle. The source map files are unchanged.
+
+## Sidewalk fixtures and window detail
+
+The curbside lamps, mailboxes, cabinets, notice boards and hydrants are original
+models. Their paper posters, labels and tags are drawn in the browser. Fixture
+locations are illustrative and selected on the actual mapped sidewalks. New
+apartment, tower and campus glazing is generated locally for day and night. The
+wall repair reads the original building floors and mapped paving, leaving the
+imported GLBs intact.
+
+The shared world now also adds a bounded original paving plane beneath the arch, registered as ground before collision sampling. Its top follows the adjacent pavement at approximately Y 0.724 m, so the player does not fall into the source hole or encounter a large exit step. This preserves working routes on both sides of the holiday tree.

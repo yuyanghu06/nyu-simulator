@@ -1,0 +1,10 @@
+# Verified western detail; found missed east terrace
+
+- Local timestamp / acting role / milestone: 2026-11-30T11:17:10.568864-05:00 / tester and evaluator, serialized by orchestrator / individual surrounding buildings
+- Requested scope: independent street appearance, alignment, movement, performance and full CI.
+- Starting repository state: entry/step/boundary corrections and restricted street-facing deep trim implemented.
+- Work performed / changed files: tester walked the north/west fronts and compared matched active public/local views; saved ignored screenshot evidence. Evaluator and orchestrator independently inspected those images. Tester ran final full CI, then continued east/Judson/south appearance checks using built preview4177 to avoid HMR resets.
+- Decisions: retain the clearly improved west/north architecture. Reopen coding for the major east-side townhouse section still missed by frontage classification. Do not accept full coverage from western screenshots alone.
+- Checks and evidence: npm run ci passes formatting,32/32tests and production build (usual large chunk warning). North local and old public matched first-person N views both21fps under simultaneous browser activity, at(19,.02,-71.55)/(19,.02,-71.85),64/58drawcalls. Subsequent west walks46–54fps and east60fps. No measured matched-view regression. Adjacent homes show green/navy paneled doors, varied window heads/proportions/boxes; nearby shops show awnings and fire escapes. At(127.54,.16,2.18)facingN, artifacts/neighborhood-east-frontage-finding.png shows multiple east terrace homes still flat and original walls ending above paving.
+- Resulting state / acceptance: REQUEST CHANGES for missing east terrace detail and visible source-base gaps. Existing CI pass does not establish full visual acceptance.
+- Remaining work and handoff: coder diagnoses and fixes actual east wall/ground relationships without unbounded back-wall detail; repeat affected geometry/CI and browser views, then independent final evaluation.

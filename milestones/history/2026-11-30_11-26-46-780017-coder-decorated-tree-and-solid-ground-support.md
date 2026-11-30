@@ -1,0 +1,10 @@
+# Built the decorated tree and solid ground support
+
+- Local timestamp / acting role / milestone: 2026-11-30T11:26:46.780017-05:00 / coder, serialized by orchestrator / Christmas tree
+- Requested scope: A decorated Christmas tree beneath the arch with clear side passages and pictures for remote review.
+- Starting repository state: Tree geometry implemented, but exact-center ground sampling threw because the source map has a hole beneath the arch.
+- Work performed / changed files: Completed landmarks/christmas-tree.js and narrow world.js integration. Verified neighboring entrance paving at world Y 0.725 m. Tree stands at that height on an original small tapered stone support, extending from the existing visible terrain underlay Y −0.13 m up to the paving. Support base radius is 0.79 m, top radius 0.74 m, entirely inside the tree obstacle. No source ground assets were rewritten.
+- Decisions: The 13.716 m tree height is measured above the paving/support top, excluding the necessary foundation beneath it. The tree has 20 layered evergreen tiers, 400 warm white lights, 84 red/gold ornaments and a gold star. Keep the tree a sibling of the arch, block the center and preserve both side passages.
+- Checks and evidence: Final model has seven meshes and 68,704 triangles. Coder verified actual maximum crown radius 2.3318 m inside the 2.35 m obstacle, star below the stone and side lanes at local X±3.2 m. Null-center fixture now loads and support makes solid contact with terrain/stand. Formatting, production build and seven selected existing checks passed. Independent tree-specific tests/browser review remain pending.
+- Resulting state / acceptance: Implementation and concrete startup/grounding correction complete; independent verification underway. Actual support values supersede the earlier proposed 0.72 m radius recorded during diagnosis.
+- Remaining work and handoff: Verify actual support bounds, all tree geometry clear of stone, both side walks and arrivals; capture day/evening and close support views; get independent evaluator acceptance.

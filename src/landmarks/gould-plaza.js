@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { boxObstacle } from "../prop-obstacle.js";
 
 // Photo-informed permanent plaza layout, not a survey or a 2026 renovation model.
 // Replaces the entire exported Gould GLB. Identity root, Washington Square meters.
@@ -84,9 +85,9 @@ export function createGouldPlaza() {
     leaf: "#68844e",
     leafLight: "#8da36a",
   };
-  const batches = Object.fromEntries(
-    Object.keys(colors).map((key) => [key, []]),
-  );
+  const batches = new Map();
+  const groundMeshes = [];
+  const obstacles = [];
   const elevation = (x) => 2.93 + (x / 60) * (3.752 - 2.89);
   function inside(x, z) {
     let result = false;
@@ -98,7 +99,11 @@ export function createGouldPlaza() {
     }
     return result;
   }
-  function add(geometry, material, relative = true) {
+  function add(
+    geometry,
+    material,
+    { relative = true, walkable = false, obstacle } = {},
+  ) {
     let plain = geometry.index ? geometry.toNonIndexed() : geometry;
     if (plain !== geometry) geometry.dispose();
     plain.deleteAttribute("uv");
@@ -106,22 +111,32 @@ export function createGouldPlaza() {
     if (relative)
       for (let i = 0; i < positions.count; i++)
         positions.setY(i, positions.getY(i) + elevation(positions.getX(i)));
+    if (obstacle) {
+      plain.computeBoundingBox();
+      obstacles.push(
+        boxObstacle(plain.boundingBox, frame, {
+          source: `Gould Plaza: ${obstacle}`,
+        }),
+      );
+    }
     plain.computeVertexNormals();
     plain.applyMatrix4(frame);
-    batches[material].push(plain);
+    const key = `${material}:${walkable}`;
+    if (!batches.has(key)) batches.set(key, { material, walkable, meshes: [] });
+    batches.get(key).meshes.push(plain);
   }
-  function box(x, z, w, d, bottom, top, material) {
+  function box(x, z, w, d, bottom, top, material, options) {
     const geometry = new THREE.BoxGeometry(w, top - bottom, d);
     geometry.translate(x + w / 2, (bottom + top) / 2, z + d / 2);
-    add(geometry, material);
+    add(geometry, material, options);
   }
   function surface(x, z, w, d, height, material) {
     const geometry = new THREE.PlaneGeometry(w, d);
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(x + w / 2, height, z + d / 2);
-    add(geometry, material);
+    add(geometry, material, { walkable: true });
   }
-  function groundedBox(x, z, w, d, top, material) {
+  function groundedBox(x, z, w, d, top, material, obstacle) {
     const geometry = new THREE.BoxGeometry(w, 1, d);
     geometry.translate(x + w / 2, 0, z + d / 2);
     const positions = geometry.attributes.position;
@@ -130,7 +145,7 @@ export function createGouldPlaza() {
         i,
         positions.getY(i) < 0 ? -0.12 : elevation(positions.getX(i)) + top,
       );
-    add(geometry, material, false);
+    add(geometry, material, { relative: false, walkable: !obstacle, obstacle });
   }
   function rod(a, b, radius, material = "metal") {
     const from = new THREE.Vector3(a[0], a[1], a[2]);
@@ -149,8 +164,44 @@ export function createGouldPlaza() {
       ),
     );
     geometry.translate(...from.add(to).multiplyScalar(0.5).toArray());
-    add(geometry, material);
+    add(geometry, material, { obstacle: "railings" });
   }
+
+  function slabEdge([ax, az], [bx, bz]) {
+    const span = Math.hypot(bx - ax, bz - az);
+    const sections = Math.ceil(span / 3);
+    for (let i = 0; i < sections; i++) {
+      const middle = (i + 0.5) / sections;
+      const x = THREE.MathUtils.lerp(ax, bx, middle);
+      const z = THREE.MathUtils.lerp(az, bz, middle);
+      const edgeFrame = new THREE.Matrix4()
+        .makeRotationY(-Math.atan2(bz - az, bx - ax))
+        .setPosition(x, 0, z);
+      const length = span / sections;
+      const lowX = THREE.MathUtils.lerp(
+        ax,
+        bx,
+        (i + Number(bx < ax)) / sections,
+      );
+      const bounds = new THREE.Box3(
+        new THREE.Vector3(-length / 2, -0.12, -0.035),
+        new THREE.Vector3(length / 2, elevation(lowX) - 0.02, 0.035),
+      );
+      obstacles.push(
+        boxObstacle(bounds, frame.clone().multiply(edgeFrame), {
+          source: "Gould Plaza: slab edges",
+        }),
+      );
+    }
+  }
+
+  // Leave the central stepped entrance open. The other slab faces are solid
+  // walls below the walking surface and don't extend into the upper court.
+  slabEdge(outline[0], [6, 0]);
+  slabEdge([53, 0], outline[1]);
+  for (let i = 1; i < outline.length; i++)
+    slabEdge(outline[i], outline[(i + 1) % outline.length]);
+
   const shape = new THREE.Shape(
     outline.map(([x, z]) => new THREE.Vector2(x, -z)),
   );
@@ -164,7 +215,7 @@ export function createGouldPlaza() {
   const pos = slab.attributes.position;
   for (let i = 0; i < pos.count; i++)
     pos.setY(i, pos.getY(i) < 0.5 ? -0.12 : elevation(pos.getX(i)));
-  add(slab, "base", false);
+  add(slab, "base", { relative: false, walkable: true });
 
   const skylights = [
     { x: 29, z: 9, w: 10.6, d: 8.4 },
@@ -214,7 +265,9 @@ export function createGouldPlaza() {
       pavers++;
     }
   for (const s of skylights) {
-    box(s.x - 0.09, s.z - 0.09, s.w + 0.18, s.d + 0.18, 0.012, 0.045, "frame");
+    box(s.x - 0.09, s.z - 0.09, s.w + 0.18, s.d + 0.18, 0.012, 0.045, "frame", {
+      walkable: true,
+    });
     const columns = 8,
       rows = 7;
     for (let i = 0; i < columns; i++)
@@ -251,14 +304,16 @@ export function createGouldPlaza() {
         -0.12 + ((elevation(positions.getX(i)) - 0.9 + 0.12) * (step + 1)) / 15;
       positions.setY(i, positions.getY(i) < 0 ? -0.12 : top);
     }
-    add(geometry, "light", false);
+    add(geometry, "light", { relative: false, walkable: true });
   }
   for (const [x, w] of [
     [0.4, 5.3],
     [53.35, 5.05],
   ]) {
-    groundedBox(x, -2.7, w, 2.8, 0.75, "red");
-    box(x - 0.03, -2.73, w + 0.06, 2.86, 0.75, 0.83, "red");
+    groundedBox(x, -2.7, w, 2.8, 0.75, "red", "cheek walls");
+    box(x - 0.03, -2.73, w + 0.06, 2.86, 0.75, 0.83, "red", {
+      obstacle: "cheek walls",
+    });
   }
   for (const x of [6.2, 29.5, 52.8]) {
     for (const z of [-2.5, -1.3, -0.1]) {
@@ -279,20 +334,30 @@ export function createGouldPlaza() {
     [33, 33],
     [38, 33],
   ];
+  const benchObstacle = { obstacle: "benches" };
   for (const [x, z] of benches) {
     for (const legX of [x + 0.25, x + 2.05]) {
-      box(legX, z + 0.06, 0.1, 0.48, 0, 0.47, "metal");
-      box(legX, z + 0.5, 0.1, 0.08, 0.38, 0.98, "metal");
+      box(legX, z + 0.06, 0.1, 0.48, 0, 0.47, "metal", benchObstacle);
+      box(legX, z + 0.5, 0.1, 0.08, 0.38, 0.98, "metal", benchObstacle);
     }
     for (let i = 0; i < 5; i++)
-      box(x, z + i * 0.1, 2.4, 0.08, 0.45, 0.52, "wood");
+      box(x, z + i * 0.1, 2.4, 0.08, 0.45, 0.52, "wood", benchObstacle);
     for (let i = 0; i < 4; i++)
-      box(x, z + 0.53, 2.4, 0.07, 0.61 + i * 0.105, 0.685 + i * 0.105, "wood");
+      box(
+        x,
+        z + 0.53,
+        2.4,
+        0.07,
+        0.61 + i * 0.105,
+        0.685 + i * 0.105,
+        "wood",
+        benchObstacle,
+      );
   }
   // Memorial roundel in the paving, represented without invented inscription.
   const medallion = new THREE.CylinderGeometry(1.25, 1.25, 0.025, 48);
   medallion.translate(19, 0.03, 21);
-  add(medallion, "red");
+  add(medallion, "red", { walkable: true });
   for (const [x, z] of [
     [13, 13],
     [17, 29],
@@ -301,7 +366,7 @@ export function createGouldPlaza() {
   ]) {
     const bin = new THREE.CylinderGeometry(0.22, 0.22, 0.82, 12);
     bin.translate(x, 0.41, z);
-    add(bin, "metal");
+    add(bin, "metal", { obstacle: "bins" });
   }
   // User-requested planting proposal. Edge planters leave the skylights,
   // rotunda, central court and both building approaches clear.
@@ -312,11 +377,15 @@ export function createGouldPlaza() {
     [54.5, 30],
   ];
   for (const [x, z] of trees) {
-    box(x - 1.05, z - 1.05, 2.1, 2.1, 0.025, 0.58, "base");
-    box(x - 0.9, z - 0.9, 1.8, 1.8, 0.58, 0.61, "soil");
+    box(x - 1.05, z - 1.05, 2.1, 2.1, 0.025, 0.58, "base", {
+      obstacle: "tree planters",
+    });
+    box(x - 0.9, z - 0.9, 1.8, 1.8, 0.58, 0.61, "soil", {
+      obstacle: "tree planters",
+    });
     const trunk = new THREE.CylinderGeometry(0.11, 0.18, 3.9, 7);
     trunk.translate(x, 2.55, z);
-    add(trunk, "wood");
+    add(trunk, "wood", { obstacle: "tree trunks" });
     // Leafy crowns are built separately from these exact world-space tree
     // locations. Keep trunks and planters in the merged plaza geometry.
   }
@@ -326,8 +395,10 @@ export function createGouldPlaza() {
     [54, 19, 1, 4],
   ];
   for (const [x, z, w, d] of planters) {
-    box(x, z, w, d, 0.025, 0.48, "base");
-    box(x + 0.12, z + 0.12, w - 0.24, d - 0.24, 0.48, 0.5, "soil");
+    box(x, z, w, d, 0.025, 0.48, "base", { obstacle: "shrub planters" });
+    box(x + 0.12, z + 0.12, w - 0.24, d - 0.24, 0.48, 0.5, "soil", {
+      obstacle: "shrub planters",
+    });
     for (let i = 0; i < 5; i++) {
       const shrub = new THREE.IcosahedronGeometry(0.46, 1);
       shrub.scale(1, 0.85, 1);
@@ -336,13 +407,18 @@ export function createGouldPlaza() {
         0.85,
         z + (d > w ? (d * (i + 0.5)) / 5 : d / 2),
       );
-      add(shrub, i % 2 ? "leaf" : "leafLight");
+      add(shrub, i % 2 ? "leaf" : "leafLight", {
+        obstacle: "shrub planters",
+      });
     }
   }
   const group = new THREE.Group();
   group.name = "Gould Plaza";
-  for (const [key, geometries] of Object.entries(batches)) {
-    if (!geometries.length) continue;
+  for (const {
+    material: key,
+    walkable,
+    meshes: geometries,
+  } of batches.values()) {
     const merged = mergeGeometries(geometries, false);
     geometries.forEach((g) => g.dispose());
     const material = new THREE.MeshStandardMaterial({
@@ -353,9 +429,12 @@ export function createGouldPlaza() {
     });
     const mesh = new THREE.Mesh(merged, material);
     mesh.name = `Gould Plaza ${key}`;
+    if (walkable) groundMeshes.push(mesh);
     group.add(mesh);
   }
   group.userData = {
+    groundMeshes,
+    obstacles,
     coordinateSpace: "Washington Square map meters; identity transform",
     modelFidelity:
       "Photo-informed pre-renovation permanent plaza layout; not a survey of current access or 2026 works.",

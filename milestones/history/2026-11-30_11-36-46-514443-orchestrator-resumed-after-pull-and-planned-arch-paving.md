@@ -1,0 +1,10 @@
+# Resumed tree verification after the shared pull
+
+- Local timestamp / acting role / milestone: 2026-11-30T11:36:46.514443-05:00 / orchestrator, tester and evaluator / Christmas tree
+- Requested scope: Finish the tree beneath the arch, keep both side passages usable and provide pictures directly in chat.
+- Starting repository state: Tree geometry/support implemented and independently measured; another authorized project chat requested pausing the shared checkout for a pull.
+- Work performed / changed files: Paused all team writes/tests/browser work. The integration chat fast-forwarded main to 105e477 and preserved local models, fences, player and collision work. Resumed only after its explicit ready message. Preserved its tree-ground test adaptation to the new atmosphere implementation.
+- Decisions: Use current files on disk, including the single walking camera and New York lighting. Keep the four preexisting collision/test failures separate from tree regressions. Do not silently skip unrelated arrival findings.
+- Checks and evidence: Integration reported formatting/build and Chrome smoke PASS, with 34/38 tests and the same four failures reproduced before pulling. Independent tree geometry passes at 205,824 above-paving vertices, 13.716 m height, support from −0.13 to 0.725 m and no stone intersection. Actual side walks stop at the north exit: the source paving hole drops the player to Y 0.16, followed by paving at 0.725 m, above the new step limit. Removing the tree produces identical failures on both sides (artifacts/arch/tree-walk-baseline.txt).
+- Resulting state / acceptance: The tree does not cause the step failure, but preserving working side passages requires a bounded missing-floor repair. Evaluator accepts that plan. A daylight tree image has already been posted in chat; evening/final checks remain pending.
+- Remaining work and handoff: Coder adds only the missing under-arch paving between the piers, at verified adjoining height and registered before ground indexing. No general step-rule change. Retest full side walks, tree/fence camera behavior and final day/evening appearance, then obtain evaluator acceptance.
