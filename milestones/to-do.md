@@ -303,3 +303,10 @@
 - [x] Add three bike docks, a way to borrow, E to dismount, and pedestrians.
 - [x] Verify the stations and desktop and touch controls in Chrome.
 - [x] Review the result, run project checks, and capture the in-game pictures.
+
+## Bottom-left toolbar removal
+
+- [x] Identify the toolbar in the screenshot and its separate controls.
+- [x] Remove the fixed toolbar and its button code.
+- [x] Verify desktop and phone controls and review the change.
+- [ ] Push the combined update and verify the public game.

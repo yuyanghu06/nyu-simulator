@@ -98,3 +98,6 @@
 
 - November 30, 2026. While the player is riding, add pedestrians who appear at
   random up ahead. Add Citi Bike stations and use E to get off a bike.
+
+- November 30, 2026. Remove the fixed bottom-left toolbar shown in the screenshot
+  and push the update.

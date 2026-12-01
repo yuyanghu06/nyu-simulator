@@ -43,7 +43,6 @@
   border: 1px solid #fff6;
   backdrop-filter: blur(8px);
 }
-.game-tools,
 .activity-hud {
   position: absolute;
   display: flex;
@@ -57,11 +56,6 @@
   color: #fff6ee;
   backdrop-filter: blur(12px);
 }
-.game-tools {
-  left: 20px;
-  bottom: 31px;
-}
-.game-tools button,
 .activity-hud button {
   padding: 8px 11px;
   min-height: 34px;
@@ -70,7 +64,6 @@
   border-radius: 8px;
   font-size: 12px;
 }
-.game-tools button:hover,
 .activity-hud button:hover {
   background: #f4deff28;
 }
@@ -304,16 +297,6 @@
   }
   .minimap-button {
     bottom: 145px;
-  }
-  .game-tools {
-    left: 12px;
-    bottom: 146px;
-    gap: 1px;
-    flex-wrap: wrap;
-    max-width: min(165px, 47vw);
-  }
-  .game-tools button {
-    padding: 5px 8px;
   }
   .activity-hud {
     bottom: 224px;

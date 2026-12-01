@@ -20,8 +20,9 @@
   travel. player-water.js allows crossing the fountain rim.
 - game-settings.js stores controls and appearance, including the selected
   avatar and clothing colors. settings-ui.js draws the settings and character
-  preview. character-appearance.js reads the same choices for online players. play-hud.js updates the compact controls,
-  route and tag readouts, and handles the phone movement stick.
+  preview. character-appearance.js reads the same choices for online players.
+  play-hud.js updates the phone buttons and active route and tag readouts.
+  It also handles the phone movement stick.
 - campus-run.js guides a timed route through five existing NYU landmarks.
   campus-tag.js runs invites and two-player rounds over the guest connection.
 - world.js loads the campus and the distant Fifth Avenue scenery. campus-extent.js

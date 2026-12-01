@@ -1,7 +1,4 @@
-import { keyLabel } from "./game-settings.js";
-
 const $ = (id) => document.getElementById(id);
-const touchControls = matchMedia("(pointer: coarse)");
 const nyuClock = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
   hour: "numeric",
@@ -47,17 +44,6 @@ export function createPlayHUD({ player, settings, map, route, encounter }) {
     $("route-hud").hidden = route.state === "idle";
     const ride = player.mode === "bike";
     const bikeParked = player.bikeNearby;
-    const interactionKey = touchControls.matches
-      ? ""
-      : ` (${keyLabel(settings.bindings.KeyE)})`;
-    const bikeLabel = ride
-      ? `Dismount${interactionKey}`
-      : bikeStation
-        ? `Borrow bike${interactionKey}`
-        : bikeParked
-          ? "Ride bike"
-          : "Bike";
-    text("bike-tool", bikeLabel);
     $("touch-interact").hidden = ride;
     text("touch-interact", bikeStation ? "Borrow bike" : "Talk");
     $("touch-ride").hidden = !ride && (bikeStation || !bikeParked);

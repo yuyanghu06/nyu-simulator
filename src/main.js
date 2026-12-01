@@ -186,7 +186,6 @@ function startMultiplayer() {
     onPose: remotePlayers.receivePose,
     onLeave: remotePlayers.remove,
     onStatus({ state, peers }) {
-      $("tag-tool").hidden = state !== "online" || !peers;
       multiplayerStatus.hidden = state === "disabled";
       multiplayerStatus.dataset.state = state;
       multiplayerStatus.dataset.peers = String(peers);
@@ -205,7 +204,6 @@ function stopMultiplayer() {
   multiplayer?.close();
   remotePlayers?.dispose();
   multiplayer = remotePlayers = undefined;
-  $("tag-tool").hidden = true;
   updateTagHUD({ phase: "idle" });
 }
 window.addEventListener("pagehide", stopMultiplayer);
@@ -250,7 +248,6 @@ function showSettings(panel) {
   openDialog("settings-dialog");
 }
 $("customize").addEventListener("click", () => showSettings("appearance"));
-$("settings-tool").addEventListener("click", () => showSettings("controls"));
 function act(name, down) {
   player?.action?.(name, down);
   if (player?.view !== undefined && settings.view !== player.view) {
@@ -264,23 +261,15 @@ bindTouch({
   action: act,
 });
 $("touch-interact").addEventListener("click", () => encounter?.interact());
-$("bike-tool").addEventListener("click", () => {
-  if (player.mode === "bike" || encounter.nearbyBikeStation())
-    encounter.interact();
-  else act(player.bikeNearby ? "ride" : "bike");
-});
-$("view-tool").addEventListener("click", () => act("view"));
 function startRoute() {
   if (!route || route.target) return;
   route.start(Object.values(settings.abilities).some(Boolean));
 }
-$("route-tool").addEventListener("click", startRoute);
 $("route-cancel").addEventListener("click", () => route.cancel());
 function inviteTag() {
   if (!multiplayer?.inviteTag?.())
     toast("Come closer to another player to invite them.");
 }
-$("tag-tool").addEventListener("click", inviteTag);
 $("tag-accept").addEventListener("click", () => multiplayer?.acceptTag?.());
 $("tag-dismiss").addEventListener("click", () => {
   if (!multiplayer?.declineTag?.()) multiplayer?.leaveTag?.();

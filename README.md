@@ -81,7 +81,7 @@ browser build. Keep `SUPABASE_SECRET_KEY` server-side.
 The dev server uses a separate room from built copies. Open two dev sessions
 or two built sessions with the same Supabase project to meet in the game.
 Realtime carries temporary session membership, movement, guest names and
-wardrobes. Press **T** or select **Tag** to invite a nearby guest to a round.
+wardrobes. Press **T** to invite a nearby guest to a round.
 The inviting player's game judges contact for that round.
 
 ## Checks and records

@@ -1,3 +1,21 @@
+# Bottom-left toolbar removal
+
+The fixed toolbar is removed. Existing keyboard shortcuts and separate phone
+controls for movement and bike pickup and dismount are available. All 73 tests
+and the build passed. Desktop and phone Chrome confirmed the toolbar is gone
+and bike controls work. The Citi Bike update and toolbar removal are ready for
+the GitHub push after independent review accepted the result.
+
+[Scope](toolbar-removal/info.md) · [Plan](history/2026-11-30_19-45-12-782848-planner-scoped-toolbar-removal.md)
+
+[Implementation](history/2026-11-30_19-45-49-694726-coder-removed-the-fixed-toolbar.md)
+
+[Desktop and phone checks](history/2026-11-30_19-46-32-668159-tester-checked-desktop-and-phone-without-toolbar.md)
+
+[Independent review](history/2026-11-30_19-46-57-721331-evaluator-accepted-the-clean-hud.md)
+
+---
+
 # Citi Bike stations and pedestrians
 
 Citi Bike docks stand near Washington Square Arch, Washington Square South and
