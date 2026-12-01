@@ -13,13 +13,14 @@ revised model uses a side part, longer layers, a gold hair clip and stud,
 and a softer face. Desktop and 390 px touch Chrome verified all-angle hair
 color, saved appearance and movement. The regression failed on the old cut
 and passed on the new one. All 74 tests, formatting and the build passed.
-Independent review accepted the change. Complete in the local avatar worktree.
+Independent review accepted the change. Published in `90357d6`. Independent
+Chrome checks on the public simulator passed for desktop and 390 px touch.
 
 [Local delivery](history/2026-11-30_19-44-20-785052-orchestrator-delivered-the-female-avatar-hair-fix.md) · [Independent review](history/2026-11-30_19-44-20-784807-evaluator-accepted-female-avatar-styling.md)
 
 [Browser verification](history/2026-11-30_19-43-22-555573-tester-verified-full-length-hair-in-chrome.md) · [Implementation](history/2026-11-30_19-41-56-356643-coder-shaped-the-long-female-avatar-hair.md) · [Color bug reproduction](history/2026-11-30_19-41-43-745069-tester-reproduced-the-uncolored-side-locks.md) · [Scope](female-avatar/info.md) · [Plan](history/2026-11-30_19-38-36-567534-planner-scoped-full-length-avatar-hair.md)
 
-[Release integration](history/2026-11-30_20-34-04-392845-orchestrator-integrated-avatar-hair-for-release.md)
+[Public release](history/2026-11-30_20-35-42-038335-orchestrator-verified-the-public-avatar-hair-release.md) · [Release integration](history/2026-11-30_20-34-04-392845-orchestrator-integrated-avatar-hair-for-release.md)
 
 ---
 

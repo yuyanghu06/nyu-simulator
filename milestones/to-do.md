@@ -317,4 +317,4 @@
 - [x] Build and style the longer hair around the shoulders and upper back.
 - [x] Check rotation, full-length recoloring, reload, desktop and phone play.
 - [x] Review the model and test evidence, run project checks, and share screenshots.
-- [ ] Push the avatar styling to GitHub main and verify the public simulator.
+- [x] Push the avatar styling to GitHub main and verify the public simulator.
