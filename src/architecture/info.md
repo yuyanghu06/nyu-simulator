@@ -2,7 +2,10 @@
 
 - `building-art.js` gives the mapped and modeled buildings lighter upper
   walls, cooler shaded bases, subtle painted color and banded reflections in
-  glass. It works with the original wall colors, window maps and night lights.
+  glass. Dedicated and mapped NYU windows turn on at sunset and off at 10 p.m.
+  New York time. Bobst keeps its light until sunrise.
+  The source window colors mark glass in models that combine panes and walls
+  in one mesh.
 - `wall-panels.js` finds the faces of the mapped buildings and measures their edges.
 - `context-facades.js` fits masonry and openings onto those walls. It uses the nearby
   sidewalk’s height to place entrances and storefronts.

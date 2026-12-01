@@ -38,3 +38,30 @@ test("an open scene can go from daytime to night and back", () => {
   assert.equal(atmosphere.update(noon).lightsOn, false);
   assert.ok(scene.fog.color.equals(daylightFog));
 });
+
+test("NYU buildings turn off at 10 p.m. New York time in winter and summer", () => {
+  for (const [cutoff, midnight] of [
+    ["2026-12-01T03:00:00Z", "2026-12-01T05:00:00Z"],
+    ["2026-06-22T02:00:00Z", "2026-06-22T04:00:00Z"],
+  ]) {
+    const before = campusSun(new Date(Date.parse(cutoff) - 1));
+    assert.equal(before.lightsOn, true);
+    assert.equal(before.buildingLightsOn, true);
+    for (const time of [cutoff, midnight]) {
+      const after = campusSun(new Date(time));
+      assert.equal(after.lightsOn, true);
+      assert.equal(after.buildingLightsOn, false);
+    }
+    const { sunrise, sunset } = campusSun(new Date(midnight));
+    assert.equal(
+      campusSun(new Date(sunrise.getTime() - 1)).buildingLightsOn,
+      false,
+    );
+    assert.equal(campusSun(sunrise).lightsOn, false);
+    assert.equal(
+      campusSun(new Date(sunset.getTime() - 1)).buildingLightsOn,
+      false,
+    );
+    assert.equal(campusSun(sunset).buildingLightsOn, true);
+  }
+});

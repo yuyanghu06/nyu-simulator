@@ -16,8 +16,9 @@
 - campus-bike.js draws and moves the bicycle. campus-abilities.js handles the
   six optional ways to travel. player-water.js allows crossing the fountain
   rim and provides the swim surface.
-- game-settings.js stores controls and appearance. settings-ui.js draws the
-  settings and character preview. play-hud.js updates the compact controls,
+- game-settings.js stores controls and appearance, including the selected
+  avatar and clothing colors. settings-ui.js draws the settings and character
+  preview. character-appearance.js reads the same choices for online players. play-hud.js updates the compact controls,
   route and tag readouts, and handles the phone movement stick.
 - campus-run.js guides a timed route through five existing NYU landmarks.
   campus-tag.js runs invites and two-player rounds over the guest connection.
@@ -34,7 +35,9 @@
 - architecture/ fits façades and entrances to the CityGML walls and named landmark models.
 - foliage.js keeps each mapped tree location and trunk, with three layered,
   block-shaped crowns and a palette that lightens toward the tips.
-- characters.js defines campus outfits and how their parts move.
+- characters.js defines campus outfits and how their parts move. The two
+  player avatars share their outfit and moving joints. character-face.js
+  builds both hairstyles as well as the faces of park visitors.
   character-shapes.js makes the faceted pieces and supplies the shared shapes
   for the park crowd. street-scenes.js places the fictional
   encounters, supplies their labels and dialogue, and identifies the closest

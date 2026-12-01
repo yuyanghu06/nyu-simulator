@@ -5,20 +5,34 @@ export const campusAppearancePalettes = Object.freeze({
   pants: Object.freeze(["#283347", "#46546f", "#56545f", "#665949", "#363b33"]),
 });
 
-export const defaultCampusAppearance = Object.freeze(
-  Object.fromEntries(
-    Object.entries(campusAppearancePalettes).map(([key, colors]) => [
-      key,
-      colors[0],
-    ]),
-  ),
-);
+export const campusAvatarOptions = [
+  ["male", "Male"],
+  ["female", "Female"],
+];
+
+const palettes = Object.entries(campusAppearancePalettes);
+export const defaultCampusAppearance = Object.freeze({
+  ...Object.fromEntries(palettes.map(([key, colors]) => [key, colors[0]])),
+  avatar: campusAvatarOptions[0][0],
+});
+const appearanceFields = Object.keys(defaultCampusAppearance);
 
 export function readCampusAppearance(value) {
-  return Object.fromEntries(
-    Object.entries(campusAppearancePalettes).map(([key, colors]) => [
-      key,
-      colors.includes(value?.[key]) ? value[key] : defaultCampusAppearance[key],
-    ]),
-  );
+  return {
+    ...Object.fromEntries(
+      palettes.map(([key, colors]) => [
+        key,
+        colors.includes(value?.[key])
+          ? value[key]
+          : defaultCampusAppearance[key],
+      ]),
+    ),
+    avatar: campusAvatarOptions.some(([avatar]) => avatar === value?.avatar)
+      ? value.avatar
+      : defaultCampusAppearance.avatar,
+  };
+}
+
+export function campusAppearanceChanged(appearance, previous) {
+  return appearanceFields.some((key) => appearance[key] !== previous[key]);
 }

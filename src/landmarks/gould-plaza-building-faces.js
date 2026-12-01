@@ -11,13 +11,14 @@ export function dressCourantTower({ box, face }) {
   const stoneShade = "#736456";
   const metal = "#353638";
   const glass = ["#455866", "#617482", "#3c4e5c", "#6b7677", "#4a5860"];
-  function panel(a, b, low, high, depth, color) {
+  function panel(a, b, low, high, depth, color, surface) {
     face(
       [wall(a) + depth, low, a],
       [wall(a) + depth, high, a],
       [wall(b) + depth, high, b],
       [wall(b) + depth, low, b],
       color,
+      surface,
     );
   }
 
@@ -45,8 +46,16 @@ export function dressCourantTower({ box, face }) {
         const left = a + column * w + 0.023;
         const right = left + w - 0.046;
         const tone = (bay + column * 2 + Math.floor(row / 2)) % glass.length;
-        panel(left, right, low, lintel, -0.402, glass[tone]);
-        panel(left, right, lintel + 0.04, low + 3.23, -0.411, glass[2]);
+        panel(left, right, low, lintel, -0.402, glass[tone], "glass");
+        panel(
+          left,
+          right,
+          lintel + 0.04,
+          low + 3.23,
+          -0.411,
+          glass[2],
+          "glass",
+        );
       }
     }
 
@@ -62,18 +71,19 @@ export function dressCourantTower({ box, face }) {
       const [zb, db] = trimPath[i];
       const xa = wall(za) + da;
       const xb = wall(zb) + db;
-      function tier(low, high, color) {
+      function tier(low, high, color, surface) {
         face(
           [xa, low, za],
           [xa, high, za],
           [xb, high, zb],
           [xb, low, zb],
           color,
+          surface,
         );
       }
       tier(46.32, 47.11, stoneShade);
       tier(47.11, 47.24, stoneLight);
-      tier(47.24, 50.55, glass[(bay + i) % glass.length]);
+      tier(47.24, 50.55, glass[(bay + i) % glass.length], "glass");
       tier(50.55, 51.16, stoneLight);
       face(
         [xa, 46.32, za],
@@ -107,8 +117,28 @@ export function dressKaufmanRotunda({ face, box }, curve, front) {
   const glazing = ["#668291", "#748d99", "#768c94", "#597788", "#879ca1"];
   const first = curve[0][1];
   const last = curve.at(-1)[1];
+  // The rotunda's lower ring of windows sits between the entrance soffit
+  // and the existing slanted upper glazing.
+  for (let i = 0; i < 18; i++) {
+    const a = 14.35 + i * 0.917;
+    const b = a + 0.87;
+    const pane = curve.filter(([, z]) => z > a && z < b);
+    const sequence = [[front(a), a], ...pane, [front(b), b]];
+    for (let j = 1; j < sequence.length; j++) {
+      const [xa, za] = sequence[j - 1];
+      const [xb, zb] = sequence[j];
+      face(
+        [xa + 0.022, 9.34, za],
+        [xa + 0.022, 11.41, za],
+        [xb + 0.022, 11.41, zb],
+        [xb + 0.022, 9.34, zb],
+        i % 4 === 0 ? "#657676" : "#465655",
+        "glass",
+      );
+    }
+  }
   const faceX = (x, y) => x + Math.max(0.095, 0.73 - (y - 12.35) * 0.093);
-  function band(path, low, high, offset, color) {
+  function band(path, low, high, offset, color, surface) {
     for (let i = 1; i < path.length; i++) {
       const [xa, a] = path[i - 1];
       const [xb, b] = path[i];
@@ -118,6 +148,7 @@ export function dressKaufmanRotunda({ face, box }, curve, front) {
         [faceX(xb, high) + offset, high, b],
         [faceX(xb, low) + offset, low, b],
         color,
+        surface,
       );
     }
   }
@@ -136,8 +167,8 @@ export function dressKaufmanRotunda({ face, box }, curve, front) {
       ...curve.filter(([, z]) => a < z && z < b),
       [front(b), b],
     ];
-    band(path, 12.55, 15.42, 0.012, glazing[(i + 2) % glazing.length]);
-    band(path, 15.49, 18.65, 0.012, glazing[i % glazing.length]);
+    band(path, 12.55, 15.42, 0.012, glazing[(i + 2) % glazing.length], "glass");
+    band(path, 15.49, 18.65, 0.012, glazing[i % glazing.length], "glass");
     const topX = faceX(front(b), 20.98);
     box(topX, 21.01, b, 0.23, 1.72, 0.08, bevel);
   }

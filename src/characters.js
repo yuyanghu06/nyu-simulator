@@ -108,6 +108,7 @@ export function createCharacter({
   backpack = false,
   glasses = false,
   crowd = false,
+  avatar,
 } = {}) {
   const root = new THREE.Group();
   const add = (parent, shape, dimensions, position, color) =>
@@ -129,19 +130,18 @@ export function createCharacter({
     [0, 1.444, -0.001],
     skin,
   );
-  const { face, lips, skinParts, hairParts, hairLight } = buildCharacterFace(
-    add,
-    root,
-    {
-      skin,
-      hair,
-      hairStyle,
-      hat,
-      trim,
-      crowd,
-      glasses,
-    },
-  );
+  const faceOptions = { skin, hair, hairStyle, hat, trim, crowd, glasses };
+  const standardFace = buildCharacterFace(add, root, faceOptions);
+  const faces = [standardFace];
+  if (avatar) {
+    const femaleFace = buildCharacterFace(add, root, {
+      ...faceOptions,
+      hairStyle: "shoulder",
+    });
+    femaleFace.face.visible = avatar === "female";
+    standardFace.face.visible = !femaleFace.face.visible;
+    faces.push(femaleFace);
+  }
   const shirtParts = [torso, left.sleeve, right.sleeve];
   const trimParts = suit ? [] : [left.cuff, right.cuff];
   const seamParts = [];
@@ -261,20 +261,18 @@ export function createCharacter({
     leftArm: left.joint,
     rightArm: right.joint,
     torso,
-    face,
+    face: standardFace.face,
+    faces,
     shirt,
     shirtParts,
     trimParts,
     seamParts,
-    appearance: { shirt, skin, hair, pants },
-    skinParts: [...skinParts, neck, left.hand, right.hand],
-    hairParts,
-    hairLight,
+    appearance: { shirt, skin, hair, pants, avatar },
+    skinParts: [neck, left.hand, right.hand],
     pantsParts: [waist, leftLeg.children[0], rightLeg.children[0]],
     shoeUppers: suit
       ? []
       : [leftLeg.children[1].children[0], rightLeg.children[1].children[0]],
-    lips,
   };
   return root;
 }
@@ -301,18 +299,25 @@ export function setCharacterShirt(character, color) {
 
 export function setCharacterAppearance(character, value) {
   const appearance = readCampusAppearance(value);
-  const { shirt, skin, hair, pants } = appearance;
-  const { skinParts, hairParts, hairLight, pantsParts, shoeUppers, lips } =
-    character.userData;
+  const { shirt, skin, hair, pants, avatar } = appearance;
+  const { faces, skinParts, pantsParts, shoeUppers } = character.userData;
   setCharacterShirt(character, shirt);
   for (const part of skinParts) part.material = characterMaterial(skin);
-  for (const part of hairParts) part.material = characterMaterial(hair);
-  for (const part of hairLight)
-    part.material = characterMaterial(tinted(hair, "#b99671", 0.15));
+  const hairHighlight = characterMaterial(tinted(hair, "#b99671", 0.15));
+  const lipsMaterial = characterMaterial(tinted(skin, "#884b4a", 0.43));
+  for (const head of faces) {
+    for (const part of head.skinParts) part.material = characterMaterial(skin);
+    for (const part of head.hairParts) part.material = characterMaterial(hair);
+    for (const part of head.hairLight) part.material = hairHighlight;
+    head.lips.material = lipsMaterial;
+  }
+  if (faces.length === 2) {
+    faces[0].face.visible = avatar === "male";
+    faces[1].face.visible = avatar === "female";
+  }
   for (const part of pantsParts) part.material = characterMaterial(pants);
   for (const part of shoeUppers)
     part.material = characterMaterial(tinted(pants, "#34556b", 0.46));
-  lips.material = characterMaterial(tinted(skin, "#884b4a", 0.43));
   character.userData.appearance = appearance;
 }
 

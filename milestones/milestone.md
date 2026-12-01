@@ -1,3 +1,31 @@
+# Female avatar and NYU building lights
+
+Customize offers Male and Female. The female avatar has shoulder-length hair
+and shares the color choices and movement controls. The browser saves the
+choice, and the game shares it with online players. Desktop and 390 px Chrome
+verified selection, reload and gameplay. A local renderer test verified that
+another player's avatar can update while they stand still.
+
+The eight detailed models and all 35 NYU map profiles have lit windows. The
+building lights turn on at sunset and off at 10 p.m. New York time. Bobst Library
+stays lit until sunrise. Kimmel and Global's building accents and the Tisch
+Hall lobby follow the cutoff. Street, park and outdoor plaza lights use the
+existing night schedule. The Stern and Courant foundation masonry stays dark.
+
+Chrome captured the same building views immediately before and at 10 p.m.
+All 73 tests and the production build passed. Independent review accepted both
+features for the GitHub release.
+
+[Avatar scope](female-avatar/info.md) · [Avatar plan](history/2026-11-30_19-15-16-002888-planner-scoped-the-avatar-choice.md)
+
+[Avatar implementation](history/2026-11-30_19-17-21-253929-coder-added-the-avatar-choice.md) · [Lighting scope](nyu-building-lights/info.md) · [Lighting audit](history/2026-11-30_19-17-21-253929-planner-counted-nyu-night-lights.md)
+
+[Checked avatar selection in Chrome](history/2026-11-30_19-23-47-831794-tester-checked-avatar-selection.md) · [Found glowing masonry at Gould Plaza](history/2026-11-30_19-23-47-831794-evaluator-found-a-glowing-masonry-strip.md) · [Scoped the 10 p.m. cutoff](history/2026-11-30_19-23-47-831794-planner-scoped-the-10-pm-cutoff.md) · [Added the building light cutoff](history/2026-11-30_19-23-47-831794-coder-added-the-building-light-cutoff.md)
+
+[Verified the cutoff and window coverage](history/2026-11-30_19-25-22-647583-tester-verified-cutoff-and-window-coverage.md) · [Accepted the avatar and building lights](history/2026-11-30_19-25-22-647583-evaluator-accepted-the-avatar-and-building-lights.md)
+
+---
+
 # Gould Plaza renovation
 
 Update the Stern plaza to match the four photos the user supplied. The

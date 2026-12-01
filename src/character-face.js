@@ -52,8 +52,9 @@ export function buildCharacterFace(
     tinted(skin, "#884b4a", 0.43),
   );
 
-  // Hair follows the skull before splitting into a crop, part, curls or bob.
-  const bob = hairStyle === "bob";
+  // The shoulder cut extends the bob with a curved back and side locks.
+  const shoulderCut = hairStyle === "shoulder";
+  const bob = hairStyle === "bob" || shoulderCut;
   hairParts.push(
     add(
       face,
@@ -66,6 +67,30 @@ export function buildCharacterFace(
   );
   const hairLight = [];
   const sheen = tinted(hair, "#b99671", 0.15);
+  if (shoulderCut) {
+    hairParts.push(
+      add(face, "round", [0.272, 0.305, 0.155], [0, -0.1, -0.09], hair),
+    );
+    for (const side of [-1, 1]) {
+      const lock = add(
+        face,
+        "round",
+        [0.084, 0.265, 0.166],
+        [side * 0.122, -0.095, 0.013],
+        hair,
+      );
+      lock.rotation.z = side * 0.14;
+      const shine = add(
+        face,
+        "round",
+        [0.046, 0.2, 0.035],
+        [side * 0.083, -0.088, -0.157],
+        sheen,
+      );
+      shine.rotation.z = side * 0.12;
+      hairLight.push(shine);
+    }
+  }
   if (hairStyle === "curls") {
     for (let i = 0; i < 4; i++) {
       const clump = add(

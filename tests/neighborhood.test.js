@@ -5,8 +5,12 @@ import * as THREE from "three";
 import {
   dayTiles,
   atlasColumns,
+  atlasRows,
   atlasTileSize,
 } from "../src/architecture/facade-glazing.js";
+import { getFacadeProfile } from "../src/architecture/facade-profiles.js";
+import buildings from "../src/data/facade-profiles.json" with { type: "json" };
+import { createCampusNightLighting } from "../src/night-lighting.js";
 import { loadCampus } from "../src/world.js";
 
 const context = new Proxy(
@@ -231,6 +235,8 @@ test("rendered street doors sit near real sidewalk height", () => {
     for (const name of [
       "Windows, entries and cornices",
       "Townhouse foundation openings",
+      "NYU mapped windows and entries",
+      "Restored NYU ground-story windows",
     ]) {
       const glazing = detail.getObjectByName(name);
       if (!glazing) continue;
@@ -363,4 +369,102 @@ test("eastern townhouse foundations meet actual paving and connect to source wal
     inspected.has("1066883") && inspected.has("1080107"),
     "1 and 3 Washington Square North must have grounded walls",
   );
+});
+
+test("every mapped NYU building has lit windows and none stay on overnight", () => {
+  const unlit = new Map(
+    buildings
+      .filter((building) => building.campus)
+      .map(({ bin, name }) => [bin, name]),
+  );
+  const staysOn = new Set();
+  const center = new THREE.Vector3();
+  const corner = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  for (const file of Object.keys(world.reports.contextFacades)) {
+    const detail = world.root.getObjectByName(`facades-${file}`);
+    const profileAt = getFacadeProfile(file);
+    detail.traverseVisible((mesh) => {
+      if (!mesh.material?.emissiveMap) return;
+      const { position, normal: direction, uv } = mesh.geometry.attributes;
+      for (let i = 0; i < position.count; i += 4) {
+        const column = Math.floor(uv.getX(i) * atlasColumns);
+        const row = Math.floor(uv.getY(i) * atlasRows);
+        if (row * atlasColumns + column <= dayTiles) continue;
+        center.fromBufferAttribute(position, i);
+        corner.fromBufferAttribute(position, i + 2);
+        normal.fromBufferAttribute(direction, i);
+        center.lerp(corner, 0.5).addScaledVector(normal, -0.105);
+        const profile = profileAt(center.x, center.y, center.z);
+        if (!profile?.campus) continue;
+        if (mesh.material.userData.campusBuildingLight)
+          unlit.delete(profile.bin);
+        else staysOn.add(profile.name);
+      }
+    });
+  }
+  assert.deepEqual([...unlit.values()], []);
+  assert.deepEqual([...staysOn], []);
+});
+
+test("NYU building lights cut off while Bobst and street lights remain on", () => {
+  function litMaterials(rootName) {
+    const matches = new Set();
+    world.root.getObjectByName(rootName).traverseVisible((mesh) => {
+      for (const material of [mesh.material].flat())
+        if (material?.userData.nightEmission) matches.add(material);
+    });
+    assert.ok(matches.size, `${rootName} has no visible night lighting`);
+    return [...matches];
+  }
+
+  const campus = [
+    "lipton-hall",
+    "kimmel",
+    "global",
+    "silver",
+    "elab",
+    "courant-institute",
+    "stern-school-of-business",
+    "Tisch Hall courtyard entrance",
+    "NYU mapped windows and entries",
+  ].flatMap(litMaterials);
+  const overnight = ["bobst-library", "Windows, entries and cornices"].flatMap(
+    litMaterials,
+  );
+
+  const lighting = createCampusNightLighting(world, {
+    root: new THREE.Group(),
+    lampPools: [{ x: 0, z: 0, radius: 1 }],
+  });
+  const archLight = lighting.root.getObjectByName(
+    "Washington Square Arch uplight",
+  );
+  const accent = lighting.root.getObjectByName("Architectural LED strip");
+  lighting.setNight(true, true);
+  for (const material of [...campus, ...overnight])
+    assert.equal(material.emissiveIntensity, material.userData.nightEmission);
+  assert.ok(archLight.intensity > 0);
+  assert.ok(accent.parent.visible);
+
+  // The game stays open at 10 p.m., while the night sky is still active.
+  lighting.setNight(true, false);
+  for (const material of campus) assert.equal(material.emissiveIntensity, 0);
+  for (const material of overnight)
+    assert.equal(material.emissiveIntensity, material.userData.nightEmission);
+  assert.ok(archLight.intensity > 0);
+  assert.equal(accent.parent.visible, false);
+
+  for (const name of [
+    "Stern ground-floor masonry",
+    "Courant ground-floor masonry",
+  ]) {
+    const { material } = world.root.getObjectByName(name);
+    assert.equal(material.emissive.getHex(), 0);
+    assert.equal(material.emissiveIntensity, 0);
+  }
+  lighting.setNight(false, false);
+  for (const material of [...campus, ...overnight])
+    assert.equal(material.emissiveIntensity, 0);
+  assert.equal(archLight.intensity, 0);
 });

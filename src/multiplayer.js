@@ -1,5 +1,6 @@
 import { createCampusTag } from "./campus-tag.js";
 import {
+  campusAppearanceChanged,
   campusAppearancePalettes,
   readCampusAppearance,
 } from "./character-appearance.js";
@@ -68,9 +69,7 @@ function poseChanged(pose, last) {
     Math.abs(pose.velocityY - last.velocityY) > 0.05 ||
     pose.grounded !== last.grounded ||
     pose.name !== last.name ||
-    Object.keys(campusAppearancePalettes).some(
-      (key) => pose.appearance[key] !== last.appearance[key],
-    )
+    campusAppearanceChanged(pose.appearance, last.appearance)
   );
 }
 

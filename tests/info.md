@@ -5,7 +5,8 @@ assets and Three.js geometry. It loads the bounded campus, checks usable landmar
 arrivals and raised ground, walks/runs/jumps a player, checks wall collision and the
 walking camera, talks to all fictional street scenes, and summons/lands pigeons.
 `campus-lighting.test.js` checks summer and winter sunrise and sunset switching,
-including a sunset on the following UTC day. It also checks that one open scene
+including a sunset on the following UTC day and the 10 p.m. New York cutoff.
+It also checks that one open scene
 can change from daylight to night and back.
 `campus-weather.test.js` checks the fixed park coordinates, the five scene
 conditions, the 15-minute refresh, and use of the last valid condition if a
@@ -13,8 +14,8 @@ request fails.
 
 `remote-players.test.js` checks that an online avatar starts at its current
 position, moves smoothly, and jumps to map destinations. It also checks numbered
-transparent titles, continued drawing, and cleanup when a player leaves. Two
-Chrome sessions confirm the visible results using a local multiplayer room.
+transparent titles, continued drawing, cleanup when a player leaves, and
+switching avatars while the online player stands still.
 
 The Node fixture supplies a no-op 2D canvas context for signs, encounter text,
 and foliage textures.
@@ -31,8 +32,9 @@ changing the board or move history, takes immediate mate, and stops at game end.
 `neighborhood.test.js` loads the actual campus and checks fitted glazing, modeled
 doors against the wall mesh, same-grade open sidewalk approaches (including
 documented setbacks), real mesh support beneath raised entrances, solid stoop
-collision and bounded per-tile detail. Its source-geometry checks complement the
-actual street views in `docs/context-building-verification.md`.
+collision and bounded per-tile detail. It checks lit window coverage for every
+NYU map profile, and the night switch for the eight detailed models and Tisch
+Hall. Its source-geometry checks complement the actual street views in `docs/context-building-verification.md`.
 
 `arch-fences.test.js` measures the actual arch opening and stone geometry, compares pier collision with visible bases, verifies model placement and a complete walk-through, checks fence bays against visible lawn and paving, keeps usable paths open, and searches on-foot routes to every encounter. Browser evidence lives in `docs/arch-verification.md`.
 

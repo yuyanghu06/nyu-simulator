@@ -13,7 +13,9 @@ the original shapes and materials. The world loader applies the shared wall
 and window finish from ../architecture/building-art.js.
 
 Kimmel and Global Center provide positions for LED strips fitted to their
-existing entrances. The nighttime lighting module places and switches them.
+existing entrances. The nighttime lighting module switches these strips, the
+window lights on all eight dedicated NYU models, and the Gould Plaza lights.
+The building lights switch off at 10 p.m. Bobst stays lit until sunrise.
 
 `gould-plaza.js` keeps the mapped courtyard outline and door levels. The frontage
 module adds the timber canopy, black mesh, street ramp and stairs. The furnishings

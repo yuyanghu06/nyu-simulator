@@ -282,3 +282,17 @@
 - [x] Run project checks, resolve review findings, and share browser pictures.
 - [x] Integrate the chess changes with current GitHub main and pass the full combined build.
 - [x] Independently verify and review chess in the combined desktop and touch build.
+
+## Female avatar
+
+- [x] Locate Customize, the player model, saved settings and online appearance.
+- [x] Add the Female choice and its model.
+- [x] Check preview, play, reload and online appearance.
+- [ ] Push the combined update.
+
+## NYU building lights
+
+- [x] Audit all 35 tagged buildings, eight detailed models and Tisch Hall.
+- [x] Light the eight dedicated models and the new plaza glazing.
+- [x] Switch NYU building lights off at 10 p.m. with Bobst on until sunrise.
+- [x] Verify the building lights before and at 10 p.m., after midnight, and in daylight.

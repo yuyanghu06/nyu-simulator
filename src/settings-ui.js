@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createCampusAvatar, setCharacterAppearance } from "./characters.js";
 import {
   campusAppearancePalettes,
+  campusAvatarOptions,
   readCampusAppearance,
 } from "./character-appearance.js";
 import {
@@ -96,13 +97,13 @@ export function createSettingsUI(settings, { onChange, onClose, onMenu }) {
     contents.append(row(label, input, hint));
   }
 
-  function select(label, options, selected, change) {
+  function select(label, options, selected, change, parent = contents) {
     const control = document.createElement("select");
     for (const [value, name] of options) {
       control.add(new Option(name, value, false, selected === value));
     }
     control.addEventListener("change", () => change(control.value));
-    contents.append(row(label, control));
+    parent.append(row(label, control));
   }
 
   function showControls() {
@@ -211,6 +212,17 @@ export function createSettingsUI(settings, { onChange, onClose, onMenu }) {
     });
     portrait.append(rotate);
     const options = document.createElement("div");
+    function changeAppearance(part, value) {
+      set("appearance", { ...settings.appearance, [part]: value });
+      preview?.draw(settings.appearance);
+    }
+    select(
+      "Avatar",
+      campusAvatarOptions,
+      settings.appearance.avatar,
+      (value) => changeAppearance("avatar", value),
+      options,
+    );
     const name = document.createElement("input");
     name.type = "text";
     name.maxLength = 24;
@@ -240,10 +252,7 @@ export function createSettingsUI(settings, { onChange, onClose, onMenu }) {
           "aria-label",
           `${legend.textContent} ${label.title}`,
         );
-        input.addEventListener("change", () => {
-          set("appearance", { ...settings.appearance, [part]: value });
-          preview?.draw(settings.appearance);
-        });
+        input.addEventListener("change", () => changeAppearance(part, value));
         label.append(input);
         group.append(label);
       }

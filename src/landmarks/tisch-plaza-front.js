@@ -23,6 +23,7 @@ function warmFinish(color, emissive, nightEmission) {
     roughness: 0.72,
   });
   material.userData.nightEmission = nightEmission;
+  material.userData.campusBuildingLight = true;
   return material;
 }
 

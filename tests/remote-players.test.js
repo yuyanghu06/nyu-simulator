@@ -128,3 +128,41 @@ test("numbered titles stay with each peer and release their resources when the p
   assert.equal(scene.children.length, 0);
   assert.equal(group.children.length, 0);
 });
+
+test("online players see the selected avatar when joining and when it changes without movement", (t) => {
+  installTitleCanvas(t);
+  const scene = new THREE.Scene();
+  const players = createRemotePlayers(scene);
+  const group = scene.children[0];
+  const female = { ...standing, appearance: { avatar: "female" } };
+  players.receivePose("visitor", female);
+  const [avatar] = group.children;
+  const { faces, leftLeg } = avatar.userData;
+  const title = avatar.children.find((part) => part.isSprite);
+  assert.deepEqual(
+    faces.map(({ face }) => face.visible),
+    [false, true],
+    "The selected head is already visible when the player joins",
+  );
+
+  players.receivePose("visitor", standing);
+  assert.deepEqual(
+    faces.map(({ face }) => face.visible),
+    [true, false],
+    "A packet with no avatar selection uses the existing avatar",
+  );
+  players.receivePose("visitor", female);
+  assert.deepEqual(
+    faces.map(({ face }) => face.visible),
+    [false, true],
+  );
+  assert.equal(group.children[0], avatar);
+  assert.equal(avatar.userData.leftLeg, leftLeg);
+  assert.equal(title.parent, avatar);
+  assert.deepEqual(avatar.position.toArray(), [
+    standing.x,
+    standing.y,
+    standing.z,
+  ]);
+  players.dispose();
+});

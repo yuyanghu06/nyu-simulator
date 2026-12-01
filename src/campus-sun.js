@@ -4,6 +4,8 @@ const latitude = 40.73082;
 const longitude = -73.99733;
 const campusTime = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
+  hour: "numeric",
+  hourCycle: "h23",
   timeZoneName: "shortOffset",
 });
 
@@ -12,9 +14,9 @@ export const fullDayElevation = 14;
 
 /** Sun direction in degrees, and the light schedule for the New York civil day. */
 export function campusSun(date) {
-  const zone = campusTime
-    .formatToParts(date)
-    .find(({ type }) => type === "timeZoneName").value;
+  const parts = campusTime.formatToParts(date);
+  const zone = parts.find(({ type }) => type === "timeZoneName").value;
+  const hour = Number(parts.find(({ type }) => type === "hour").value);
   const offsetMinutes = Number(zone.slice(3)) * 60;
   const { sunrise, sunset } = getTimes(
     date,
@@ -34,6 +36,7 @@ export function campusSun(date) {
     sunrise,
     sunset,
     lightsOn: date < sunrise || date >= sunset,
+    buildingLightsOn: date >= sunset && hour < 22,
     phase:
       elevation >= fullDayElevation
         ? "day"

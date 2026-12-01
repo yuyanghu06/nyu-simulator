@@ -25,27 +25,27 @@ function makeEntrance(root, name) {
   group.matrixAutoUpdate = false;
   const batches = new Map();
   const grounds = [];
-  function add(geometry, color, ground = false) {
-    const key = ground ? `${color}:ground` : color;
-    if (!batches.has(key)) batches.set(key, { color, ground, shapes: [] });
+  function add(geometry, color, surface) {
+    const key = surface ? `${surface} ${color}` : color;
+    if (!batches.has(key)) batches.set(key, { color, surface, shapes: [] });
     const plain = geometry.index ? geometry.toNonIndexed() : geometry;
     if (plain !== geometry) geometry.dispose();
     plain.deleteAttribute("uv");
     batches.get(key).shapes.push(plain);
   }
-  function box(x, y, z, depth, height, width, color, ground = false) {
+  function box(x, y, z, depth, height, width, color, surface) {
     const geometry = new THREE.BoxGeometry(depth, height, width);
     geometry.translate(x, y, z);
-    add(geometry, color, ground);
+    add(geometry, color, surface);
   }
-  function face(a, b, c, d, color, ground = false) {
+  function face(a, b, c, d, color, surface) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute(
       "position",
       new THREE.Float32BufferAttribute([a, b, c, a, c, d].flat(), 3),
     );
     geometry.computeVertexNormals();
-    add(geometry, color, ground);
+    add(geometry, color, surface);
   }
   function cylinder(x, z, bottom, top, radius, color) {
     const shape = new THREE.CylinderGeometry(radius, radius, top - bottom, 12);
@@ -109,7 +109,7 @@ function makeEntrance(root, name) {
     group.add(mesh);
   }
   function finish() {
-    for (const [key, { color, ground, shapes }] of batches) {
+    for (const [key, { color, surface, shapes }] of batches) {
       const geometry = mergeGeometries(shapes);
       for (const shape of shapes) shape.dispose();
       const material = new THREE.MeshStandardMaterial({
@@ -117,6 +117,8 @@ function makeEntrance(root, name) {
         roughness: 0.8,
         side: THREE.DoubleSide,
       });
+      if (surface === "glass") material.userData.campusGlazing = true;
+      const ground = surface === "ground";
       const mesh = new THREE.Mesh(geometry, material);
       mesh.name = ground ? `${name} paving` : `${name} ${key}`;
       group.add(mesh);
@@ -209,7 +211,14 @@ function sternDoors(make, front) {
     const x1 = back(b);
     const isDoor = i >= 6 && i < 12;
     const pane = glass[i % glass.length];
-    face([x0, lower, a], [x0, upper, a], [x1, upper, b], [x1, lower, b], pane);
+    face(
+      [x0, lower, a],
+      [x0, upper, a],
+      [x1, upper, b],
+      [x1, lower, b],
+      pane,
+      "glass",
+    );
     box(x0 + 0.03, (lower + upper) / 2, a, 0.13, upper - lower, 0.085, frame);
     for (const [height, size] of [
       [3.35, 0.17],
@@ -293,7 +302,7 @@ function sternDoors(make, front) {
       returnAt(x1 + 0.48, b),
       returnAt(x0 + 0.48, a),
       "#b3ab9b",
-      true,
+      "ground",
     );
     face(
       [back(a), sternSoffit, a],
@@ -329,25 +338,6 @@ export function polishSternEntrance(root) {
   curvedBand(11.43, 12.34, 0.045, "#d1ccc0");
   curvedBand(11.42, 11.48, 0.063, "#a7a193");
   curvedBand(12.26, 12.36, 0.063, "#a7a193");
-  // The rotunda's lower ring of windows sits between the entrance soffit
-  // and the existing slanted upper glazing.
-  for (let i = 0; i < 18; i++) {
-    const a = 14.35 + i * 0.917;
-    const b = a + 0.87;
-    const pane = curve.filter(([, z]) => z > a && z < b);
-    const sequence = [[front(a), a], ...pane, [front(b), b]];
-    for (let j = 1; j < sequence.length; j++) {
-      const [xa, za] = sequence[j - 1];
-      const [xb, zb] = sequence[j];
-      make.face(
-        [xa + 0.022, 9.34, za],
-        [xa + 0.022, 11.41, za],
-        [xb + 0.022, 11.41, zb],
-        [xb + 0.022, 9.34, zb],
-        i % 4 === 0 ? "#657676" : "#465655",
-      );
-    }
-  }
   const phrase = curve
     .filter(([, z]) => z > 16.5 && z < 28.8)
     .map(([x, z]) => [x + 0.07, z])
@@ -415,8 +405,8 @@ export function polishCourantEntrance(root) {
     const z = middle + (i - 2) * bay;
     const x = wallX(z) - 0.086;
     const active = i >= 1 && i <= 3;
-    box(x, 5.09, z, 0.07, 2.58, bay - 0.09, glass[i % 3]);
-    box(x, 6.68, z, 0.07, 0.48, bay - 0.09, glass[(i + 1) % 3]);
+    box(x, 5.09, z, 0.07, 2.58, bay - 0.09, glass[i % 3], "glass");
+    box(x, 6.68, z, 0.07, 0.48, bay - 0.09, glass[(i + 1) % 3], "glass");
     box(x - 0.042, 5.38, z + bay / 2 - 0.023, 0.09, 3.11, 0.046, bronze);
     box(x - 0.036, 3.94, z, 0.055, 0.24, bay - 0.09, bronze);
     if (active) {
@@ -458,7 +448,7 @@ export function polishCourantEntrance(root) {
     [wallX(b), insideY, b],
     [wallX(a), insideY, a],
     "#9f9589",
-    true,
+    "ground",
   );
   face(
     [x, bottom, a],

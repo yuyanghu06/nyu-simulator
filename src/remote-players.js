@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { createCampusAvatar, setCharacterAppearance } from "./characters.js";
 import {
-  campusAppearancePalettes,
+  campusAppearanceChanged,
   readCampusAppearance,
 } from "./character-appearance.js";
 import { createPlayerAnimation } from "./player-animation.js";
@@ -36,7 +36,7 @@ export function createRemotePlayers(scene) {
       shirt: pose.shirt,
     });
     if (!peer) {
-      const avatar = createCampusAvatar(pose.shirt);
+      const avatar = createCampusAvatar(appearance);
       avatar.traverse((object) => {
         if (!object.isMesh) return;
         object.castShadow = false;
@@ -45,7 +45,6 @@ export function createRemotePlayers(scene) {
       const animation = createPlayerAnimation(avatar);
       const fallbackTitle = `play #${nextPlayerNumber++}`;
       const title = addTitle(avatar, pose.name || fallbackTitle);
-      setCharacterAppearance(avatar, appearance);
       group.add(avatar);
       peer = {
         avatar,
@@ -69,11 +68,7 @@ export function createRemotePlayers(scene) {
       avatar.rotation.y = pose.facing;
       animation.reset();
     }
-    if (
-      Object.keys(campusAppearancePalettes).some(
-        (key) => appearance[key] !== peer.appearance[key],
-      )
-    ) {
+    if (campusAppearanceChanged(appearance, peer.appearance)) {
       setCharacterAppearance(avatar, appearance);
       peer.appearance = appearance;
     }

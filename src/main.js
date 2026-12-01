@@ -100,10 +100,11 @@ const campusWeather = createCampusWeather((condition) => {
   updateLighting();
 });
 function updateLighting() {
-  const { lightsOn, phase } = atmosphere.update();
+  const { lightsOn, buildingLightsOn, phase } = atmosphere.update();
   canvas.dataset.lighting = phase;
   canvas.dataset.nightLights = String(lightsOn);
-  campusNight?.setNight(lightsOn);
+  canvas.dataset.buildingLights = String(buildingLightsOn);
+  campusNight?.setNight(lightsOn, buildingLightsOn);
 }
 function syncActivity() {
   player?.setActive(

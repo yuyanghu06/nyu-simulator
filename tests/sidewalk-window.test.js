@@ -242,8 +242,12 @@ test("beveled windows have depth and remain fitted to actual wall polygons", () 
       );
     }
     assert.ok(projected, `${file} window trim remains flat`);
-    const lower = detail.getObjectByName("Restored ground-story windows");
-    if (lower) {
+    for (const name of [
+      "Restored ground-story windows",
+      "Restored NYU ground-story windows",
+    ]) {
+      const lower = detail.getObjectByName(name);
+      if (!lower) continue;
       const p = lower.geometry.getAttribute("position"),
         n = lower.geometry.getAttribute("normal");
       for (let i = 0; i < p.count; i += 4) {

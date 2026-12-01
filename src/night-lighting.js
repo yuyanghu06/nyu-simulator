@@ -91,17 +91,30 @@ export function createCampusNightLighting(world, dressing) {
   effects.add(
     createLampPools(dressing.lampPools, world.collision.sampleGround),
   );
+  const buildingAccents = new THREE.Group();
+  buildingAccents.name = "Campus building accent lights";
+  buildingAccents.visible = false;
+  effects.add(buildingAccents);
   root.add(effects);
 
   const materials = new Set();
+  const buildingMaterials = new Set();
   const plazaPools = [];
   for (const model of [world.root, dressing.root]) {
     model.traverse((object) => {
-      if (object.material?.userData?.nightEmission)
-        materials.add(object.material);
+      const finishes = Array.isArray(object.material)
+        ? object.material
+        : [object.material];
+      for (const material of finishes) {
+        if (!material?.userData.nightEmission) continue;
+        const schedule = material.userData.campusBuildingLight
+          ? buildingMaterials
+          : materials;
+        schedule.add(material);
+      }
       plazaPools.push(...(object.userData.nightPools ?? []));
       for (const accent of object.userData.nightAccents ?? [])
-        effects.add(createLedStrip(accent));
+        buildingAccents.add(createLedStrip(accent));
     });
   }
   if (plazaPools.length)
@@ -114,17 +127,27 @@ export function createCampusNightLighting(world, dressing) {
   const arch = world.root.getObjectByName("washington-square-arch");
   const uplights = createArchLights(root, arch);
   let isNight = false;
+  let buildingsOn = false;
 
-  function setNight(enabled) {
-    if (enabled === isNight) return;
-    isNight = enabled;
-    effects.visible = enabled;
-    for (const material of materials) {
+  function setMaterials(all, enabled) {
+    for (const material of all)
       material.emissiveIntensity = enabled
         ? material.userData.nightEmission
         : 0;
+  }
+
+  function setNight(enabled, buildingsEnabled = enabled) {
+    if (enabled !== isNight) {
+      isNight = enabled;
+      effects.visible = enabled;
+      setMaterials(materials, enabled);
+      for (const light of uplights) light.intensity = enabled ? 155 : 0;
     }
-    for (const light of uplights) light.intensity = enabled ? 155 : 0;
+    if (buildingsEnabled !== buildingsOn) {
+      buildingsOn = buildingsEnabled;
+      buildingAccents.visible = buildingsEnabled;
+      setMaterials(buildingMaterials, buildingsEnabled);
+    }
   }
 
   return { root, setNight };

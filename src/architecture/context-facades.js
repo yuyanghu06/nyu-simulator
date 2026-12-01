@@ -25,6 +25,18 @@ import { windowTile } from "./window-art.js";
 const trimLight = new THREE.Color("#e6dac7");
 let materials;
 
+function facadeMaterials() {
+  const detail = glazingMaterial();
+  const campusDetail = detail.clone();
+  campusDetail.userData.campusBuildingLight = true;
+  return {
+    brick: masonryMaterial(true),
+    stone: masonryMaterial(false),
+    detail,
+    campusDetail,
+  };
+}
+
 // The source walls sometimes start below the sidewalk. Align the ground story
 // to the actual paving rather than silently losing the whole entrance floor.
 function pedestrianGrade(panel, u, sampleGround, range = 3.2) {
@@ -270,6 +282,7 @@ export function buildContextFacades(
     brick: geometryBatch(),
     stone: geometryBatch(),
     detail: geometryBatch(),
+    campusDetail: geometryBatch(),
     foundation: geometryBatch(),
     foundationDetail: geometryBatch(),
   };
@@ -278,14 +291,12 @@ export function buildContextFacades(
   const sourceBaseRepairs = [];
   const baseWalls = { brick: geometryBatch(), stone: geometryBatch() };
   const baseWindows = geometryBatch();
+  const baseCampusWindows = geometryBatch();
+  batches.campusDetail.foundation = baseCampusWindows;
   const relief = createWindowRelief();
   const onSourceFloor = makeSourceFloorCheck(tileRoot);
   let restoredWindows = 0;
-  materials ??= {
-    brick: masonryMaterial(true),
-    stone: masonryMaterial(false),
-    detail: glazingMaterial(),
-  };
+  materials ??= facadeMaterials();
   const neighborhood = createNeighborhoodDetail(
     bounds,
     sampleGround,
@@ -321,6 +332,11 @@ export function buildContextFacades(
       (panel.minY + panel.maxY) / 2,
     );
     const profile = styleAt?.(center.x, center.y, center.z);
+    // Neighboring buildings can share a boundary. Resolve the light schedule
+    // inside this wall, while keeping the existing surface treatment.
+    center.addScaledVector(panel.normal, -0.1);
+    const interiorProfile = styleAt?.(center.x, center.y, center.z) ?? profile;
+    const campusLighting = interiorProfile?.campus;
     if (profile?.bin) profileIds.add(profile.bin);
     const grounded = groundTownhouseWall(
       panel,
@@ -364,7 +380,7 @@ export function buildContextFacades(
         sidewalkDistance: repair.distance,
       });
       restoredWindows += addLowerWindows(
-        baseWindows,
+        campusLighting ? baseCampusWindows : baseWindows,
         relief,
         repair,
         style,
@@ -378,7 +394,7 @@ export function buildContextFacades(
         relief.add(panel, style.type, trim, u, y, w, h);
     };
     fitFacade(
-      batches.detail,
+      campusLighting ? batches.campusDetail : batches.detail,
       panel,
       wall,
       style,
@@ -396,6 +412,12 @@ export function buildContextFacades(
     batches.detail,
     materials.detail,
     "Windows, entries and cornices",
+  );
+  addMesh(
+    root,
+    batches.campusDetail,
+    materials.campusDetail,
+    "NYU mapped windows and entries",
   );
   addMesh(
     root,
@@ -422,6 +444,12 @@ export function buildContextFacades(
     "Completed stone building bases",
   );
   addMesh(root, baseWindows, materials.detail, "Restored ground-story windows");
+  addMesh(
+    root,
+    baseCampusWindows,
+    materials.campusDetail,
+    "Restored NYU ground-story windows",
+  );
   relief.attach(root);
   stats.windowRelief = relief.count;
   stats.restoredWindows = restoredWindows;

@@ -134,6 +134,11 @@ function fitBuildingFoundation(building, type, sampleGround) {
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
   const material = source.material.clone();
+  // The source window shader is not cloned. The new base is solid masonry.
+  material.emissive.set(0x000000);
+  material.emissiveIntensity = 0;
+  delete material.userData.nightEmission;
+  delete material.userData.campusBuildingLight;
   material.side = THREE.DoubleSide;
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name =

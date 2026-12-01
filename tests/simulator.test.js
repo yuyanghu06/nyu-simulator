@@ -129,6 +129,7 @@ test("all retained city tiles have windows fitted directly on mapped walls", asy
           "Completed brick building bases",
           "Completed stone building bases",
           "Restored ground-story windows",
+          "Restored NYU ground-story windows",
           "Beveled apartment, tower and campus windows",
         ].includes(child.name)
       )

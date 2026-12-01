@@ -7,6 +7,22 @@ const bakedWindowModels = new Set([
   "lipton-hall",
   "stern-school-of-business",
 ]);
+const campusBuildings = new Set([
+  ...bakedWindowModels,
+  "elab",
+  "global",
+  "kimmel",
+  "silver",
+]);
+// Use the source glass colors before the painted facade tint is applied.
+const bakedGlazingColors = {
+  "courant-institute": [[0.01938, 0.0319, 0.03955]],
+  "lipton-hall": [[0.13287, 0.17465, 0.18447]],
+  "stern-school-of-business": [
+    [0.09759, 0.13287, 0.14413],
+    [0.07619, 0.10462, 0.11193],
+  ],
+};
 let pigment;
 
 // A small repeating sheet of soft strokes. Generate it once, then let texture
@@ -93,8 +109,50 @@ const bakedGlassFinish = /* glsl */ `
   if (glass > 0.01) diffuseColor.rgb = mix(pigment, paintedGlass(pigment, normal), glass);
 `;
 
+const interiorLight = /* glsl */ `
+  float roomLight(vec2 room) {
+    return fract(sin(dot(room, vec2(37.17, 71.47))) * 17517.47);
+  }
+
+  float windowLight(vec3 worldPosition, vec3 worldNormal) {
+    float horizontal = dot(worldPosition.xz, vec2(worldNormal.z, -worldNormal.x));
+    // Spread the light across adjacent rooms with dimmer panes in between.
+    vec2 rooms = vec2(horizontal * 0.24, worldPosition.y * 0.29);
+    vec2 room = floor(rooms);
+    vec2 blend = smoothstep(vec2(0.18), vec2(0.82), fract(rooms));
+    float lower = mix(roomLight(room), roomLight(room + vec2(1.0, 0.0)), blend.x);
+    float upper = mix(roomLight(room + vec2(0.0, 1.0)), roomLight(room + vec2(1.0)), blend.x);
+    float light = mix(lower, upper, blend.y);
+    float wall = 1.0 - smoothstep(0.56, 0.91, abs(worldNormal.y));
+    return wall * (0.14 + 0.86 * smoothstep(0.33, 0.73, light));
+  }
+`;
+
+function finishWindowLight(material, colors) {
+  material.emissive.set("#ffd2a0");
+  material.emissiveIntensity = 0;
+  material.userData.nightEmission = 1.55;
+  const mask = colors
+    ?.map(
+      (color) => `(distance(vColor.rgb, vec3(${color.join(", ")})) < 0.0002)`,
+    )
+    .join(" || ");
+  return /* glsl */ `
+    if (totalEmissiveRadiance.r > 0.0) {
+      ${mask ? `if (!(${mask})) totalEmissiveRadiance = vec3(0.0);` : ""}
+      vec3 paneNormal = transformNormalByInverseViewMatrix(nonPerturbedNormal, viewMatrix);
+      totalEmissiveRadiance *= windowLight(vBuildingPosition, paneNormal);
+    }
+  `;
+}
+
 /** Finish existing material in place, keeping generated textures and lights. */
-export function finishBuildingMaterial(material, surface = "wall") {
+export function finishBuildingMaterial(
+  material,
+  surface = "wall",
+  nightGlazing = false,
+  colors,
+) {
   if (
     !material.isMeshStandardMaterial ||
     material.transparent ||
@@ -107,6 +165,9 @@ export function finishBuildingMaterial(material, surface = "wall") {
     surface === "glass"
       ? "diffuseColor.rgb = paintedGlass(diffuseColor.rgb, normal);"
       : surfaceFinish + (surface === "mixed" ? bakedGlassFinish : "");
+  const windowEmission = nightGlazing
+    ? finishWindowLight(material, colors)
+    : "";
   material.onBeforeCompile = (shader) => {
     if (surface !== "glass")
       shader.uniforms.buildingPigment = { value: pigment };
@@ -126,19 +187,26 @@ export function finishBuildingMaterial(material, surface = "wall") {
         `#include <common>
          varying vec3 vBuildingPosition;
          ${surface === "glass" ? "" : "uniform sampler2D buildingPigment;"}
-         ${surface === "wall" ? "" : glassPaint}`,
+         ${surface === "wall" ? "" : glassPaint}
+         ${nightGlazing ? interiorLight : ""}`,
       )
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>\n${paintedSurface}`,
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>\n${windowEmission}`,
       );
   };
-  material.customProgramCacheKey = () => `painted-campus-${surface}`;
+  material.customProgramCacheKey = () =>
+    `painted-campus-${surface}-${nightGlazing}-${colors ?? ""}`;
   return material;
 }
 
 export function finishBuilding(root) {
   const bakedWindows = bakedWindowModels.has(root.name);
+  const hasCampusWindows = campusBuildings.has(root.name);
   root.traverse((mesh) => {
     if (!mesh.isMesh || /paving|walk_surface/i.test(mesh.name)) return;
     const materials = Array.isArray(mesh.material)
@@ -147,14 +215,22 @@ export function finishBuilding(root) {
     for (const material of materials) {
       const glass =
         /glass(light)?$/i.test(mesh.name) || material.name === "Material_25";
+      const mixed = bakedWindows && material.vertexColors;
+      const windowColors =
+        mixed && mesh.name === root.name
+          ? bakedGlazingColors[root.name]
+          : undefined;
+      const nightGlazing =
+        hasCampusWindows &&
+        (glass || material.userData.campusGlazing || Boolean(windowColors));
       finishBuildingMaterial(
         material,
-        glass
-          ? "glass"
-          : bakedWindows && material.vertexColors
-            ? "mixed"
-            : "wall",
+        glass ? "glass" : mixed ? "mixed" : "wall",
+        nightGlazing,
+        windowColors,
       );
+      if (nightGlazing && root.name !== "bobst-library")
+        material.userData.campusBuildingLight = true;
     }
   });
 }
