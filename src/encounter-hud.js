@@ -9,6 +9,7 @@ export function createEncounterHUD({
   camera,
   settings,
   chess,
+  bikeStations,
 }) {
   const hud = $("hud");
   const encounterText = $("encounter-text");
@@ -21,8 +22,18 @@ export function createEncounterHUD({
   const characterInterval = 28;
   let speech;
 
+  function nearbyBikeStation() {
+    return player.mode === "walk" && bikeStations.nearby(player.position);
+  }
+
   function interact() {
-    if (chess.active || document.querySelector("dialog[open]")) return;
+    if (hud.hidden || chess.active || document.querySelector("dialog[open]"))
+      return;
+    if (player.mode === "bike") {
+      player.action("ride");
+      return;
+    }
+    if (nearbyBikeStation() && player.action("rentBike")) return;
     const nearby = scenes.nearby(player.position);
     if (!nearby || speech?.id === nearby.id) return;
     if (nearby.id === "chess") {
@@ -46,6 +57,11 @@ export function createEncounterHUD({
   }
   function updateEncounterText(now) {
     if (hud.hidden || chess.active) return;
+    if (player.mode === "bike" || nearbyBikeStation()) {
+      speech = undefined;
+      encounterText.hidden = true;
+      return;
+    }
     const nearby = scenes.nearby(player.position);
     if (speech && (speech.id !== nearby?.id || now >= speech.endsAt))
       speech = undefined;
@@ -95,5 +111,5 @@ export function createEncounterHUD({
     encounterText.style.top = `${top}px`;
     encounterText.hidden = false;
   }
-  return { interact, update: updateEncounterText };
+  return { interact, nearbyBikeStation, update: updateEncounterText };
 }

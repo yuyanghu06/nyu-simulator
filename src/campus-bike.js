@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+export const DEFAULT_BIKE_COLOR = "#664590";
+export const CITI_BIKE_COLOR = "#086ccb";
+
 const wheelRadius = 0.329;
 const wheelBase = 1.16;
 const axleY = wheelRadius + 0.022;
@@ -22,8 +25,13 @@ function tubing(a, b, radius, otherRadius = radius) {
     .translate(...from.lerp(to, 0.5).toArray());
 }
 
+const frameMaterials = new Map(
+  [DEFAULT_BIKE_COLOR, CITI_BIKE_COLOR].map((color) => [
+    color,
+    new THREE.MeshStandardMaterial({ color, roughness: 0.43 }),
+  ]),
+);
 const materials = {
-  frame: new THREE.MeshStandardMaterial({ color: "#664590", roughness: 0.43 }),
   metal: new THREE.MeshStandardMaterial({ color: "#c3cbc6", roughness: 0.42 }),
   grip: new THREE.MeshStandardMaterial({ color: "#282633", roughness: 0.84 }),
   lamp: new THREE.MeshStandardMaterial({
@@ -36,6 +44,7 @@ function batch(group, material, geometries) {
   const mesh = new THREE.Mesh(mergeGeometries(geometries), material);
   geometries.forEach((geometry) => geometry.dispose());
   group.add(mesh);
+  return mesh;
 }
 
 function wheel(z) {
@@ -62,7 +71,7 @@ function wheel(z) {
   return assembly;
 }
 
-export function createCampusBike() {
+export function createCampusBike(frameColor = DEFAULT_BIKE_COLOR) {
   const root = new THREE.Group();
   root.name = "Campus bicycle";
   root.visible = false;
@@ -85,7 +94,7 @@ export function createCampusBike() {
       tubing(headTube, front, 0.023, 0.012),
     );
   }
-  batch(root, materials.frame, frame);
+  const frameMesh = batch(root, frameMaterials.get(frameColor), frame);
   batch(root, materials.metal, [
     tubing(seatTube, saddle, 0.018),
     tubing([-0.27, 1.03, 0.385], [0.27, 1.03, 0.385], 0.014),
@@ -105,6 +114,9 @@ export function createCampusBike() {
   root.add(...wheels);
   return {
     root,
+    setFrameColor(color) {
+      frameMesh.material = frameMaterials.get(color);
+    },
     update(position, heading, traveled, roll = 0) {
       root.position.copy(position);
       root.rotation.set(0, heading, roll, "YXZ");

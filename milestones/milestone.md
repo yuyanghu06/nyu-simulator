@@ -1,3 +1,32 @@
+# Citi Bike stations and pedestrians
+
+Citi Bike docks stand near Washington Square Arch, Washington Square South and
+Silver Center, with blue pins on the campus map. E borrows a blue bike at a dock
+and dismounts while riding. Phone controls offer Borrow bike and Dismount.
+When the bike moves forward, three reusable pedestrian models take turns
+crossing clear paving ahead. B still calls the original bike and G toggles riding.
+
+Placement and movement probes passed on the loaded map. Formatting, all 73
+existing tests and the production build passed. Chrome verified all three docks,
+cycling, dismount, walking and phone controls. After the crossing placement fix,
+all 300 repeat starts spawned a walker. The Arch label now leaves space for its
+station pin. Chrome confirmed all three pins and two different crossings. Independent review
+accepted the completed local update.
+
+[Scope](citi-bike-stations/info.md) · [Plan and site checks](history/2026-11-30_19-31-41-039513-planner-scoped-campus-cycling.md)
+
+[Built the three Citi Bike docks](history/2026-11-30_19-34-24-459299-coder-built-citi-bike-docks.md) · [Added crossing pedestrians for bike rides](history/2026-11-30_19-34-24-459448-coder-added-cycling-pedestrians.md) · [Connected docks, controls and the map](history/2026-11-30_19-34-24-459525-coder-connected-bike-controls.md)
+
+[Chrome verification](history/2026-11-30_19-39-29-182614-tester-checked-chrome-cycling.md)
+
+[Starting-path repeat](history/2026-11-30_19-40-03-811110-orchestrator-found-crossing-sampling-misses.md)
+
+[Crossing placement and map pin fixes](history/2026-11-30_19-41-17-296722-coder-cleared-crossings-and-arch-map-pin.md)
+
+[Rechecked the map and two rides in Chrome](history/2026-11-30_19-42-17-013644-tester-rechecked-the-bike-and-map-fixes.md) · [Accepted the Citi Bike update](history/2026-11-30_19-42-17-013954-evaluator-accepted-campus-cycling.md) · [Completed the local Citi Bike update](history/2026-11-30_19-42-17-014061-orchestrator-completed-the-local-citi-bike-update.md)
+
+---
+
 # Female avatar and NYU building lights
 
 Customize offers Male and Female. The female avatar has shoulder-length hair

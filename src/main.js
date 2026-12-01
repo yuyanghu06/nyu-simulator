@@ -26,14 +26,15 @@ import {
 } from "./game-settings.js";
 import { createSettingsUI } from "./settings-ui.js";
 import { setCharacterAppearance } from "./characters.js";
-import { bindTouch, updatePlayHUD, updateTagHUD } from "./play-hud.js";
+import { bindTouch, createPlayHUD, updateTagHUD } from "./play-hud.js";
 import { createChessSession } from "./chess-session.js";
+import { createBikeStations } from "./bike-stations.js";
+import { createBikePedestrians } from "./bike-pedestrians.js";
 import "./style.css";
 import "./hud.css";
 import "./responsive.css";
 import "./dialogs.css";
 import "./play-ui.css";
-
 const $ = (id) => document.getElementById(id);
 const canvas = $("world");
 const titleScreen = $("title-screen");
@@ -48,9 +49,11 @@ let game = false,
   scenes,
   parkCrowd,
   parkGrass,
+  bikePedestrians,
   encounter,
   route,
   mapUI,
+  refreshHUD,
   world,
   fountain,
   playerShadow,
@@ -261,9 +264,11 @@ bindTouch({
   action: act,
 });
 $("touch-interact").addEventListener("click", () => encounter?.interact());
-$("bike-tool").addEventListener("click", () =>
-  act(player.mode === "bike" || player.bikeNearby ? "ride" : "bike"),
-);
+$("bike-tool").addEventListener("click", () => {
+  if (player.mode === "bike" || encounter.nearbyBikeStation())
+    encounter.interact();
+  else act(player.bikeNearby ? "ride" : "bike");
+});
 $("view-tool").addEventListener("click", () => act("view"));
 function startRoute() {
   if (!route || route.target) return;
@@ -329,25 +334,6 @@ window.addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
   chess?.resize();
 });
-function updateHUD() {
-  const p = player.position;
-  canvas.dataset.playerX = p.x.toFixed(2);
-  canvas.dataset.playerY = p.y.toFixed(2);
-  canvas.dataset.playerZ = p.z.toFixed(2);
-  canvas.dataset.drawCalls = renderer.info.render.calls;
-  canvas.dataset.fps = Math.round(1000 / frameMs);
-  canvas.dataset.playerView = player.view ?? "follow";
-  canvas.dataset.playerMode = player.mode ?? "walk";
-  updatePlayHUD({
-    player,
-    settings,
-    map: mapUI,
-    route,
-    frameRate: canvas.dataset.fps,
-    weather: canvas.dataset.weather,
-  });
-  mapUI.draw();
-}
 function frame(now) {
   requestAnimationFrame(frame);
   const interval = settings.frameRate ? 1000 / settings.frameRate : 0;
@@ -362,8 +348,10 @@ function frame(now) {
     if (!hud.hidden) campusWeather.refresh(now);
     nextLightingUpdate = now + 1000;
   }
-  if (game && player) player.update(dt, elapsed);
-  else {
+  if (game && player) {
+    player.update(dt, elapsed);
+    bikePedestrians.update(dt, player);
+  } else {
     const angle = reduceMotion.matches ? 0 : elapsed * 0.047;
     camera.position.set(
       9 + Math.sin(angle - 0.89) * 116,
@@ -385,13 +373,12 @@ function frame(now) {
   fountain?.update(elapsed);
   playerShadow?.update(player, game);
   hudTimer += dt;
-  if (mapUI && hudTimer > 0.12) {
-    updateHUD();
+  if (refreshHUD && hudTimer > 0.12) {
+    refreshHUD(frameMs, renderer.info.render.calls);
     hudTimer = 0;
   }
   atmosphere.animate(elapsed);
-  const viewCamera = chess?.active ? chess.camera : camera;
-  renderer.render(scene, viewCamera);
+  renderer.render(scene, chess?.active ? chess.camera : camera);
 }
 requestAnimationFrame(frame);
 try {
@@ -419,10 +406,13 @@ try {
   campusNight = createCampusNightLighting(world, dressing);
   scene.add(campusNight.root);
   updateLighting();
-
   const fences = createParkFences(world);
   world.collision.addObstacles(fences.obstacles, { camera: false });
   scene.add(fences.root);
+  const bikeStations = createBikeStations(world.collision);
+  world.collision.addObstacles(bikeStations.obstacles);
+  bikePedestrians = createBikePedestrians(world.collision);
+  scene.add(bikeStations.root, bikePedestrians.root);
   parkGrass = createParkGrass(world.collision, fences.metadata.segments);
   scene.add(parkGrass.root);
   parkCrowd = createParkCrowd(world.collision);
@@ -446,7 +436,14 @@ try {
       if (!seated && !touchControls.matches) player.captureMouse();
     },
   });
-  encounter = createEncounterHUD({ player, scenes, camera, settings, chess });
+  encounter = createEncounterHUD({
+    player,
+    scenes,
+    camera,
+    settings,
+    chess,
+    bikeStations,
+  });
   playerShadow = createPlayerShadow(world.collision);
   scene.add(playerShadow.root);
   renderer.shadowMap.needsUpdate = true;
@@ -456,6 +453,7 @@ try {
     scenes,
     player,
     settings,
+    bikeStations: bikeStations.places,
     routeTarget: () => route?.target,
     travel(place) {
       const spawn = world.collision.findOpenGround(
@@ -480,6 +478,13 @@ try {
     },
   });
   route = createCampusRun(scene, mapUI.destinations);
+  refreshHUD = createPlayHUD({
+    player,
+    settings,
+    map: mapUI,
+    route,
+    encounter,
+  });
   $("loading").hidden = true;
   $("customize").hidden = false;
   titleScreen.classList.add("is-ready");

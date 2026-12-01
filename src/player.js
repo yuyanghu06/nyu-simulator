@@ -8,10 +8,14 @@ import { createPlayerInput } from "./player-input.js";
 import { createPlayerAnimation } from "./player-animation.js";
 import { createPlayerCamera } from "./player-camera.js";
 import { createCampusAbilities } from "./campus-abilities.js";
-import { bikeClear, createCampusBike } from "./campus-bike.js";
+import {
+  bikeClear,
+  createCampusBike,
+  CITI_BIKE_COLOR,
+  DEFAULT_BIKE_COLOR,
+} from "./campus-bike.js";
 import { createFountainSwimming } from "./player-water.js";
 import { PLAYER_HEIGHT } from "./collision.js";
-
 export { PLAYER_HEIGHT };
 
 // Clear the whole animated model, including shoes at full sprint.
@@ -68,7 +72,6 @@ export function createPlayer(
   const position = new THREE.Vector3(19, 0.76, -23);
   const velocity = new THREE.Vector3();
   const desired = new THREE.Vector3();
-  const bikeSpot = new THREE.Vector3();
   avatar.position.copy(position);
   let active = false;
   let seat;
@@ -180,6 +183,16 @@ export function createPlayer(
     );
   }
 
+  function showBike(at, color) {
+    if (!bike) {
+      bike = createCampusBike();
+      scene.add(bike.root);
+    }
+    bike.setFrameColor(color);
+    bike.update(at, facing, 0);
+    bike.root.visible = true;
+  }
+
   function callBike() {
     if (riding || !grounded || water.ignorePolygon) return false;
     for (const offset of [0.78, -0.78, 1.57, -1.57, 0, Math.PI]) {
@@ -189,19 +202,13 @@ export function createPlayer(
       const floor = collision.groundHeight(x, z);
       if (Math.abs(floor - position.y) > 0.7 || !canRideAt(x, z, facing, floor))
         continue;
-      if (!bike) {
-        bike = createCampusBike();
-        scene.add(bike.root);
-      }
-      bikeSpot.set(x, floor, z);
-      bike.update(bikeSpot, facing, 0);
-      bike.root.visible = true;
+      showBike(new THREE.Vector3(x, floor, z), DEFAULT_BIKE_COLOR);
       return true;
     }
     return false;
   }
 
-  function toggleRide() {
+  function toggleRide(rental = false) {
     if (riding) {
       riding = false;
       mode = "walk";
@@ -210,12 +217,13 @@ export function createPlayer(
       animation.reset();
       return true;
     }
-    if (!bikeNearby()) return false;
+    if (rental ? !grounded || water.ignorePolygon : !bikeNearby()) return false;
     if (!canRideAt(position.x, position.z, facing, position.y)) return false;
+    if (rental) showBike(position, CITI_BIKE_COLOR);
+    else bike.update(position, facing, 0);
     riding = true;
     mode = "bike";
     stop();
-    bike.update(position, facing, 0);
     return true;
   }
 
@@ -346,6 +354,8 @@ export function createPlayer(
         return down && callBike();
       case "ride":
         return down && toggleRide();
+      case "rentBike":
+        return down && !riding && toggleRide(true);
       case "view":
         if (down) view.cycle();
         return down;
@@ -383,6 +393,9 @@ export function createPlayer(
     },
     get mode() {
       return mode;
+    },
+    get bikeForwardSpeed() {
+      return riding && rideSpeed > 0 ? movementSpeed : 0;
     },
     get view() {
       return view.view;

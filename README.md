@@ -26,8 +26,10 @@ Open **http://127.0.0.1:5177/**. For a production build, run `npm run build` and
 - Move the mouse to look. **Escape** releases the mouse. Click the world to
   capture it again. Scroll to zoom, **F** to change the camera, **Q** to swap
   shoulders, and **V** to switch first-person view.
-- **B** calls a bike and **G** mounts or dismounts it. Jump over the fountain
-  rim to swim, then jump toward the rim to climb out.
+- Find a **Citi Bike** station on the campus map. Press **E** at a dock to
+  borrow a bike, and press **E** again to get off. Pedestrians sometimes cross
+  ahead as you ride. **B** calls a bike and **G** mounts or dismounts it.
+- Jump over the fountain rim to swim, then jump toward the rim to climb out.
 - **M** opens the map. Select a destination or place a pin and select **Go to
   pin**. **Y** switches the minimap between north-up and following your view.
 - **H** starts the five-stop timed route. Reach the Arch to start the clock

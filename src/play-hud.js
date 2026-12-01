@@ -1,4 +1,7 @@
+import { keyLabel } from "./game-settings.js";
+
 const $ = (id) => document.getElementById(id);
+const touchControls = matchMedia("(pointer: coarse)");
 const nyuClock = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
   hour: "numeric",
@@ -18,33 +21,54 @@ function text(id, value) {
   if (element.textContent !== value) element.textContent = value;
 }
 
-export function updatePlayHUD({
-  player,
-  settings,
-  map,
-  route,
-  frameRate,
-  weather,
-}) {
-  const degrees = ((((-player.yaw * 180) / Math.PI) % 360) + 360) % 360;
-  text("compass", directions[Math.round(degrees / 45) % 8]);
-  text("campus-place", map.area());
-  $("campus-place").hidden = !$("toast").hidden;
-  text("campus-time", nyuClock.format(new Date()));
-  text("campus-weather", weatherNames[weather] ?? "");
-  $("fps-readout").hidden = !settings.showFps;
-  if (settings.showFps) text("fps-readout", `${frameRate} fps`);
-  text("route-status", route.text());
-  $("route-hud").hidden = route.state === "idle";
-  const ride = player.mode === "bike";
-  const bikeParked = player.bikeNearby;
-  text("bike-tool", ride ? "Dismount" : bikeParked ? "Ride bike" : "Bike");
-  $("touch-ride").hidden = !ride && !bikeParked;
-  text("touch-ride", ride ? "Stop" : "Ride");
-  for (const id of ["swing", "glide", "charge"])
-    $(`touch-${id}`).hidden =
-      !settings.abilities[id] && !(id === "charge" && player.mode === "ledge");
-  text("touch-charge", player.mode === "ledge" ? "Drop" : "Charge");
+export function createPlayHUD({ player, settings, map, route, encounter }) {
+  const canvas = $("world");
+  return (frameMs, drawCalls) => {
+    const p = player.position;
+    canvas.dataset.playerX = p.x.toFixed(2);
+    canvas.dataset.playerY = p.y.toFixed(2);
+    canvas.dataset.playerZ = p.z.toFixed(2);
+    canvas.dataset.drawCalls = drawCalls;
+    canvas.dataset.fps = Math.round(1000 / frameMs);
+    canvas.dataset.playerView = player.view ?? "follow";
+    canvas.dataset.playerMode = player.mode ?? "walk";
+    const frameRate = canvas.dataset.fps;
+    const weather = canvas.dataset.weather;
+    const bikeStation = Boolean(encounter.nearbyBikeStation());
+    const degrees = ((((-player.yaw * 180) / Math.PI) % 360) + 360) % 360;
+    text("compass", directions[Math.round(degrees / 45) % 8]);
+    text("campus-place", map.area());
+    $("campus-place").hidden = !$("toast").hidden;
+    text("campus-time", nyuClock.format(new Date()));
+    text("campus-weather", weatherNames[weather] ?? "");
+    $("fps-readout").hidden = !settings.showFps;
+    if (settings.showFps) text("fps-readout", `${frameRate} fps`);
+    text("route-status", route.text());
+    $("route-hud").hidden = route.state === "idle";
+    const ride = player.mode === "bike";
+    const bikeParked = player.bikeNearby;
+    const interactionKey = touchControls.matches
+      ? ""
+      : ` (${keyLabel(settings.bindings.KeyE)})`;
+    const bikeLabel = ride
+      ? `Dismount${interactionKey}`
+      : bikeStation
+        ? `Borrow bike${interactionKey}`
+        : bikeParked
+          ? "Ride bike"
+          : "Bike";
+    text("bike-tool", bikeLabel);
+    $("touch-interact").hidden = ride;
+    text("touch-interact", bikeStation ? "Borrow bike" : "Talk");
+    $("touch-ride").hidden = !ride && (bikeStation || !bikeParked);
+    text("touch-ride", ride ? "Dismount" : "Ride");
+    for (const id of ["swing", "glide", "charge"])
+      $(`touch-${id}`).hidden =
+        !settings.abilities[id] &&
+        !(id === "charge" && player.mode === "ledge");
+    text("touch-charge", player.mode === "ledge" ? "Drop" : "Charge");
+    map.draw();
+  };
 }
 
 export function updateTagHUD({ phase, peerName, isIt, remaining, outgoing }) {

@@ -13,9 +13,11 @@
 - player.js handles walking, jumping, cycling, swimming, sitting at the chess table and optional traversal.
   player-input.js handles remapped keyboard controls and touch input.
   player-camera.js draws five camera views and checks camera clearance.
-- campus-bike.js draws and moves the bicycle. campus-abilities.js handles the
-  six optional ways to travel. player-water.js allows crossing the fountain
-  rim and provides the swim surface.
+- campus-bike.js draws the bicycles. bike-stations.js fits three docks to campus
+  paving and supplies their map pins. bike-pedestrians.js animates people crossing
+  clear paving ahead of moving riders. encounter-hud.js gives E to the rider or
+  station when needed. campus-abilities.js handles the six optional ways to
+  travel. player-water.js allows crossing the fountain rim.
 - game-settings.js stores controls and appearance, including the selected
   avatar and clothing colors. settings-ui.js draws the settings and character
   preview. character-appearance.js reads the same choices for online players. play-hud.js updates the compact controls,

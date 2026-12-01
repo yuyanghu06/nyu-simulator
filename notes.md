@@ -95,3 +95,6 @@
 - User requested in-world chess from directly over the board, with the player
   sitting in the empty seat and a basic AI opponent. Keep the two original
   regulars seated together and duplicate a third regular at the playable table.
+
+- November 30, 2026. While the player is riding, add pedestrians who appear at
+  random up ahead. Add Citi Bike stations and use E to get off a bike.

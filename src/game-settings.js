@@ -5,7 +5,7 @@ export const gameKeys = [
   ["KeyD", "Right"],
   ["ShiftLeft", "Sprint or wall run"],
   ["Space", "Jump or climb"],
-  ["KeyE", "Talk"],
+  ["KeyE", "Talk, borrow a bike, or dismount"],
   ["KeyB", "Call bicycle"],
   ["KeyG", "Mount or dismount"],
   ["KeyF", "Change view"],

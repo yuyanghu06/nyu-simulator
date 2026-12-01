@@ -296,3 +296,10 @@
 - [x] Light the eight dedicated models and the new plaza glazing.
 - [x] Switch NYU building lights off at 10 p.m. with Bobst on until sunrise.
 - [x] Verify the building lights before and at 10 p.m., after midnight, and in daylight.
+
+## Citi Bike stations and pedestrians
+
+- [x] Confirm the existing bike controls and choose clear station approaches.
+- [x] Add three bike docks, a way to borrow, E to dismount, and pedestrians.
+- [x] Verify the stations and desktop and touch controls in Chrome.
+- [x] Review the result, run project checks, and capture the in-game pictures.

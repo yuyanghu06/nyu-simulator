@@ -21,6 +21,7 @@ export function createMapUI({
   travel,
   settings,
   routeTarget,
+  bikeStations,
 }) {
   let pin;
   const mapCenter = [5, 73];
@@ -39,6 +40,7 @@ export function createMapUI({
         p.position[2] + 2.5,
       ],
     })),
+    ...bikeStations,
   ];
   const renderList = () => {
     const query = $("place-search").value.toLowerCase();
@@ -132,7 +134,11 @@ export function createMapUI({
       ctx.beginPath();
       ctx.arc(...p, mini ? 3.2 : 5, 0, Math.PI * 2);
       ctx.fillStyle =
-        place.category === "Campus" ? colors.campus : colors.neighborhood;
+        place.category === "Bike stations"
+          ? "#1766a3"
+          : place.category === "Campus"
+            ? colors.campus
+            : colors.neighborhood;
       ctx.fill();
       ctx.strokeStyle = colors.marker;
       ctx.lineWidth = mini ? 1 : 1.5;
@@ -154,8 +160,10 @@ export function createMapUI({
         const label = labels[place.id];
         if (!label) continue;
         const [x, y] = project([place.position[0], place.position[2]]);
-        ctx.strokeText(label, x, y - 13);
-        ctx.fillText(label, x, y - 13);
+        // The Arch's bike station sits directly north of its landmark pin.
+        const labelX = place.id === "arch" ? x + 24 : x;
+        ctx.strokeText(label, labelX, y - 13);
+        ctx.fillText(label, labelX, y - 13);
       }
     }
     const bike = player.bicyclePosition;
