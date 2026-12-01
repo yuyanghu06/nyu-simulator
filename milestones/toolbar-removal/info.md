@@ -11,4 +11,4 @@ working bike controls, and a verified push to GitHub main.
 The toolbar and its unused styles and click code are removed. The keyboard
 actions and dedicated phone buttons remain. Formatting, 73 tests, and the
 build passed. Desktop and phone Chrome confirmed the toolbar is gone and existing bike controls
-work. The public check is pending.
+work. The public game passed desktop and phone checks on the pushed build.

@@ -20,3 +20,5 @@ Independent desktop and phone play checks passed for map travel, bike pickup,
 riding, E or touch dismount, and walking again. A second desktop ride showed
 a different walker. Independent review accepted the finished local update.
 The browser pictures and animation are in artifacts/citi-bike-stations/browser/.
+
+The feature is live. [Public release check](../history/2026-11-30_19-47-53-868224-orchestrator-verified-the-clean-hud-release.md)

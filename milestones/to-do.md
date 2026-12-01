@@ -309,4 +309,4 @@
 - [x] Identify the toolbar in the screenshot and its separate controls.
 - [x] Remove the fixed toolbar and its button code.
 - [x] Verify desktop and phone controls and review the change.
-- [ ] Push the combined update and verify the public game.
+- [x] Push the combined update and verify the public game.

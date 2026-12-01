@@ -3,8 +3,9 @@
 The fixed toolbar is removed. Existing keyboard shortcuts and separate phone
 controls for movement and bike pickup and dismount are available. All 73 tests
 and the build passed. Desktop and phone Chrome confirmed the toolbar is gone
-and bike controls work. The Citi Bike update and toolbar removal are ready for
-the GitHub push after independent review accepted the result.
+and bike controls work. Independent review accepted the result. Both changes
+were pushed to GitHub main in 9bb76e8. Vercel served the checked build, and the
+public game passed the desktop and phone checks with zero browser errors.
 
 [Scope](toolbar-removal/info.md) · [Plan](history/2026-11-30_19-45-12-782848-planner-scoped-toolbar-removal.md)
 
@@ -13,6 +14,8 @@ the GitHub push after independent review accepted the result.
 [Desktop and phone checks](history/2026-11-30_19-46-32-668159-tester-checked-desktop-and-phone-without-toolbar.md)
 
 [Independent review](history/2026-11-30_19-46-57-721331-evaluator-accepted-the-clean-hud.md)
+
+[Public release check](history/2026-11-30_19-47-53-868224-orchestrator-verified-the-clean-hud-release.md)
 
 ---
 
