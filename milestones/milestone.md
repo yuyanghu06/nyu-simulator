@@ -1,3 +1,28 @@
+# Female avatar styling and hair
+
+Feedback on the released avatar asked for a more feminine look and reported
+that the hair appeared to change only at the top. The previous side locks sat
+close to the face, and the rear ended near the hoodie and backpack top.
+The new cut shows from the front, side and rear, including the regular
+walking camera. The Hair swatches color the full length.
+
+The original cut had a second issue. Chrome showed that switching to Blond
+recolored the crown and back panel while the side locks stayed black. Those
+locks were missing from the list of pieces the Hair picker recolors. The
+revised model uses a side part, longer layers, a gold hair clip and stud,
+and a softer face. Desktop and 390 px touch Chrome verified all-angle hair
+color, saved appearance and movement. The regression failed on the old cut
+and passed on the new one. All 74 tests, formatting and the build passed.
+Independent review accepted the change. Complete in the local avatar worktree.
+
+[Local delivery](history/2026-11-30_19-44-20-785052-orchestrator-delivered-the-female-avatar-hair-fix.md) · [Independent review](history/2026-11-30_19-44-20-784807-evaluator-accepted-female-avatar-styling.md)
+
+[Browser verification](history/2026-11-30_19-43-22-555573-tester-verified-full-length-hair-in-chrome.md) · [Implementation](history/2026-11-30_19-41-56-356643-coder-shaped-the-long-female-avatar-hair.md) · [Color bug reproduction](history/2026-11-30_19-41-43-745069-tester-reproduced-the-uncolored-side-locks.md) · [Scope](female-avatar/info.md) · [Plan](history/2026-11-30_19-38-36-567534-planner-scoped-full-length-avatar-hair.md)
+
+[Release integration](history/2026-11-30_20-34-04-392845-orchestrator-integrated-avatar-hair-for-release.md)
+
+---
+
 # Bottom-left toolbar removal
 
 The fixed toolbar is removed. Existing keyboard shortcuts and separate phone

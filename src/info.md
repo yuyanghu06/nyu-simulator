@@ -23,6 +23,9 @@
   preview. character-appearance.js reads the same choices for online players.
   play-hud.js updates the phone buttons and active route and tag readouts.
   It also handles the phone movement stick.
+- character-face.js builds each face. character-hair.js shapes the longer
+  Female cut around the shoulders and over the backpack. The character
+  appearance setting recolors the crown, locks, back and highlights together.
 - campus-run.js guides a timed route through five existing NYU landmarks.
   campus-tag.js runs invites and two-player rounds over the guest connection.
 - world.js loads the campus and the distant Fifth Avenue scenery. campus-extent.js

@@ -12,6 +12,9 @@ can change from daylight to night and back.
 conditions, the 15-minute refresh, and use of the last valid condition if a
 request fails.
 
+`character-appearance.test.js` checks that switching from Soft black to
+Blond recolors every piece of visible hair, including both front locks.
+
 `remote-players.test.js` checks that an online avatar starts at its current
 position, moves smoothly, and jumps to map destinations. It also checks numbered
 transparent titles, continued drawing, cleanup when a player leaves, and

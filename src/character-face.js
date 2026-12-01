@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { combineCharacterParts, tinted } from "./character-shapes.js";
+import { buildLongHair } from "./character-hair.js";
 
 export function buildCharacterFace(
   add,
@@ -9,9 +10,22 @@ export function buildCharacterFace(
   const face = new THREE.Group();
   face.position.y = 1.62;
   root.add(face);
+  const longHair = hairStyle === "shoulder";
   const skinParts = [
-    add(face, "head", [0.264, 0.325, 0.231], [0, -0.024, 0.006], skin),
-    add(face, "round", [0.044, 0.054, 0.058], [0, -0.029, 0.122], skin),
+    add(
+      face,
+      "head",
+      [longHair ? 0.254 : 0.264, 0.325, 0.231],
+      [0, -0.024, 0.006],
+      skin,
+    ),
+    add(
+      face,
+      "round",
+      longHair ? [0.036, 0.046, 0.049] : [0.044, 0.054, 0.058],
+      [0, -0.029, 0.122],
+      skin,
+    ),
   ];
   const eyes = [];
   const hairParts = [];
@@ -29,7 +43,7 @@ export function buildCharacterFace(
       add(
         face,
         "round",
-        [0.025, 0.021, 0.012],
+        longHair ? [0.031, 0.026, 0.012] : [0.025, 0.021, 0.012],
         [side * 0.055, 0.007, 0.124],
         "#332934",
       ),
@@ -37,7 +51,7 @@ export function buildCharacterFace(
     const brow = add(
       face,
       "round",
-      [0.052, 0.014, 0.017],
+      [longHair ? 0.044 : 0.052, longHair ? 0.01 : 0.014, 0.017],
       [side * 0.056, 0.039, 0.124],
       hair,
     );
@@ -47,82 +61,77 @@ export function buildCharacterFace(
   const lips = add(
     face,
     "round",
-    [0.061, 0.013, 0.017],
+    longHair ? [0.054, 0.019, 0.017] : [0.061, 0.013, 0.017],
     [0, -0.065, 0.119],
     tinted(skin, "#884b4a", 0.43),
   );
 
-  // The shoulder cut extends the bob with a curved back and side locks.
-  const shoulderCut = hairStyle === "shoulder";
-  const bob = hairStyle === "bob" || shoulderCut;
-  hairParts.push(
-    add(
-      face,
-      "head",
-      [0.268, bob ? 0.298 : 0.192, 0.178],
-      [0, bob ? -0.005 : 0.049, -0.067],
-      hair,
-    ),
-    add(face, "round", [0.286, 0.125, 0.239], [0, 0.118, -0.015], hair),
-  );
   const hairLight = [];
   const sheen = tinted(hair, "#b99671", 0.15);
-  if (shoulderCut) {
-    hairParts.push(
-      add(face, "round", [0.272, 0.305, 0.155], [0, -0.1, -0.09], hair),
+  if (longHair) {
+    const { base, gloss } = buildLongHair(face, hair, sheen);
+    hairParts.push(...base);
+    hairLight.push(gloss);
+    const barrette = add(
+      face,
+      "round",
+      [0.061, 0.016, 0.017],
+      [-0.094, 0.107, 0.135],
+      "#d8ad66",
     );
-    for (const side of [-1, 1]) {
-      const lock = add(
+    barrette.rotation.z = 0.58;
+    add(
+      face,
+      "round",
+      [0.028, 0.032, 0.023],
+      [0.132, -0.052, 0.066],
+      "#e8c683",
+    );
+  } else {
+    const bob = hairStyle === "bob";
+    hairParts.push(
+      add(
+        face,
+        "head",
+        [0.268, bob ? 0.298 : 0.192, 0.178],
+        [0, bob ? -0.005 : 0.049, -0.067],
+        hair,
+      ),
+      add(face, "round", [0.286, 0.125, 0.239], [0, 0.118, -0.015], hair),
+    );
+    if (hairStyle === "curls") {
+      for (let i = 0; i < 4; i++) {
+        const clump = add(
+          face,
+          "round",
+          [0.094, 0.073, 0.118],
+          [-0.086 + i * 0.054, 0.121 + (i % 2) * 0.013, 0.055],
+          sheen,
+        );
+        clump.rotation.y = (i - 1.5) * 0.33;
+        hairLight.push(clump);
+      }
+    } else {
+      const part = hairStyle === "crop" ? 0.025 : -0.04;
+      const forelock = add(
         face,
         "round",
-        [0.084, 0.265, 0.166],
-        [side * 0.122, -0.095, 0.013],
+        [bob ? 0.225 : 0.173, 0.059, 0.075],
+        [part, 0.085, 0.087],
         hair,
       );
-      lock.rotation.z = side * 0.14;
-      const shine = add(
+      forelock.rotation.z = bob ? 0.03 : 0.23;
+      hairParts.push(forelock);
+      const light = add(
         face,
         "round",
-        [0.046, 0.2, 0.035],
-        [side * 0.083, -0.088, -0.157],
+        [0.112, 0.044, 0.113],
+        [part, 0.141, 0.046],
         sheen,
       );
-      shine.rotation.z = side * 0.12;
-      hairLight.push(shine);
+      light.rotation.z = bob ? 0.05 : 0.29;
+      hairLight.push(light);
     }
-  }
-  if (hairStyle === "curls") {
-    for (let i = 0; i < 4; i++) {
-      const clump = add(
-        face,
-        "round",
-        [0.094, 0.073, 0.118],
-        [-0.086 + i * 0.054, 0.121 + (i % 2) * 0.013, 0.055],
-        sheen,
-      );
-      clump.rotation.y = (i - 1.5) * 0.33;
-      hairLight.push(clump);
-    }
-  } else {
-    const part = hairStyle === "crop" ? 0.025 : -0.04;
-    const forelock = add(
-      face,
-      "round",
-      [bob ? 0.225 : 0.173, 0.059, 0.075],
-      [part, 0.085, 0.087],
-      hair,
-    );
-    forelock.rotation.z = bob ? 0.03 : 0.23;
-    hairParts.push(forelock);
-    const light = add(
-      face,
-      "round",
-      [0.112, 0.044, 0.113],
-      [part, 0.141, 0.046],
-      sheen,
-    );
-    light.rotation.z = bob ? 0.05 : 0.29;
-    hairLight.push(light);
   }
   if (hat) {
     const knit = hat === "beanie";
