@@ -15,3 +15,5 @@ outdoor Gould Plaza fixtures, street lamps and park lights keep their existing
 night schedule.
 
 Status: implemented and captured in Chrome before and after 10 p.m.
+
+Published in feature commit `5e54518`. Verified at the public game.

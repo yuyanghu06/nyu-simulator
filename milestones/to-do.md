@@ -288,7 +288,7 @@
 - [x] Locate Customize, the player model, saved settings and online appearance.
 - [x] Add the Female choice and its model.
 - [x] Check preview, play, reload and online appearance.
-- [ ] Push the combined update.
+- [x] Push the combined update and verify it at the public game.
 
 ## NYU building lights
 

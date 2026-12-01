@@ -14,7 +14,8 @@ existing night schedule. The Stern and Courant foundation masonry stays dark.
 
 Chrome captured the same building views immediately before and at 10 p.m.
 All 73 tests and the production build passed. Independent review accepted both
-features for the GitHub release.
+features. Feature commit `5e54518` is live. Public Chrome verified the
+avatar, movement, saved settings and the 10 p.m. transition.
 
 [Avatar scope](female-avatar/info.md) · [Avatar plan](history/2026-11-30_19-15-16-002888-planner-scoped-the-avatar-choice.md)
 
@@ -23,6 +24,8 @@ features for the GitHub release.
 [Checked avatar selection in Chrome](history/2026-11-30_19-23-47-831794-tester-checked-avatar-selection.md) · [Found glowing masonry at Gould Plaza](history/2026-11-30_19-23-47-831794-evaluator-found-a-glowing-masonry-strip.md) · [Scoped the 10 p.m. cutoff](history/2026-11-30_19-23-47-831794-planner-scoped-the-10-pm-cutoff.md) · [Added the building light cutoff](history/2026-11-30_19-23-47-831794-coder-added-the-building-light-cutoff.md)
 
 [Verified the cutoff and window coverage](history/2026-11-30_19-25-22-647583-tester-verified-cutoff-and-window-coverage.md) · [Accepted the avatar and building lights](history/2026-11-30_19-25-22-647583-evaluator-accepted-the-avatar-and-building-lights.md)
+
+[Live release verification](history/2026-11-30_19-26-29-822911-orchestrator-verified-the-live-avatar-and-lights.md)
 
 ---
 
