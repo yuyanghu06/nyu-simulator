@@ -108,3 +108,6 @@
   map stop faces the open park-side doors. Walk through the lobby into the
   furnished lounge and look up at the screened galleries and skylight.
   [Bobst atrium milestone](milestones/bobst-atrium/info.md).
+
+- Pushed the Bobst atrium to GitHub main in 7789d39. Verified the full walk
+  into the lounge, skylight view and return to the sidewalk on the public game.

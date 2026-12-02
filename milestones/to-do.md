@@ -325,4 +325,4 @@
 - [x] Model the photographed atrium inside Bobst and connect its entrance.
 - [x] Check the route, solid obstacles, camera and model in Chrome.
 - [x] Pass project checks, obtain independent acceptance and capture the finished views.
-- [ ] Push the Bobst update to GitHub main and verify the public game.
+- [x] Push the Bobst update to GitHub main and verify the public game.
