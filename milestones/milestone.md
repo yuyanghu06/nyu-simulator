@@ -1,3 +1,21 @@
+# Bobst Library atrium
+
+The combined Bobst update passed independent review for GitHub main. The ground-floor model is built inside Bobst. Walk through the existing
+park-side bay closest to the map arrival. The lobby opens onto the blue
+carpet lounge with round tables and upholstered chairs. Eight gallery
+levels with bronze screens lead up to a gridded skylight under the roof.
+Normal mouse or touch look can aim higher while inside the room.
+
+Chrome verified the map arrival, doorway, ceiling view, lounge aisle and walk
+back to the sidewalk on the local production build. The feet stayed at
+sidewalk height. All 61 tests, formatting and the production build passed.
+Independent review accepted the local result.
+The combined release build passed all 74 tests and the same desktop Chrome walkthrough.
+
+[Scope](bobst-atrium/info.md) · [Measured plan](history/2026-12-02_14-45-28-346732-planner-fit-bobst-atrium.md) · [Doorway and camera code](history/2026-12-02_14-48-37-090603-coder-connected-bobst-door-to-atrium.md) · [Interior model](history/2026-12-02_14-51-43-698001-coder-built-bobst-atrium-model.md) · [Visual refinements](history/2026-12-02_14-54-20-690063-coder-refined-bobst-screens-and-finishes.md) · [Chrome walkthrough](history/2026-12-02_14-55-16-540051-tester-verified-bobst-atrium-in-chrome.md) · [Independent review](history/2026-12-02_14-56-03-319691-evaluator-accepted-bobst-atrium.md) · [Delivery](history/2026-12-02_14-56-03-319979-orchestrator-completed-bobst-atrium.md) · [GitHub release plan](history/2026-12-02_15-04-23-795465-planner-scoped-bobst-github-release.md) · [Release integration](history/2026-12-02_15-05-08-641273-coder-integrated-bobst-with-current-main.md) · [Combined build verification](history/2026-12-02_15-06-05-501357-tester-verified-bobst-on-current-main.md) · [Release review](history/2026-12-02_15-06-45-383781-evaluator-accepted-bobst-release.md)
+
+---
+
 # Female avatar styling and hair
 
 Feedback on the released avatar asked for a more feminine look and reported

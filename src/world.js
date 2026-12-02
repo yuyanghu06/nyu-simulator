@@ -54,6 +54,7 @@ import {
   finishBuildingMaterial,
 } from "./architecture/building-art.js";
 import { enhanceNyuFacade } from "./architecture/nyu-facades.js";
+import { fitBobstInterior } from "./architecture/bobst-entry.js";
 import { buildCampusEntries } from "./architecture/campus-entries.js";
 import {
   colorMappedWalls,
@@ -129,7 +130,7 @@ const places = [
     "Bobst Library",
     [10, 3, 154],
     [15, 0.16, 117],
-    "NYU’s red sandstone library on Washington Square South.",
+    "Walk through the open park-side doors to explore the library atrium.",
   ],
   [
     "kimmel",
@@ -345,6 +346,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
   const avenueSidewalk = createFifthAvenueSidewalk(groundMeshes);
   add("fifth-avenue-sidewalk", avenueSidewalk, true, false);
   campus.updateMatrixWorld(true);
+  const bobstAtrium = fitBobstInterior(roots.get("bobst-library"), footprints);
+  groundMeshes.push(bobstAtrium.floor);
+  freezeStaticSubtree(bobstAtrium.root, { keepRootDynamic: false });
   // Fountain basin and the two arch piers have walk-around collision. The arch
   // opening deliberately stays open rather than blocking its complete rectangle.
   const fountainBox = new THREE.Box3().setFromObject(
@@ -361,7 +365,12 @@ export async function loadCampus(scene, onProgress = () => {}) {
   ]);
   footprints.push(basin);
   footprints.push(...archPierFootprints(arch));
-  const collision = createCollision(footprints, groundMeshes, CAMPUS_BOUNDS);
+  const collision = createCollision(
+    footprints.filter((polygon) => polygon !== bobstAtrium.footprint),
+    groundMeshes,
+    CAMPUS_BOUNDS,
+  );
+  collision.addObstacles(bobstAtrium.obstacles);
   add(
     "plaza-building-foundations",
     buildPlazaFoundations(
@@ -425,6 +434,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
   const fountain = landmarks.find((p) => p.id === "fountain");
   fountain.position = [fountainCenter.x, 0.76, fountainCenter.z];
   fountain.spawn = [fountainCenter.x + 19, 0.76, fountainCenter.z + 5];
+  const bobst = landmarks.find((p) => p.id === "bobst");
+  bobst.spawn = bobstAtrium.spawn;
+  bobst.arrivalYaw = bobstAtrium.arrivalYaw;
   for (const place of landmarks) {
     place.spawn =
       collision.findOpenGround(place.spawn, PLAYER_RADIUS, PLAYER_HEIGHT) ??
@@ -433,7 +445,9 @@ export async function loadCampus(scene, onProgress = () => {}) {
   return {
     groundMeshes,
     collision,
+    mapFootprints: footprints,
     landmarks,
+    bobstAtrium,
     root: campus,
     reports,
     fountainCenter: fountainCenter.toArray(),

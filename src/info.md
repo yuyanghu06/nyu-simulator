@@ -115,3 +115,7 @@ sampler so benches and planted beds do not lift a walking player.
   builds the lamps, mailboxes, utility cabinets, notice boards and hydrants.
   `sidewalk-art.js` draws their posters and tags locally, and
   `sidewalk-details.js` combines them and returns walking obstacles and light pools.
+
+Bobst's map stop faces the open park-side doors. The architecture modules
+add the walkable atrium floor and solid room edges. The walking camera can
+look farther up inside Bobst to show the galleries and skylight.

@@ -50,18 +50,18 @@ function createFootClearance(avatar, collision) {
   };
 }
 
-export function createPlayer(
-  scene,
-  camera,
-  canvas,
-  collision,
-  { settings = {}, fountainCenter, fountainBasin } = {},
-) {
+export function createPlayer(scene, camera, canvas, collision, options = {}) {
+  const {
+    settings = {},
+    fountainCenter,
+    fountainBasin,
+    allowsSteepView,
+  } = options;
   const avatar = createCampusAvatar();
   scene.add(avatar);
   const animation = createPlayerAnimation(avatar);
   const footClearance = createFootClearance(avatar, collision);
-  const view = createPlayerCamera(camera, collision);
+  const view = createPlayerCamera(camera, collision, allowsSteepView);
   view.select(settings.view);
   const abilities = createCampusAbilities(
     scene,
@@ -102,7 +102,7 @@ export function createPlayer(
     look(dx, dy) {
       const sensitivity = settings.sensitivity ?? 1;
       turn(-dx * 0.003 * sensitivity);
-      view.look(dy * 0.0025 * sensitivity);
+      view.look(dy * 0.0025 * sensitivity, position);
     },
     zoom: view.zoom,
     stop,

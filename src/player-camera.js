@@ -7,7 +7,11 @@ const presets = [
   ["overhead", 10.4, 0.81, 55],
 ];
 
-export function createPlayerCamera(camera, collision) {
+export function createPlayerCamera(
+  camera,
+  collision,
+  allowsSteepView = () => false,
+) {
   const target = new THREE.Vector3();
   const offset = new THREE.Vector3();
   let preset = 0;
@@ -22,8 +26,9 @@ export function createPlayerCamera(camera, collision) {
     get shouldShowAvatar() {
       return !firstPerson;
     },
-    look(dy) {
-      pitch = THREE.MathUtils.clamp(pitch + dy, -0.6, 1.15);
+    look(dy, position) {
+      const minPitch = allowsSteepView(position) ? -1.4 : -0.6;
+      pitch = THREE.MathUtils.clamp(pitch + dy, minPitch, 1.15);
     },
     zoom(delta) {
       zoomOffset = THREE.MathUtils.clamp(zoomOffset + delta * 0.007, -4, 7.6);
@@ -50,6 +55,8 @@ export function createPlayerCamera(camera, collision) {
       shoulder = shoulder < 0 ? 0.7 : -0.7;
     },
     update(position, yaw, mode, ignorePolygon) {
+      const steepView = allowsSteepView(position);
+      if (!steepView) pitch = Math.max(-0.6, pitch);
       const [, baseDistance, elevation, fov] = presets[preset];
       const newFov = firstPerson ? 68 : fov;
       if (camera.fov !== newFov) {
@@ -70,7 +77,8 @@ export function createPlayerCamera(camera, collision) {
         camera.lookAt(target);
         return;
       }
-      const angle = THREE.MathUtils.clamp(pitch + elevation, -0.6, 1.32);
+      const orbitPitch = steepView ? Math.max(-0.34, pitch) : pitch;
+      const angle = THREE.MathUtils.clamp(orbitPitch + elevation, -0.6, 1.32);
       const distance = THREE.MathUtils.clamp(
         baseDistance + zoomOffset,
         2.4,
@@ -109,6 +117,8 @@ export function createPlayerCamera(camera, collision) {
         position.z - cos * 1.8 - sin * shoulder * 0.24,
       );
       camera.lookAt(target);
+      // Aim past the player toward the ceiling with the camera above the floor.
+      if (steepView && pitch < orbitPitch) camera.rotateX(orbitPitch - pitch);
     },
   };
 }

@@ -144,21 +144,40 @@ export function createEntranceLettering(name, width, height, lines, color) {
   return lettering;
 }
 
-export function buildBobstVestibule(batch, face) {
+export const bobstDoorLeafWidth = 0.56;
+
+export function buildBobstVestibule(batch, face, open = false) {
   const place = placeOnFace(batch, face);
   const width = face.right - face.left;
   const center = (face.left + face.right) / 2;
   const floor = -1.375;
   const doorTop = floor + 1.27;
   const bronze = "#514438";
-  const leafWidth = 0.56;
+  const leafWidth = bobstDoorLeafWidth;
   const doorWidth = leafWidth * 2;
   const doorMiddle = (floor + doorTop) / 2;
   const lightWidth = (width - doorWidth) / 2;
   const frame = 0.045;
 
-  place(center, floor - 0.023, -0.012, width, 0.075, 0.21, "#8b8277");
-  place(center, floor + 0.022, 0.035, width, 0.023, 0.082, bronze);
+  // Keep the open bay's sill level with the sidewalk.
+  place(
+    center,
+    floor - (open ? 0.043 : 0.023),
+    -0.012,
+    width,
+    0.075,
+    0.21,
+    "#8b8277",
+  );
+  place(
+    center,
+    floor + (open ? -0.017 : 0.022),
+    0.035,
+    width,
+    0.023,
+    0.082,
+    bronze,
+  );
   const rails = [doorTop, 0.88, 2.0, face.top - frame / 2];
   for (const y of rails) place(center, y, 0.042, width, frame, 0.061, bronze);
   for (const side of [-1, 1]) {
@@ -195,35 +214,68 @@ export function buildBobstVestibule(batch, face) {
       "#544b3d",
     );
 
-    const leaf = center + (side * leafWidth) / 2;
-    place(
-      leaf,
-      doorMiddle,
-      0.04,
-      leafWidth - frame,
-      doorTop - floor - frame,
-      0.037,
-      "#39474a",
-    );
-    place(leaf, floor + 0.12, 0.059, leafWidth - frame, 0.21, 0.049, bronze);
-    place(
-      center + side * 0.023,
-      doorMiddle,
-      0.052,
-      0.034,
-      doorTop - floor,
-      0.067,
-      bronze,
-    );
-    place(
-      center + side * 0.105,
-      floor + 0.62,
-      0.091,
-      0.019,
-      0.23,
-      0.032,
-      "#b6a07b",
-    );
+    if (open) {
+      // Swing the two leaves inward, close to their door jambs.
+      const hinge = siderail + side * 0.015;
+      place(
+        hinge,
+        doorMiddle,
+        -0.24,
+        0.037,
+        doorTop - floor - frame,
+        leafWidth - frame,
+        "#465558",
+      );
+      place(hinge, floor + 0.12, -0.24, 0.047, 0.21, leafWidth, bronze);
+      place(
+        hinge - side * 0.025,
+        floor + 0.62,
+        -0.407,
+        0.03,
+        0.23,
+        0.02,
+        "#b6a07b",
+      );
+      place(
+        hinge,
+        doorMiddle,
+        -0.49,
+        0.047,
+        doorTop - floor - frame,
+        0.032,
+        bronze,
+      );
+    } else {
+      const leaf = center + (side * leafWidth) / 2;
+      place(
+        leaf,
+        doorMiddle,
+        0.04,
+        leafWidth - frame,
+        doorTop - floor - frame,
+        0.037,
+        "#39474a",
+      );
+      place(leaf, floor + 0.12, 0.059, leafWidth - frame, 0.21, 0.049, bronze);
+      place(
+        center + side * 0.023,
+        doorMiddle,
+        0.052,
+        0.034,
+        doorTop - floor,
+        0.067,
+        bronze,
+      );
+      place(
+        center + side * 0.105,
+        floor + 0.62,
+        0.091,
+        0.019,
+        0.23,
+        0.032,
+        "#b6a07b",
+      );
+    }
 
     for (let index = 0; index < rails.length - 1; index++) {
       const bottom = rails[index];

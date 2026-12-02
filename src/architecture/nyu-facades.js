@@ -8,6 +8,7 @@ import {
 } from "./nyu-trim.js";
 import {
   addBobstPavement,
+  bobstDoorLeafWidth,
   buildBobstVestibule,
   createEntranceLettering,
 } from "./park-side-entries.js";
@@ -123,11 +124,21 @@ function bobstJoints(batch, masonry) {
   return joints;
 }
 
-function bobstBase(batch, stoneFaces, entryFaces) {
+function bobstBase(batch, stoneFaces, entryFaces, openBay) {
   // Extend the original 2.688 m-high source walls below the lowest rendered
-  // ground. The plinth sits behind the sandstone piers and vestibule glass.
+  // ground. A shallow backing follows the exterior and leaves the lobby open.
   const base = -1.565;
-  batch.box(0, base / 2, 0, 32.56, -base + 0.05, 35.7, 0, "#72423c");
+  const backing = (x, z, width, depth) =>
+    batch.box(x, base / 2, z, width, -base + 0.05, depth, 0, "#72423c");
+  const opening = -centerOf(openBay);
+  const halfGap = bobstDoorLeafWidth;
+  const left = opening - halfGap;
+  const right = opening + halfGap;
+  backing(-16.03, 0, 0.5, 35.7);
+  backing(16.03, 0, 0.5, 35.7);
+  backing(0, 17.6, 32.56, 0.5);
+  backing((left - 16.28) / 2, -17.6, left + 16.28, 0.5);
+  backing((right + 16.28) / 2, -17.6, 16.28 - right, 0.5);
   for (const face of stoneFaces) {
     if (face.bottom > 0.05) continue;
     const place = placeOnFace(batch, face);
@@ -169,18 +180,26 @@ function bobstBase(batch, stoneFaces, entryFaces) {
   for (const face of entryFaces) {
     if (!isOutsideBobst(face)) continue;
     const place = placeOnFace(batch, face);
-    const [left, right] = [face.left, face.right];
     // The entrance glazing remains visibly set back behind the sandstone piers.
     // Fill the narrow threshold edges where the two source materials meet.
-    place(
-      (left + right) / 2,
-      base / 2,
-      -0.036,
-      right - left + 0.08,
-      -base + 0.02,
-      0.1,
-      face.color,
-    );
+    const center = centerOf(face);
+    const ranges =
+      face === openBay
+        ? [
+            [face.left - 0.04, center - halfGap],
+            [center + halfGap, face.right + 0.04],
+          ]
+        : [[face.left - 0.04, face.right + 0.04]];
+    for (const [left, right] of ranges)
+      place(
+        (left + right) / 2,
+        base / 2,
+        -0.036,
+        right - left,
+        -base + 0.02,
+        0.1,
+        face.color,
+      );
   }
 }
 
@@ -236,8 +255,17 @@ function enhanceBobst(root, batch, triangles) {
       widthOf(face) > 0.3 &&
       face.top - face.bottom > 0.45,
   );
+  const parkBays = entries
+    .filter((face) => isOutsideBobst(face) && face.normal.z < -0.99)
+    .sort((a, b) => centerOf(b) - centerOf(a));
+  const [openBay] = parkBays;
+  root.userData.openBay = {
+    x: -centerOf(openBay) * root.scale.x,
+    z: -openBay.distance * root.scale.z,
+    halfWidth: bobstDoorLeafWidth * root.scale.x,
+  };
   const joints = bobstJoints(batch, masonry);
-  bobstBase(batch, masonry, entries);
+  bobstBase(batch, masonry, entries, openBay);
   addBobstPavement(root, masonry);
   for (const face of panes) {
     const height = face.top - face.bottom;
@@ -249,10 +277,8 @@ function enhanceBobst(root, batch, triangles) {
       height > 2.6 ? [0.32, 0.66] : [],
     );
   }
-  const parkBays = entries.filter(
-    (face) => isOutsideBobst(face) && face.normal.z < -0.99,
-  );
-  for (const face of parkBays) buildBobstVestibule(batch, face);
+  for (const face of parkBays)
+    buildBobstVestibule(batch, face, face === openBay);
   addBobstPlaque(root, batch, masonry, parkBays);
   return {
     windows: panes.length,

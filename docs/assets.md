@@ -184,3 +184,10 @@ snow, then draws its own sky and precipitation. The free hosted service is
 used for this noncommercial simulator. The requests use Washington Square's
 coordinates and do not read the player's location. Weather data does not set
 the game clock.
+
+## Bobst Library atrium
+
+The Bobst atrium is an original model based on the photo supplied for this
+project. Its carpet, bronze screens and skylight textures are generated in
+code. The model fits inside the original Bobst shell, with the ground floor
+connected to the westmost park-facing vestibule.

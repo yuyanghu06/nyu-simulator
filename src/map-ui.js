@@ -119,7 +119,7 @@ export function createMapUI({
       ctx.stroke();
     }
     const center = [-10.6, -0.8];
-    for (const polygonData of world.collision.footprints || [])
+    for (const polygonData of world.mapFootprints)
       polygon(polygonData, colors.building, colors.buildingEdge);
     const fountain = project(center);
     ctx.beginPath();

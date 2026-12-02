@@ -410,6 +410,7 @@ try {
     settings,
     fountainCenter: world.fountainCenter,
     fountainBasin: world.fountainBasin,
+    allowsSteepView: world.bobstAtrium.contains,
   });
   player.avatar.traverse((object) => {
     object.castShadow = false;
@@ -460,7 +461,8 @@ try {
         );
       player.teleport(
         spawn,
-        Math.atan2(spawn[0] - lookAt.x, spawn[2] - lookAt.z),
+        place.arrivalYaw ??
+          Math.atan2(spawn[0] - lookAt.x, spawn[2] - lookAt.z),
       );
       resumeFromDialog($("map-dialog"));
       toast(place.name);

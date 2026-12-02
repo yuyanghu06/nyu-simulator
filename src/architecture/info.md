@@ -45,3 +45,11 @@ The mapped-wall foundation pass matches each wall to its original floor edge
 before filling the gap. For walls crossing the map cutoff, it samples nearby
 grade on the playable part and supports the whole visible source span where
 the original floor confirms the base.
+
+## Bobst Library atrium
+
+`park-side-entries.js` opens one of Bobst's bronze vestibules. `bobst-entry.js`
+fits the atrium to the building and sidewalk, aims the map arrival at the
+doorway, and supplies the solid room boundaries. `bobst-interior.js`,
+`bobst-materials.js` and `bobst-furnishings.js` build the floor, upper
+galleries, skylight, lights and lounge furniture.

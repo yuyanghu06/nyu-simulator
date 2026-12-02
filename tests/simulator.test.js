@@ -2,63 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as THREE from "three";
-import { loadCampus, CAMPUS_BOUNDS } from "../src/world.js";
-import { createStreetScenes } from "../src/street-scenes.js";
-import { createStreetDressing } from "../src/street-dressing.js";
+import { CAMPUS_BOUNDS } from "../src/world.js";
 import { createStreetMarkings } from "../src/street-markings.js";
 import { createCampusNightLighting } from "../src/night-lighting.js";
-import { createPlayer, PLAYER_HEIGHT, PLAYER_RADIUS } from "../src/player.js";
+import { PLAYER_HEIGHT, PLAYER_RADIUS } from "../src/player.js";
 
-const context = new Proxy(
-  {},
-  {
-    get(target, key) {
-      return target[key] ?? (() => {});
-    },
-  },
-);
-const canvas = () => ({
-  width: 0,
-  height: 0,
-  getContext: () => context,
-  addEventListener() {},
-  focus() {},
-  setPointerCapture() {},
-});
-globalThis.document = { createElement: () => canvas() };
-globalThis.window = new EventTarget();
-globalThis.ProgressEvent = class ProgressEvent extends Event {
-  constructor(type, init) {
-    super(type);
-    Object.assign(this, init);
-  }
-};
-const NativeRequest = globalThis.Request;
-globalThis.Request = class extends NativeRequest {
-  constructor(url, options) {
-    super(new URL(url, "http://campus.test"), options);
-  }
-};
-globalThis.fetch = async (input) => {
-  const path = new URL(
-    typeof input === "string" ? input : input.url,
-    "http://campus.test",
-  ).pathname;
-  return new Response(
-    await readFile(new URL(`../public${path}`, import.meta.url)),
-  );
-};
+import {
+  advance,
+  loadTestCampus,
+  makeTestPlayer,
+} from "./campus-test-fixture.js";
 
-const scene = new THREE.Scene();
-const world = await loadCampus(scene);
-const stories = createStreetScenes(scene, world.collision);
+const { scene, world, stories, dressing } = await loadTestCampus();
 const mapFootprints = world.collision.footprints.length;
-const dressing = createStreetDressing(
-  world,
-  world.collision.sampleGround,
-  stories.points,
-);
-world.collision.addObstacles(dressing.obstacles);
 
 test("Silver, Stern and Courant close the visible gap under their source walls", () => {
   world.root.updateMatrixWorld(true);
@@ -89,21 +45,6 @@ test("Silver, Stern and Courant close the visible gap under their source walls",
   assert.equal(sill?.name, "Silver Center paving");
   assert.ok(Math.abs(sill.y - 0.18) < 0.01);
 });
-
-function makePlayer() {
-  const camera = new THREE.PerspectiveCamera(58, 1.6, 0.1, 3000);
-  const player = createPlayer(
-    new THREE.Scene(),
-    camera,
-    canvas(),
-    world.collision,
-  );
-  player.setActive(true);
-  return { player, camera };
-}
-function advance(player, seconds, time = 0) {
-  for (let i = 0; i < seconds * 60; i++) player.update(1 / 60, time + i / 60);
-}
 
 test("all retained city tiles have windows fitted directly on mapped walls", async () => {
   const tiles = JSON.parse(
@@ -315,7 +256,7 @@ test("West Fourth ramp climbs gently into the lowered plaza terrace", () => {
 });
 
 test("walking, sprinting, pause and jumping produce the expected player movement", () => {
-  const { player } = makePlayer();
+  const { player } = makeTestPlayer(world.collision);
   const start = player.position.clone();
   player.input("KeyW", true);
   advance(player, 1);
@@ -351,35 +292,6 @@ test("walking, sprinting, pause and jumping produce the expected player movement
   );
 });
 
-test("walking cannot enter a building and the camera stays behind the visible avatar", () => {
-  const { player, camera } = makePlayer();
-  const bobst = world.landmarks.find((p) => p.id === "bobst");
-  player.teleport(bobst.spawn, Math.PI);
-  player.input("KeyW", true);
-  player.input("ShiftLeft", true);
-  advance(player, 15);
-  assert.equal(
-    world.collision.isBlocked(player.position.x, player.position.z, 0.4),
-    false,
-    "Walked into building",
-  );
-  assert.ok(
-    player.position.z < 160,
-    `Walked through Bobst to z=${player.position.z}`,
-  );
-  assert.ok(
-    Math.abs(
-      player.position.y -
-        world.collision.groundHeight(player.position.x, player.position.z),
-    ) < 0.01,
-  );
-  player.teleport([19, 0.76, -23]);
-  player.update(1 / 60, 1);
-  assert.equal(player.avatar.visible, true);
-  assert.ok(camera.position.y > player.position.y + 1.5);
-  assert.ok(camera.position.z > player.position.z);
-});
-
 test("all street encounters are reachable and return their own dialogue; shirt changes do not recolor other people", () => {
   assert.equal(stories.points.length, 7);
   for (const place of stories.points) {
@@ -395,7 +307,7 @@ test("all street encounters are reachable and return their own dialogue; shirt c
     assert.ok(stories.interact(p)?.text.length > 25);
   }
   assert.equal(stories.interact(new THREE.Vector3(300, 0, 300)), null);
-  const { player } = makePlayer();
+  const { player } = makeTestPlayer(world.collision);
   const otherColor =
     stories.characters[0].userData.torso.material.color.clone();
   player.setShirt("#39765a");

@@ -101,3 +101,10 @@
 
 - November 30, 2026. Remove the fixed bottom-left toolbar shown in the screenshot
   and push the update.
+
+## 2026-12-02
+
+- Added the photographed Bobst atrium inside the existing library. The Bobst
+  map stop faces the open park-side doors. Walk through the lobby into the
+  furnished lounge and look up at the screened galleries and skylight.
+  [Bobst atrium milestone](milestones/bobst-atrium/info.md).

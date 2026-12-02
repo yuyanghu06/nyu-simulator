@@ -57,3 +57,7 @@ Silver threshold height and two visible wall ends beyond the walking boundary.
   checkpoint order, and canceling a route.
 - player-motion.test.js checks that remapped action keys do not also move
   the player and that the fountain basin does not collapse the swim camera.
+
+The Bobst walkthrough test takes the player from the map arrival through the
+open door onto the atrium floor and back to the sidewalk. It checks a closed
+bay, a side wall, a lounge table and an open aisle between seating groups.

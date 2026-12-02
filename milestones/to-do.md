@@ -318,3 +318,11 @@
 - [x] Check rotation, full-length recoloring, reload, desktop and phone play.
 - [x] Review the model and test evidence, run project checks, and share screenshots.
 - [x] Push the avatar styling to GitHub main and verify the public simulator.
+
+## Bobst Library atrium
+
+- [x] Measure the existing Bobst shell, sidewalk and door bays.
+- [x] Model the photographed atrium inside Bobst and connect its entrance.
+- [x] Check the route, solid obstacles, camera and model in Chrome.
+- [x] Pass project checks, obtain independent acceptance and capture the finished views.
+- [ ] Push the Bobst update to GitHub main and verify the public game.
